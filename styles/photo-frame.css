@@ -1,0 +1,151 @@
+/* =====================================================
+   KAUSHALTRACE SVG ORGANIC PHOTO FRAME STYLING
+   Source: D:\KaushalTrace@ (curved-image.tsx, theme.css, public.css, auth.css)
+   ===================================================== */
+
+.workshop-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-frame {
+  position: absolute;
+  top: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.photo-frame__geometry,
+.photo-frame__image,
+.photo-frame__stroke {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Home Page PhotoFrame & Hero */
+.hero--home {
+  position: relative;
+  min-height: clamp(480px, 35vw, 625px);
+}
+
+.photo-frame--home {
+  width: 52.9%;
+  height: clamp(441px, 35.3vw, 625px);
+}
+
+.photo-frame--home .workshop-photo {
+  object-position: 61% 54%;
+}
+
+/* Compact Sub-page PhotoFrame (How It Works, Features, For Workers, About) */
+.hero--compact {
+  position: relative;
+  min-height: clamp(280px, 18vw, 340px);
+}
+
+.photo-frame--compact {
+  width: 55.1%;
+  height: clamp(248px, 17.2vw, 310px);
+}
+
+.hero--carpenter .photo-frame--compact {
+  height: clamp(235px, 16.03vw, 286px);
+}
+
+.photo-frame--compact .workshop-photo {
+  object-position: right center;
+  object-fit: cover;
+}
+
+.photo-frame--compact .workshop-photo--planing {
+  object-position: 53% 56%;
+}
+
+.photo-frame--compact .workshop-photo--carpenter {
+  object-position: 58% 35%;
+}
+
+/* Auth PhotoFrame (Login & Register) */
+.auth-panel .photo-frame--login,
+.auth-panel .photo-frame--register {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.photo-frame--login .workshop-photo,
+.photo-frame--register .workshop-photo {
+  object-position: center;
+  object-fit: cover;
+}
+
+/* Closing CTA Photo / Strip */
+.closing-cta__photo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 100%;
+  width: clamp(200px, 29vw, 420px);
+  pointer-events: none;
+  opacity: 0.45;
+  z-index: 0;
+}
+
+.closing-cta__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left bottom;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 900px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: auto;
+  }
+
+  .hero__inner {
+    order: 1;
+  }
+
+  .hero .photo-frame--home {
+    position: relative;
+    width: 100%;
+    max-width: 685px;
+    aspect-ratio: 1.65;
+    margin: 1.5rem auto 0;
+    order: 2;
+    align-self: center;
+  }
+
+  .hero .photo-frame--compact {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2.2;
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .profile-illustration {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 1.5rem auto 0 !important;
+    width: min(94%, 340px) !important;
+    order: 3;
+    z-index: 2;
+  }
+}

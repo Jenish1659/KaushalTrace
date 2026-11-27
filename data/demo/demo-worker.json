@@ -1,0 +1,90 @@
+{
+  "id": "w-ramesh-kumar",
+  "name": "Ramesh Kumar",
+  "occupation": "Carpenter",
+  "experience": "8+ Years Experience",
+  "location": "Jaipur, Rajasthan",
+  "rating": 4.8,
+  "isVerified": true,
+  "stats": {
+    "totalEarnings": "₹ 42,600",
+    "earningsGrowth": "+12% from last month",
+    "workRecordsCount": 18,
+    "newRecordsThisMonth": 4,
+    "verifiedSkillsCount": 7,
+    "skillsAdded": 2,
+    "upcomingAppointmentsCount": 5,
+    "overallSkillStrength": 82
+  },
+  "contact": {
+    "phone": "+91 98765 43210",
+    "email": "ramesh.kumar@kaushaltrace.in",
+    "whatsapp": "+91 98765 43210"
+  },
+  "about": "I am a professional carpenter with over 8 years of experience in furniture making, installation, and custom woodwork. I take pride in quality, durability, and clean finishing. I work with home, office, and commercial clients in Jaipur and nearby areas.",
+  "languagePreference": ["English", "Hindi"],
+  "servicesOffered": [
+    { "title": "Furniture Repair", "icon": "Hammer" },
+    { "title": "Table Assembly", "icon": "Table" },
+    { "title": "Wood Cutting", "icon": "Scissors" },
+    { "title": "Installation", "icon": "Wrench" },
+    { "title": "Custom Furniture", "icon": "Armchair" }
+  ],
+  "upcomingAppointments": [
+    {
+      "id": "apt-1",
+      "title": "Dining Table Assembly",
+      "location": "Jaipur, Rajasthan",
+      "date": "Jun 27",
+      "time": "10:00 AM"
+    },
+    {
+      "id": "apt-2",
+      "title": "Wardrobe Installation",
+      "location": "Jaipur, Rajasthan",
+      "date": "Jun 29",
+      "time": "2:00 PM"
+    },
+    {
+      "id": "apt-3",
+      "title": "Chair Repair (2 Nos.)",
+      "location": "Sanganer, Jaipur",
+      "date": "Jul 02",
+      "time": "11:30 AM"
+    }
+  ],
+  "activeProjects": [
+    {
+      "id": "proj-1",
+      "title": "Dining Table & Chairs Set",
+      "subtitle": "Fabrication and assembly",
+      "progress": 60,
+      "status": "In Progress"
+    },
+    {
+      "id": "proj-2",
+      "title": "Wooden Wardrobe",
+      "subtitle": "Installation and finishing",
+      "progress": 40,
+      "status": "In Progress"
+    }
+  ],
+  "recentMessages": [
+    {
+      "id": "msg-1",
+      "sender": "Suresh Khanna",
+      "initials": "SK",
+      "preview": "Can you visit tomorrow for wardrobe installation?",
+      "time": "2h ago",
+      "unread": true
+    },
+    {
+      "id": "msg-2",
+      "sender": "Meera Patel",
+      "initials": "MP",
+      "preview": "The table looks great! Thank you!",
+      "time": "1d ago",
+      "unread": false
+    }
+  ]
+}

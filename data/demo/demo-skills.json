@@ -1,0 +1,68 @@
+[
+  {
+    "id": "sk-1",
+    "slug": "furniture-repair",
+    "name": "Furniture Repair",
+    "category": "Furniture Repair",
+    "strength": 92,
+    "verified": true,
+    "workRecordsCount": 16,
+    "lastUpdated": "Jun 28, 2025",
+    "icon": "Hammer"
+  },
+  {
+    "id": "sk-2",
+    "slug": "table-assembly",
+    "name": "Table Assembly",
+    "category": "Furniture Assembly",
+    "strength": 88,
+    "verified": true,
+    "workRecordsCount": 12,
+    "lastUpdated": "Jun 26, 2025",
+    "icon": "Table"
+  },
+  {
+    "id": "sk-3",
+    "slug": "wood-cutting",
+    "name": "Wood Cutting",
+    "category": "Wood Cutting",
+    "strength": 78,
+    "verified": true,
+    "workRecordsCount": 10,
+    "lastUpdated": "Jun 24, 2025",
+    "icon": "Scissors"
+  },
+  {
+    "id": "sk-4",
+    "slug": "installation",
+    "name": "Installation",
+    "category": "Installation",
+    "strength": 80,
+    "verified": true,
+    "workRecordsCount": 8,
+    "lastUpdated": "Jun 28, 2025",
+    "icon": "Wrench"
+  },
+  {
+    "id": "sk-5",
+    "slug": "finishing",
+    "name": "Finishing",
+    "category": "Wood Finishing",
+    "strength": 76,
+    "verified": true,
+    "workRecordsCount": 7,
+    "lastUpdated": "Jun 20, 2025",
+    "icon": "Paintbrush"
+  },
+  {
+    "id": "sk-6",
+    "slug": "custom-woodwork",
+    "name": "Custom Wood Work",
+    "category": "Woodworking",
+    "strength": 80,
+    "verified": false,
+    "workRecordsCount": 9,
+    "lastUpdated": "Jun 18, 2025",
+    "icon": "Box"
+  }
+]

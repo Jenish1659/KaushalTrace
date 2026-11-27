@@ -1,0 +1,63 @@
+export const ROUTES = {
+  HOME: '/',
+  HOW_IT_WORKS: '/how-it-works',
+  FEATURES: '/features',
+  FOR_WORKERS: '/for-workers',
+  ABOUT: '/about',
+  DEMO: '/demo',
+  PRIVACY: '/privacy',
+  TERMS: '/terms',
+  
+  LOGIN: '/login',
+  REGISTER: '/register',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
+  
+  ONBOARDING: '/onboarding',
+  ONBOARDING_LANGUAGE: '/onboarding/language',
+  ONBOARDING_OCCUPATION: '/onboarding/occupation',
+  ONBOARDING_INTRODUCTION: '/onboarding/introduction',
+  ONBOARDING_COMPLETE: '/onboarding/complete',
+
+  WORKER_DASHBOARD: '/dashboard',
+  WORKER_VOICE: '/voice',
+  WORKER_VOICE_MANUAL: '/voice/manual',
+  WORKER_VOICE_REVIEW: '/voice/review',
+  WORKER_RECORDS: '/records',
+  WORKER_RECORD_DETAIL: (id: string) => `/records/${id}`,
+  WORKER_SKILLS: '/skills',
+  WORKER_SKILLTRACE: '/skilltrace',
+  WORKER_EVIDENCE: '/evidence',
+  WORKER_PROFILE: '/profile',
+  WORKER_SHARE: '/share',
+  WORKER_SETTINGS: '/settings',
+  WORKER_HELP: '/help',
+
+  ADMIN_DASHBOARD: '/admin',
+  ADMIN_WORKERS: '/admin/workers',
+  ADMIN_RECORDS: '/admin/records',
+  ADMIN_VERIFICATION: '/admin/verification',
+  ADMIN_EVIDENCE: '/admin/evidence',
+  ADMIN_SKILLS: '/admin/skills',
+  ADMIN_SHARES: '/admin/shares',
+  ADMIN_ANALYTICS: '/admin/analytics',
+  ADMIN_SETTINGS: '/admin/settings',
+
+  PUBLIC_PROFILE: (token: string) => `/p/${token}`,
+};
+
+export const INITIAL_CARPENTER_SKILLS = [
+  { slug: "furniture-repair", name: "Furniture Repair", category: "Furniture Repair", description: "Repairing wooden tables, chairs, cabinets, and joint reinforcement." },
+  { slug: "chair-repair", name: "Chair Repair", category: "Furniture Repair", description: "Fixing loose legs, reinforcing joints, and restoring wooden chairs." },
+  { slug: "table-repair", name: "Table Repair", category: "Furniture Repair", description: "Leveling tops, tightening supports, and repairing dining tables." },
+  { slug: "table-assembly", name: "Table Assembly", category: "Furniture Assembly", description: "Assembling dining tables, study desks, and modular wooden tables." },
+  { slug: "furniture-assembly", name: "Furniture Assembly", category: "Furniture Assembly", description: "Assembling knocked-down furniture components and fittings." },
+  { slug: "wood-cutting", name: "Wood Cutting", category: "Wood Cutting", description: "Accurate straight, angle, and contour cuts based on project dimensions." },
+  { slug: "measuring-marking", name: "Measuring and Marking", category: "Measurement and Marking", description: "Accurate dimensional measuring and layout marking on timber." },
+  { slug: "wood-sanding", name: "Wood Sanding", category: "Wood Finishing", description: "Surface preparation, smoothing edges, and grain leveling." },
+  { slug: "wood-finishing", name: "Wood Finishing", category: "Wood Finishing", description: "Applying varnish, lacquer, wood polish, and protective coats." },
+  { slug: "furniture-installation", name: "Furniture Installation", category: "Installation", description: "Positioning, leveling, and fitting furniture securely on-site." },
+  { slug: "shelf-installation", name: "Shelf Installation", category: "Installation", description: "Drilling, bracket mounting, and installing floating wooden shelves." },
+  { slug: "wardrobe-installation", name: "Wardrobe Installation", category: "Installation", description: "Aligning panels, installing hinges, and fitting wardrobe doors." },
+  { slug: "custom-woodwork", name: "Custom Wood Work", category: "Woodworking", description: "Handcrafted wooden articles, decorative frames, and tailored fittings." }
+];
