@@ -26,7 +26,8 @@ import {
   Armchair, 
   Sparkles, 
   X, 
-  Save 
+  Save,
+  Share2 
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -303,13 +304,25 @@ export default function WorkerProfilePage() {
                 <Edit3 className="w-3.5 h-3.5 text-[#CDE447]" />
                 <span>Edit Profile</span>
               </button>
-              <button
-                type="button"
-                onClick={() => toast.info("Opening public profile preview...")}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-white hover:bg-[#FAF5ED] text-[#103B24] border border-[#103B24]/30 font-semibold text-xs transition-all cursor-pointer shadow-2xs active:scale-98"
+              <Link
+                href="/p/wp-primary"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FAF5ED] text-[#103B24] border border-[#103B24]/30 font-semibold text-xs transition-all cursor-pointer shadow-2xs active:scale-98"
               >
                 <Eye className="w-3.5 h-3.5 text-[#103B24]" />
-                <span>Preview Public Profile</span>
+                <span>Preview Public</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText("https://kaushaltrace.vercel.app/p/wp-primary");
+                  toast.success("Profile link copied: https://kaushaltrace.vercel.app/p/wp-primary");
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EBF3D3] hover:bg-[#dcedbe] text-[#103B24] border border-[#103B24]/20 font-semibold text-xs transition-all cursor-pointer shadow-2xs active:scale-98"
+                title="Copy shareable link"
+              >
+                <Share2 className="w-3.5 h-3.5 text-[#103B24]" />
+                <span>Share Link</span>
               </button>
             </div>
           </div>

@@ -38,6 +38,12 @@ export default function AdminRecordsReviewPage() {
 
   const selectedRecord = records.find((r) => r.id === selectedRecordId) || records[0];
 
+  const underReviewCount = records.filter((r) => r.status === "Under Review").length;
+  const approvedCount = records.filter((r) => r.status === "Approved").length;
+  const flaggedCount = records.filter((r) => r.status === "Flagged").length;
+  const rejectedCount = records.filter((r) => r.status === "Rejected").length;
+  const draftCount = records.filter((r) => r.status === "Draft").length;
+
   // Filtering tabs
   const filteredRecords = records.filter((r) => {
     const matchesSearch =
@@ -81,7 +87,7 @@ export default function AdminRecordsReviewPage() {
         <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
           <div className="space-y-1">
             <span className="text-xs font-semibold text-[#4D6354]">Pending Reviews</span>
-            <div className="text-3xl font-extrabold text-[#112419]">186</div>
+            <div className="text-3xl font-extrabold text-[#112419]">{underReviewCount}</div>
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="w-11 h-11 rounded-xl bg-[#FBEFEA] text-[#D45B28] flex items-center justify-center shrink-0">
@@ -98,7 +104,7 @@ export default function AdminRecordsReviewPage() {
         <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
           <div className="space-y-1">
             <span className="text-xs font-semibold text-[#4D6354]">Approved Today</span>
-            <div className="text-3xl font-extrabold text-[#112419]">58</div>
+            <div className="text-3xl font-extrabold text-[#112419]">{approvedCount}</div>
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="w-11 h-11 rounded-xl bg-[#E8F2EC] text-[#103B24] flex items-center justify-center shrink-0">
@@ -115,7 +121,7 @@ export default function AdminRecordsReviewPage() {
         <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
           <div className="space-y-1">
             <span className="text-xs font-semibold text-[#4D6354]">Flagged Records</span>
-            <div className="text-3xl font-extrabold text-[#112419]">27</div>
+            <div className="text-3xl font-extrabold text-[#112419]">{flaggedCount}</div>
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="w-11 h-11 rounded-xl bg-[#FDF0ED] text-[#D45B28] flex items-center justify-center shrink-0">
@@ -131,8 +137,8 @@ export default function AdminRecordsReviewPage() {
         {/* Draft Records */}
         <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-xs font-semibold text-[#4D6354]">Draft Records</span>
-            <div className="text-3xl font-extrabold text-[#112419]">31</div>
+            <span className="text-xs font-semibold text-[#4D6354]">Draft / Rejected</span>
+            <div className="text-3xl font-extrabold text-[#112419]">{rejectedCount || draftCount}</div>
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="w-11 h-11 rounded-xl bg-[#F4F3E8] text-[#5A681B] flex items-center justify-center shrink-0">
@@ -158,7 +164,7 @@ export default function AdminRecordsReviewPage() {
           }`}
         >
           <Check className="w-3.5 h-3.5" />
-          <span>All (282)</span>
+          <span>All ({records.length})</span>
         </button>
 
         <button
@@ -171,7 +177,7 @@ export default function AdminRecordsReviewPage() {
           }`}
         >
           <Hourglass className="w-3.5 h-3.5" />
-          <span>Under Review (96)</span>
+          <span>Under Review ({underReviewCount})</span>
         </button>
 
         <button
@@ -184,7 +190,7 @@ export default function AdminRecordsReviewPage() {
           }`}
         >
           <CheckCircle2 className="w-3.5 h-3.5" />
-          <span>Approved (1,427)</span>
+          <span>Approved ({approvedCount})</span>
         </button>
 
         <button
@@ -197,7 +203,7 @@ export default function AdminRecordsReviewPage() {
           }`}
         >
           <AlertTriangle className="w-3.5 h-3.5" />
-          <span>Flagged (27)</span>
+          <span>Flagged ({flaggedCount})</span>
         </button>
 
         <button
@@ -210,7 +216,7 @@ export default function AdminRecordsReviewPage() {
           }`}
         >
           <X className="w-3.5 h-3.5" />
-          <span>Rejected (13)</span>
+          <span>Rejected ({rejectedCount})</span>
         </button>
       </div>
 

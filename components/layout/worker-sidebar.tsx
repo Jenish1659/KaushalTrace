@@ -37,7 +37,7 @@ export function WorkerSidebar() {
   ];
 
   return (
-    <aside className="w-64 shrink-0 bg-[#103B24] text-white min-h-screen flex flex-col justify-between p-4 border-r border-[#103B24]/40 select-none">
+    <aside className="fixed left-0 top-0 bottom-0 w-64 h-screen z-40 bg-[#103B24] text-white flex flex-col justify-between p-4 border-r border-[#103B24]/40 select-none overflow-y-auto">
       <div className="space-y-6">
         {/* Brand Logo */}
         <div className="px-3 py-2">

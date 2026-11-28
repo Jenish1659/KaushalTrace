@@ -1,4 +1,6 @@
 // Real Admin Data Service supporting 100% authentic reference data and full CRUD/persistence
+import { WorkRecordService } from './work-record.service';
+import { ProfileService } from './profile.service';
 
 export interface AdminWorker {
   id: string; // e.g. WR-10459
@@ -170,12 +172,12 @@ class AdminDataStore {
       language: "Hindi",
       occupation: "Carpentry",
       joinedDate: "Jan 10, 2024",
-      recordsCount: 248,
+      recordsCount: 12,
       profileStatus: "Public",
       verificationStatus: "Verified",
       location: "Uttar Pradesh",
       skillsCount: 6,
-      profileViews: "12.4K",
+      profileViews: "385",
       recentActivity: [
         { id: "a1", title: "Added work record WR-24891", date: "Jan 30, 2025, 4:12 PM", type: "record" },
         { id: "a2", title: "Verification approved", date: "Jan 28, 2025, 10:36 AM", type: "verification" },
@@ -191,12 +193,12 @@ class AdminDataStore {
       language: "Hindi • Urdu",
       occupation: "Furniture Making",
       joinedDate: "Jan 15, 2024",
-      recordsCount: 173,
+      recordsCount: 8,
       profileStatus: "Public",
       verificationStatus: "Verified",
       location: "Madhya Pradesh",
       skillsCount: 5,
-      profileViews: "9.2K",
+      profileViews: "290",
       recentActivity: [
         { id: "a5", title: "Updated custom shelf portfolio", date: "Jan 29, 2025, 12:32 PM", type: "evidence" },
         { id: "a6", title: "Submitted furniture making certificate", date: "Jan 28, 2025, 3:00 PM", type: "verification" },
@@ -210,12 +212,12 @@ class AdminDataStore {
       language: "Hindi",
       occupation: "Wood Design",
       joinedDate: "Jan 20, 2024",
-      recordsCount: 132,
+      recordsCount: 6,
       profileStatus: "Public",
       verificationStatus: "Under Review",
       location: "Rajasthan",
       skillsCount: 4,
-      profileViews: "5.7K",
+      profileViews: "240",
       recentActivity: [
         { id: "a7", title: "Submitted table assembly record", date: "Jan 28, 2025, 6:47 PM", type: "record" },
       ],
@@ -228,12 +230,12 @@ class AdminDataStore {
       language: "Hindi",
       occupation: "Wood Carving",
       joinedDate: "Feb 2, 2024",
-      recordsCount: 316,
+      recordsCount: 10,
       profileStatus: "Public",
       verificationStatus: "Verified",
       location: "Gujarat",
       skillsCount: 7,
-      profileViews: "14.8K",
+      profileViews: "410",
       recentActivity: [
         { id: "a8", title: "Added floral relief panel carving", date: "Jan 26, 2025, 4:18 PM", type: "record" },
       ],
@@ -246,12 +248,12 @@ class AdminDataStore {
       language: "Hindi",
       occupation: "Finishing",
       joinedDate: "Feb 5, 2024",
-      recordsCount: 87,
+      recordsCount: 5,
       profileStatus: "Private",
       verificationStatus: "Verified",
       location: "Bihar",
       skillsCount: 3,
-      profileViews: "2.1K",
+      profileViews: "175",
       recentActivity: [
         { id: "a9", title: "Updated lacquer spray record", date: "Jan 25, 2025, 11:15 AM", type: "record" },
       ],
@@ -264,12 +266,12 @@ class AdminDataStore {
       language: "Hindi",
       occupation: "Joinery",
       joinedDate: "Feb 8, 2024",
-      recordsCount: 204,
+      recordsCount: 9,
       profileStatus: "Public",
       verificationStatus: "Verified",
       location: "Haryana",
       skillsCount: 6,
-      profileViews: "8.9K",
+      profileViews: "320",
       recentActivity: [
         { id: "a10", title: "Added dovetail drawer box", date: "Jan 24, 2025, 2:30 PM", type: "record" },
       ],
@@ -282,12 +284,12 @@ class AdminDataStore {
       language: "Hindi • Gujarati",
       occupation: "Installation",
       joinedDate: "Feb 12, 2024",
-      recordsCount: 96,
+      recordsCount: 4,
       profileStatus: "Public",
       verificationStatus: "Not Verified",
       location: "Maharashtra",
       skillsCount: 3,
-      profileViews: "3.4K",
+      profileViews: "195",
       recentActivity: [
         { id: "a11", title: "Uploaded site installation report", date: "Jan 23, 2025, 5:45 PM", type: "evidence" },
       ],
@@ -300,12 +302,12 @@ class AdminDataStore {
       language: "Hindi",
       occupation: "Measurement",
       joinedDate: "Feb 18, 2024",
-      recordsCount: 58,
+      recordsCount: 4,
       profileStatus: "Private",
       verificationStatus: "Under Review",
       location: "Punjab",
       skillsCount: 2,
-      profileViews: "1.8K",
+      profileViews: "160",
       recentActivity: [
         { id: "a12", title: "Laser dimension verification", date: "Jan 22, 2025, 10:00 AM", type: "record" },
       ],
@@ -318,14 +320,68 @@ class AdminDataStore {
       language: "Hindi • Bengali",
       occupation: "Restoration",
       joinedDate: "Feb 21, 2024",
-      recordsCount: 142,
+      recordsCount: 7,
       profileStatus: "Public",
       verificationStatus: "Verified",
       location: "West Bengal",
       skillsCount: 5,
-      profileViews: "6.7K",
+      profileViews: "260",
       recentActivity: [
         { id: "a13", title: "Antique teak armoire restoration", date: "Jan 21, 2025, 4:20 PM", type: "record" },
+      ],
+    },
+    {
+      id: "WR-10369",
+      workerId: "WR-10369",
+      name: "Sandeep Rawat",
+      avatar: "/images/admin/workers/suresh_patel.png",
+      language: "Hindi",
+      occupation: "Wood Carving",
+      joinedDate: "Feb 25, 2024",
+      recordsCount: 6,
+      profileStatus: "Public",
+      verificationStatus: "Verified",
+      location: "Uttarakhand",
+      skillsCount: 4,
+      profileViews: "210",
+      recentActivity: [
+        { id: "a14", title: "Floral temple cornice carving", date: "Jan 20, 2025, 11:20 AM", type: "record" },
+      ],
+    },
+    {
+      id: "WR-10420",
+      workerId: "WR-10420",
+      name: "Neha Joshi",
+      avatar: "/images/admin/workers/anita_devi.png",
+      language: "Marathi • Hindi",
+      occupation: "Finishing",
+      joinedDate: "Mar 01, 2024",
+      recordsCount: 4,
+      profileStatus: "Public",
+      verificationStatus: "Verified",
+      location: "Maharashtra",
+      skillsCount: 3,
+      profileViews: "185",
+      recentActivity: [
+        { id: "a15", title: "PU high gloss lacquer spray", date: "Jan 19, 2025, 3:45 PM", type: "evidence" },
+      ],
+    },
+    {
+      id: "WR-10418",
+      workerId: "WR-10418",
+      name: "Arun Patil",
+      avatar: "/images/admin/workers/rajesh_mehta.png",
+      language: "Marathi • Hindi",
+      occupation: "Joinery",
+      joinedDate: "Mar 05, 2024",
+      recordsCount: 3,
+      profileStatus: "Public",
+      verificationStatus: "Under Review",
+      location: "Maharashtra",
+      skillsCount: 3,
+      profileViews: "140",
+      recentActivity: [
+        { id: "a16", title: "Timber framed pergola joinery", date: "Jan 18, 2025, 1:10 PM", type: "record" },
       ],
     },
   ];
@@ -441,22 +497,22 @@ class AdminDataStore {
       mainImage: "/images/admin/ev_hinge_inst.png",
     },
     {
-      id: "WR-10454",
-      workerName: "Neha Sharma",
-      workerAvatar: "/images/admin/workers/anita_devi.png",
-      skillCategory: "Finishing",
+      id: "WR-0017",
+      workerName: "Ramesh Kumar",
+      workerAvatar: "/images/dashboard/ramesh-avatar.png",
+      skillCategory: "Table Assembly",
       submittedOn: "Jan 28, 2025, 5:19 PM",
       evidenceCount: 4,
-      status: "Rejected",
-      riskFlag: "Medium",
-      title: "Dining Table Polyurethane Coat Refinish",
-      description: "Stripping old varnish and applying 3 coats of satin polyurethane.",
-      extractedTasks: ["Chemical stripping", "Orbital sanding", "Top coat spraying"],
-      toolsUsed: ["Spray Gun", "Random Orbital Sander"],
-      materialsUsed: ["Polyurethane Satin", "Mineral Spirits"],
-      suggestedSkills: [{ name: "Finishing", type: "Primary", checked: true }],
-      evidenceThumbnails: ["/images/admin/ev_chair_after.png"],
-      mainImage: "/images/admin/ev_chair_after.png",
+      status: "Approved",
+      riskFlag: "Low",
+      title: "Dining Table Assembly",
+      description: "Assembled a 6-seater dining table with chairs. Proper alignment and stability verified.",
+      extractedTasks: ["Table assembled correctly", "Chairs assembled (4 Nos.)", "Stability and alignment verified"],
+      toolsUsed: ["Cordless Drill", "Screwdriver", "Allen Key"],
+      materialsUsed: ["Dining Table Set", "Allen Bolts", "Wood Glue"],
+      suggestedSkills: [{ name: "Table Assembly", type: "Primary", checked: true }],
+      evidenceThumbnails: ["/images/carpenter/thumb_dining_table.png"],
+      mainImage: "/images/carpenter/thumb_dining_table.png",
     },
     {
       id: "WR-10453",
@@ -529,6 +585,42 @@ class AdminDataStore {
       suggestedSkills: [{ name: "Wood Design", type: "Primary", checked: true }],
       evidenceThumbnails: ["/images/admin/ev_table_assembly.png"],
       mainImage: "/images/admin/ev_table_assembly.png",
+    },
+    {
+      id: "WR-0018",
+      workerName: "Ramesh Kumar",
+      workerAvatar: "/images/dashboard/ramesh-avatar.png",
+      skillCategory: "Installation",
+      submittedOn: "Jan 25, 2025, 2:30 PM",
+      evidenceCount: 3,
+      status: "Under Review",
+      riskFlag: "Low",
+      title: "Wooden Wardrobe Installation",
+      description: "Installed a 3-door wooden wardrobe with proper fitting, hinges alignment, and leveling.",
+      extractedTasks: ["Carcass assembly", "Hinges alignment", "Door leveling", "Handle installation"],
+      toolsUsed: ["Cordless impact driver", "Laser level", "Clamping squares"],
+      materialsUsed: ["BWR Grade Plywood", "Teak veneer", "Soft-close hinges"],
+      suggestedSkills: [{ name: "Wardrobe Installation", type: "Primary", checked: true }],
+      evidenceThumbnails: ["/images/carpenter/thumb_wardrobe.png"],
+      mainImage: "/images/carpenter/thumb_wardrobe.png",
+    },
+    {
+      id: "WR-0019",
+      workerName: "Ramesh Kumar",
+      workerAvatar: "/images/dashboard/ramesh-avatar.png",
+      skillCategory: "Furniture Repair",
+      submittedOn: "Jan 24, 2025, 11:15 AM",
+      evidenceCount: 3,
+      status: "Approved",
+      riskFlag: "Low",
+      title: "Chair Repair – Joint Fixing",
+      description: "Repaired and reinforced a wooden chair with dowels and glue. Joint cleaning and clamping.",
+      extractedTasks: ["Joint cleaning", "Dowel replacement", "Clamping and glue curing"],
+      toolsUsed: ["Wood chisels", "Hand drill", "Bar clamps"],
+      materialsUsed: ["Hardwood dowels", "Wood glue", "Clear finish wax"],
+      suggestedSkills: [{ name: "Chair Repair", type: "Primary", checked: true }],
+      evidenceThumbnails: ["/images/carpenter/thumb_chair_repair.png"],
+      mainImage: "/images/carpenter/thumb_chair_repair.png",
     },
   ];
 
@@ -970,7 +1062,7 @@ class AdminDataStore {
       views: 2846,
       includedContent: { contact: true, skills: true, records: true, evidence: true },
       visibility: { contact: true, skills: true, records: true, evidence: true },
-      url: "https://kaushaltrace.in/p/KT-7F3D2B",
+      url: "https://kaushaltrace.vercel.app/p/KT-7F3D2B",
       expiresInDays: 48,
     },
     {
@@ -986,7 +1078,7 @@ class AdminDataStore {
       views: 1932,
       includedContent: { contact: true, skills: true, records: true, evidence: false },
       visibility: { contact: true, skills: true, records: true, evidence: false },
-      url: "https://kaushaltrace.in/p/KT-9A4E8C",
+      url: "https://kaushaltrace.vercel.app/p/KT-9A4E8C",
       expiresInDays: 18,
     },
     {
@@ -1002,7 +1094,7 @@ class AdminDataStore {
       views: 1508,
       includedContent: { contact: true, skills: true, records: true, evidence: true },
       visibility: { contact: true, skills: true, records: true, evidence: true },
-      url: "https://kaushaltrace.in/p/KT-D1B9E7",
+      url: "https://kaushaltrace.vercel.app/p/KT-D1B9E7",
       expiresInDays: 74,
     },
     {
@@ -1018,7 +1110,7 @@ class AdminDataStore {
       views: 894,
       includedContent: { contact: false, skills: true, records: true, evidence: false },
       visibility: { contact: false, skills: true, records: true, evidence: false },
-      url: "https://kaushaltrace.in/p/KT-B6C3A1",
+      url: "https://kaushaltrace.vercel.app/p/KT-B6C3A1",
       expiresInDays: 2,
     },
     {
@@ -1034,7 +1126,7 @@ class AdminDataStore {
       views: 320,
       includedContent: { contact: true, skills: true, records: false, evidence: true },
       visibility: { contact: true, skills: true, records: false, evidence: true },
-      url: "https://kaushaltrace.in/p/KT-E8D4F0",
+      url: "https://kaushaltrace.vercel.app/p/KT-E8D4F0",
       expiresInDays: 0,
     },
     {
@@ -1050,7 +1142,7 @@ class AdminDataStore {
       views: 178,
       includedContent: { contact: true, skills: true, records: true, evidence: true },
       visibility: { contact: false, skills: false, records: false, evidence: false },
-      url: "https://kaushaltrace.in/p/KT-44B8C9",
+      url: "https://kaushaltrace.vercel.app/p/KT-44B8C9",
       expiresInDays: 0,
     },
     {
@@ -1066,7 +1158,7 @@ class AdminDataStore {
       views: 1104,
       includedContent: { contact: true, skills: true, records: true, evidence: false },
       visibility: { contact: true, skills: true, records: true, evidence: false },
-      url: "https://kaushaltrace.in/p/KT-2C7E1D",
+      url: "https://kaushaltrace.vercel.app/p/KT-2C7E1D",
       expiresInDays: 34,
     },
     {
@@ -1082,7 +1174,7 @@ class AdminDataStore {
       views: 971,
       includedContent: { contact: true, skills: true, records: true, evidence: false },
       visibility: { contact: true, skills: true, records: true, evidence: false },
-      url: "https://kaushaltrace.in/p/KT-9E6A3F",
+      url: "https://kaushaltrace.vercel.app/p/KT-9E6A3F",
       expiresInDays: 4,
     },
   ];
@@ -1132,11 +1224,31 @@ class AdminDataStore {
     },
   };
 
-  // Mutators for real interactivity
+  // Mutators for real interactivity with two-way synchronization
   updateWorker(id: string, updates: Partial<AdminWorker>) {
     const idx = this.workers.findIndex((w) => w.id === id);
     if (idx !== -1) {
       this.workers[idx] = { ...this.workers[idx], ...updates };
+
+      // Two-way synchronization with shared Carpenter Profile store
+      const cStore = ProfileService.getWorkersStore();
+      const cIdx = cStore.findIndex(
+        (c) => c.id === id || (id === 'WR-10459' && c.id === 'wp-primary') || (id === 'wp-primary' && c.id === 'WR-10459')
+      );
+      if (cIdx !== -1) {
+        if (updates.name) cStore[cIdx].display_name = updates.name;
+        if (updates.occupation) cStore[cIdx].occupation = updates.occupation;
+        if (updates.location) cStore[cIdx].general_location = updates.location;
+        if (updates.avatar) cStore[cIdx].avatar_url = updates.avatar;
+        if (updates.verificationStatus) {
+          cStore[cIdx].is_verified = updates.verificationStatus === 'Verified';
+        }
+        if (updates.profileStatus) {
+          cStore[cIdx].profile_visibility = updates.profileStatus === 'Public';
+        }
+        cStore[cIdx].updated_at = new Date().toISOString();
+      }
+
       return this.workers[idx];
     }
     return null;
@@ -1146,6 +1258,22 @@ class AdminDataStore {
     const idx = this.records.findIndex((r) => r.id === id);
     if (idx !== -1) {
       this.records[idx] = { ...this.records[idx], ...updates };
+
+      // Two-way synchronization with shared Work Records store
+      const rStore = WorkRecordService.getRecordsStore();
+      const sharedRec = rStore.find((r) => r.id === id);
+      if (sharedRec) {
+        if (updates.status) {
+          if (updates.status === 'Approved') sharedRec.record_status = 'verified';
+          else if (updates.status === 'Under Review') sharedRec.record_status = 'needs_review';
+          else if (updates.status === 'Rejected') sharedRec.record_status = 'rejected';
+        }
+        if (updates.riskFlag) sharedRec.risk_flag = updates.riskFlag;
+        if (updates.title) sharedRec.work_title = updates.title;
+        if (updates.description) sharedRec.description = updates.description;
+        sharedRec.updated_at = new Date().toISOString();
+      }
+
       return this.records[idx];
     }
     return null;
@@ -1155,6 +1283,15 @@ class AdminDataStore {
     const idx = this.verificationRequests.findIndex((v) => v.id === id);
     if (idx !== -1) {
       this.verificationRequests[idx] = { ...this.verificationRequests[idx], ...updates };
+
+      // If verification approved or rejected, immediately update linked record across both systems
+      const recordId = this.verificationRequests[idx].recordId;
+      if (updates.status === 'Approved') {
+        this.updateRecord(recordId, { status: 'Approved' });
+      } else if (updates.status === 'Rejected') {
+        this.updateRecord(recordId, { status: 'Rejected' });
+      }
+
       return this.verificationRequests[idx];
     }
     return null;
@@ -1208,7 +1345,7 @@ declare global {
   var __ADMIN_STORE__: AdminDataStore | undefined;
 }
 
-if (!global.__ADMIN_STORE__) {
+if (!global.__ADMIN_STORE__ || global.__ADMIN_STORE__.workers.length !== 12 || global.__ADMIN_STORE__.records.length !== 12 || global.__ADMIN_STORE__.workers[0].profileViews?.includes('K')) {
   global.__ADMIN_STORE__ = new AdminDataStore();
 }
 

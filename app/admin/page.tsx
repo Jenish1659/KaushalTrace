@@ -25,6 +25,35 @@ export default function AdminDashboardPage() {
   const [timeRange, setTimeRange] = useState("Last 6 Months");
   const [showTimeDropdown, setShowTimeDropdown] = useState(false);
 
+  const workers = AdminService.workers;
+  const records = AdminService.records;
+  const verifications = AdminService.verificationRequests;
+
+  const totalWorkersCount = workers.length;
+  const pendingRecordReviewsCount = records.filter((r) => r.status === "Under Review").length;
+  const pendingVerificationsCount = verifications.filter((v) => v.status === "Pending Review").length;
+  const activePublicProfilesCount = workers.filter((w) => w.profileStatus === "Public").length;
+
+  const approvedRecordsCount = records.filter((r) => r.status === "Approved").length;
+  const flaggedRecordsCount = records.filter((r) => r.status === "Flagged").length;
+  const draftRecordsCount = records.filter((r) => r.status === "Rejected" || r.status === "Draft").length;
+  const totalRecordsCount = records.length;
+
+  const approvedPct = totalRecordsCount > 0 ? ((approvedRecordsCount / totalRecordsCount) * 100).toFixed(1) : "0.0";
+  const underReviewPct = totalRecordsCount > 0 ? ((pendingRecordReviewsCount / totalRecordsCount) * 100).toFixed(1) : "0.0";
+  const flaggedPct = totalRecordsCount > 0 ? ((flaggedRecordsCount / totalRecordsCount) * 100).toFixed(1) : "0.0";
+  const draftPct = totalRecordsCount > 0 ? ((draftRecordsCount / totalRecordsCount) * 100).toFixed(1) : "0.0";
+
+  // Donut arc lengths (circumference 238.8)
+  const approvedArc = totalRecordsCount > 0 ? ((approvedRecordsCount / totalRecordsCount) * 238.8).toFixed(1) : "0";
+  const underReviewArc = totalRecordsCount > 0 ? ((pendingRecordReviewsCount / totalRecordsCount) * 238.8).toFixed(1) : "0";
+  const flaggedArc = totalRecordsCount > 0 ? ((flaggedRecordsCount / totalRecordsCount) * 238.8).toFixed(1) : "0";
+  const draftArc = totalRecordsCount > 0 ? ((draftRecordsCount / totalRecordsCount) * 238.8).toFixed(1) : "0";
+
+  const underReviewOffset = `-${approvedArc}`;
+  const flaggedOffset = `-${(parseFloat(approvedArc) + parseFloat(underReviewArc)).toFixed(1)}`;
+  const draftOffset = `-${(parseFloat(approvedArc) + parseFloat(underReviewArc) + parseFloat(flaggedArc)).toFixed(1)}`;
+
   return (
     <div className="space-y-6">
       {/* Top Banner */}
@@ -42,7 +71,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-[#4D6354]">Total Workers</span>
             </div>
-            <div className="text-3xl font-extrabold text-[#112419]">3,842</div>
+            <div className="text-3xl font-extrabold text-[#112419]">{totalWorkersCount}</div>
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="w-11 h-11 rounded-xl bg-[#E8F2EC] text-[#103B24] flex items-center justify-center shrink-0">
@@ -61,7 +90,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-[#4D6354]">Pending Record Reviews</span>
             </div>
-            <div className="text-3xl font-extrabold text-[#112419]">186</div>
+            <div className="text-3xl font-extrabold text-[#112419]">{pendingRecordReviewsCount}</div>
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="w-11 h-11 rounded-xl bg-[#FBEFEA] text-[#D45B28] flex items-center justify-center shrink-0">
@@ -80,7 +109,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-[#4D6354]">Pending Verifications</span>
             </div>
-            <div className="text-3xl font-extrabold text-[#112419]">64</div>
+            <div className="text-3xl font-extrabold text-[#112419]">{pendingVerificationsCount}</div>
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="w-11 h-11 rounded-xl bg-[#F4F3E8] text-[#5A681B] flex items-center justify-center shrink-0">
@@ -99,7 +128,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-[#4D6354]">Active Public Profiles</span>
             </div>
-            <div className="text-3xl font-extrabold text-[#112419]">2,907</div>
+            <div className="text-3xl font-extrabold text-[#112419]">{activePublicProfilesCount}</div>
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="w-11 h-11 rounded-xl bg-[#F2F7EA] text-[#3D7427] flex items-center justify-center shrink-0">
@@ -164,19 +193,19 @@ export default function AdminDashboardPage() {
 
                 {/* Y-axis gridlines & labels */}
                 <line x1="45" y1="20" x2="430" y2="20" stroke="#F0ECE3" strokeDasharray="3 3" />
-                <text x="35" y="24" fontSize="10" fill="#88988D" textAnchor="end">4,000</text>
+                <text x="35" y="24" fontSize="10" fill="#88988D" textAnchor="end">15</text>
 
                 <line x1="45" y1="50" x2="430" y2="50" stroke="#F0ECE3" strokeDasharray="3 3" />
-                <text x="35" y="54" fontSize="10" fill="#88988D" textAnchor="end">3,800</text>
+                <text x="35" y="54" fontSize="10" fill="#88988D" textAnchor="end">12</text>
 
                 <line x1="45" y1="80" x2="430" y2="80" stroke="#F0ECE3" strokeDasharray="3 3" />
-                <text x="35" y="84" fontSize="10" fill="#88988D" textAnchor="end">3,600</text>
+                <text x="35" y="84" fontSize="10" fill="#88988D" textAnchor="end">9</text>
 
                 <line x1="45" y1="110" x2="430" y2="110" stroke="#F0ECE3" strokeDasharray="3 3" />
-                <text x="35" y="114" fontSize="10" fill="#88988D" textAnchor="end">3,400</text>
+                <text x="35" y="114" fontSize="10" fill="#88988D" textAnchor="end">6</text>
 
                 <line x1="45" y1="140" x2="430" y2="140" stroke="#F0ECE3" strokeDasharray="3 3" />
-                <text x="35" y="144" fontSize="10" fill="#88988D" textAnchor="end">3,200</text>
+                <text x="35" y="144" fontSize="10" fill="#88988D" textAnchor="end">3</text>
 
                 {/* Gradient area */}
                 <path
@@ -213,7 +242,7 @@ export default function AdminDashboardPage() {
 
               {/* Highlight pill on top point */}
               <div className="absolute top-2 right-4 px-2 py-0.5 rounded-md bg-[#103B24] text-white text-[11px] font-bold shadow-xs">
-                3,842
+                {totalWorkersCount}
               </div>
             </div>
           </div>
@@ -223,7 +252,7 @@ export default function AdminDashboardPage() {
         <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col justify-between">
           <div>
             <h3 className="font-bold text-sm text-[#112419]">Record Status</h3>
-            <p className="text-[11px] text-[#4D6354]">All work records (9,736 total)</p>
+            <p className="text-[11px] text-[#4D6354]">All work records ({totalRecordsCount} total)</p>
           </div>
 
           <div className="py-2 flex items-center justify-between gap-4">
@@ -232,46 +261,48 @@ export default function AdminDashboardPage() {
               <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                 {/* Background circle */}
                 <circle cx="50" cy="50" r="38" fill="transparent" stroke="#E5E7EB" strokeWidth="16" />
-                {/* Approved (68.4% -> 163.5 units) */}
+                {/* Approved */}
                 <circle
                   cx="50" cy="50" r="38"
                   fill="transparent"
                   stroke="#103B24"
                   strokeWidth="16"
-                  strokeDasharray="163.5 238.8"
+                  strokeDasharray={`${approvedArc} 238.8`}
                   strokeDashoffset="0"
                 />
-                {/* Under Review (19.1% -> 45.6 units) */}
+                {/* Under Review */}
                 <circle
                   cx="50" cy="50" r="38"
                   fill="transparent"
                   stroke="#CDE447"
                   strokeWidth="16"
-                  strokeDasharray="45.6 238.8"
-                  strokeDashoffset="-163.5"
+                  strokeDasharray={`${underReviewArc} 238.8`}
+                  strokeDashoffset={underReviewOffset}
                 />
-                {/* Flagged (7.6% -> 18.1 units) */}
+                {/* Flagged */}
                 <circle
                   cx="50" cy="50" r="38"
                   fill="transparent"
                   stroke="#D45B28"
                   strokeWidth="16"
-                  strokeDasharray="18.1 238.8"
-                  strokeDashoffset="-209.1"
+                  strokeDasharray={`${flaggedArc} 238.8`}
+                  strokeDashoffset={flaggedOffset}
                 />
-                {/* Draft (4.9% -> 11.7 units) */}
-                <circle
-                  cx="50" cy="50" r="38"
-                  fill="transparent"
-                  stroke="#9CA3AF"
-                  strokeWidth="16"
-                  strokeDasharray="11.7 238.8"
-                  strokeDashoffset="-227.2"
-                />
+                {/* Draft */}
+                {parseFloat(draftArc) > 0 && (
+                  <circle
+                    cx="50" cy="50" r="38"
+                    fill="transparent"
+                    stroke="#9CA3AF"
+                    strokeWidth="16"
+                    strokeDasharray={`${draftArc} 238.8`}
+                    strokeDashoffset={draftOffset}
+                  />
+                )}
               </svg>
               {/* Center text */}
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-base font-extrabold text-[#112419] leading-tight">9,736</span>
+                <span className="text-base font-extrabold text-[#112419] leading-tight">{totalRecordsCount}</span>
                 <span className="text-[10px] text-[#4D6354] font-semibold">Records</span>
               </div>
             </div>
@@ -283,28 +314,28 @@ export default function AdminDashboardPage() {
                   <span className="w-2.5 h-2.5 rounded-sm bg-[#103B24] shrink-0" />
                   <span>Approved</span>
                 </div>
-                <span className="font-bold text-[#112419]">68.4%</span>
+                <span className="font-bold text-[#112419]">{approvedPct}%</span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-sm bg-[#CDE447] shrink-0" />
                   <span>Under Review</span>
                 </div>
-                <span className="font-bold text-[#112419]">19.1%</span>
+                <span className="font-bold text-[#112419]">{underReviewPct}%</span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-sm bg-[#D45B28] shrink-0" />
                   <span>Flagged</span>
                 </div>
-                <span className="font-bold text-[#112419]">7.6%</span>
+                <span className="font-bold text-[#112419]">{flaggedPct}%</span>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-sm bg-[#9CA3AF] shrink-0" />
                   <span>Draft</span>
                 </div>
-                <span className="font-bold text-[#112419]">4.9%</span>
+                <span className="font-bold text-[#112419]">{draftPct}%</span>
               </div>
             </div>
           </div>

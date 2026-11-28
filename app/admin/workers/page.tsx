@@ -103,6 +103,12 @@ export default function AdminWorkersPage() {
     toast.success(`Profile visibility set to ${newStatus}`);
   };
 
+  // Summary counts
+  const totalWorkersCount = workers.length;
+  const newThisMonthCount = workers.filter((w) => w.verificationStatus === "Under Review").length;
+  const activePublicCount = workers.filter((w) => w.profileStatus === "Public").length;
+  const suspendedOrPrivateCount = workers.filter((w) => w.profileStatus === "Private").length;
+
   return (
     <div className="space-y-6 min-w-0">
       {/* Top Banner */}
@@ -118,7 +124,7 @@ export default function AdminWorkersPage() {
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
           <div className="space-y-0.5">
             <span className="text-xs font-semibold text-[#4D6354]">Total Workers</span>
-            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">3,842</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">{totalWorkersCount}</div>
           </div>
           <div className="flex flex-col items-end gap-1.5">
             <div className="w-10 h-10 rounded-xl bg-[#E8F2EC] text-[#103B24] flex items-center justify-center shrink-0">
@@ -135,7 +141,7 @@ export default function AdminWorkersPage() {
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
           <div className="space-y-0.5">
             <span className="text-xs font-semibold text-[#4D6354]">New This Month</span>
-            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">186</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">{newThisMonthCount}</div>
           </div>
           <div className="flex flex-col items-end gap-1.5">
             <div className="w-10 h-10 rounded-xl bg-[#FBEFEA] text-[#D45B28] flex items-center justify-center shrink-0">
@@ -152,7 +158,7 @@ export default function AdminWorkersPage() {
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
           <div className="space-y-0.5">
             <span className="text-xs font-semibold text-[#4D6354]">Active Public Profiles</span>
-            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">2,907</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">{activePublicCount}</div>
           </div>
           <div className="flex flex-col items-end gap-1.5">
             <div className="w-10 h-10 rounded-xl bg-[#F2F7EA] text-[#3D7427] flex items-center justify-center shrink-0">
@@ -169,7 +175,7 @@ export default function AdminWorkersPage() {
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
           <div className="space-y-0.5">
             <span className="text-xs font-semibold text-[#4D6354]">Suspended Accounts</span>
-            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">64</div>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">{suspendedOrPrivateCount}</div>
           </div>
           <div className="flex flex-col items-end gap-1.5">
             <div className="w-10 h-10 rounded-xl bg-[#FDF0ED] text-[#D45B28] flex items-center justify-center shrink-0">
@@ -291,7 +297,13 @@ export default function AdminWorkersPage() {
               <tbody className="divide-y divide-[#E8DEC8]/60">
                 {filteredWorkers.map((w) => {
                   const isSelected = selectedWorker?.id === w.id;
-                  return (
+                  // Summary counts
+  const totalWorkersCount = workers.length;
+  const newThisMonthCount = workers.filter((w) => w.verificationStatus === "Under Review").length;
+  const activePublicCount = workers.filter((w) => w.profileStatus === "Public").length;
+  const suspendedOrPrivateCount = workers.filter((w) => w.profileStatus === "Private").length;
+
+  return (
                     <tr
                       key={w.id}
                       onClick={() => setSelectedWorkerId(w.id)}

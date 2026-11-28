@@ -91,6 +91,9 @@ export interface WorkRecord {
   skills?: Skill[];
   evidence?: EvidenceItem[];
   risk_flag?: 'Low' | 'Medium' | 'High';
+  earnings?: number;
+  thumbnail?: string;
+  linked_skills?: string[];
 }
 
 export interface ProfileShare {
@@ -111,3 +114,98 @@ export interface ProfileShare {
   created_at: string;
   updated_at: string;
 }
+
+// -------------------------------------------------------------------------
+// Complete ER Diagram Entity Types (Matching Detailed ER Diagram Reference)
+// -------------------------------------------------------------------------
+
+export interface WorkerSettings {
+  id: string;
+  worker_profile_id: string;
+  voice_language: string;
+  notification_preferences: {
+    email_alerts: boolean;
+    sms_alerts: boolean;
+    review_updates: boolean;
+  };
+  privacy_preferences: {
+    show_contact: boolean;
+    show_earnings: boolean;
+    public_search: boolean;
+  };
+  share_defaults: {
+    include_skills: boolean;
+    include_records: boolean;
+    include_evidence: boolean;
+  };
+  created_at: string;
+  updated_at: string;
+}
+
+export interface VerificationRequestEntity {
+  id: string;
+  worker_profile_id: string;
+  work_record_id: string;
+  evidence_file_id?: string | null;
+  status: 'Pending Review' | 'Approved' | 'Flagged' | 'Rejected';
+  submitted_at: string;
+  reviewed_at?: string | null;
+  assigned_admin_id?: string | null;
+}
+
+export interface VerificationDecisionEntity {
+  id: string;
+  verification_request_id: string;
+  admin_user_id: string;
+  decision: 'verify' | 'request_changes' | 'reject';
+  notes?: string | null;
+  decided_at: string;
+}
+
+export interface ReviewAssignmentEntity {
+  id: string;
+  verification_request_id: string;
+  admin_user_id: string;
+  assigned_at: string;
+  status: 'pending' | 'in_review' | 'completed';
+}
+
+export interface PublicShareItemEntity {
+  id: string;
+  public_share_id: string;
+  work_record_id?: string | null;
+  skill_id?: string | null;
+  evidence_file_id?: string | null;
+}
+
+export interface NotificationEntity {
+  id: string;
+  user_id: string;
+  type: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface AuditLogEntity {
+  id: string;
+  user_id: string;
+  entity_type: string;
+  entity_id: string;
+  action: string;
+  metadata?: Record<string, any>;
+  created_at: string;
+}
+
+export interface AIUsageLogEntity {
+  id: string;
+  worker_profile_id?: string | null;
+  work_record_id?: string | null;
+  action_type: string;
+  model_name: string;
+  input_summary?: string | null;
+  output_status: string;
+  created_at: string;
+}
+

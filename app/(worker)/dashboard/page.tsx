@@ -44,10 +44,10 @@ export default function WorkerDashboardPage() {
     fullName: "Ramesh Kumar",
     avatarUrl: "/images/dashboard/ramesh-avatar.png",
     occupation: "Carpenter",
-    totalEarnings: 42600,
-    recordsCount: 18,
-    verifiedSkillsCount: 7,
-    appointmentsCount: 5,
+    totalEarnings: 4200,
+    recordsCount: 12,
+    verifiedSkillsCount: 4,
+    appointmentsCount: 3,
     activeProjects: [
       {
         id: "prj-dining-table",
@@ -343,22 +343,22 @@ export default function WorkerDashboardPage() {
               <line x1="32" y1="120" x2="390" y2="120" stroke="#EFE8DC" strokeDasharray="3 3" />
 
               {/* Y-Axis Labels */}
-              <text x="8" y="24" fontSize="9" fill="#103B24" opacity="0.6">50K</text>
-              <text x="8" y="49" fontSize="9" fill="#103B24" opacity="0.6">40K</text>
-              <text x="8" y="74" fontSize="9" fill="#103B24" opacity="0.6">30K</text>
-              <text x="8" y="99" fontSize="9" fill="#103B24" opacity="0.6">20K</text>
-              <text x="8" y="124" fontSize="9" fill="#103B24" opacity="0.6">10K</text>
+              <text x="8" y="24" fontSize="9" fill="#103B24" opacity="0.6">5,000</text>
+              <text x="8" y="49" fontSize="9" fill="#103B24" opacity="0.6">4,000</text>
+              <text x="8" y="74" fontSize="9" fill="#103B24" opacity="0.6">3,000</text>
+              <text x="8" y="99" fontSize="9" fill="#103B24" opacity="0.6">2,000</text>
+              <text x="8" y="124" fontSize="9" fill="#103B24" opacity="0.6">1,000</text>
               <text x="20" y="138" fontSize="9" fill="#103B24" opacity="0.6">0</text>
 
               {/* Area fill under curve */}
               <path
-                d="M 50 120 C 90 115, 110 102, 130 96 C 170 90, 190 85, 220 78 C 260 70, 280 58, 310 48 C 340 38, 360 28, 372 24 L 372 132 L 50 132 Z"
+                d="M 50 120 C 90 115, 110 102, 130 96 C 170 90, 190 85, 220 78 C 260 70, 280 58, 310 52 C 340 46, 360 44, 372 44 L 372 132 L 50 132 Z"
                 fill="url(#earnings-gradient-ref)"
               />
 
               {/* Green Trendline Curve */}
               <path
-                d="M 50 120 C 90 115, 110 102, 130 96 C 170 90, 190 85, 220 78 C 260 70, 280 58, 310 48 C 340 38, 360 28, 372 24"
+                d="M 50 120 C 90 115, 110 102, 130 96 C 170 90, 190 85, 220 78 C 260 70, 280 58, 310 52 C 340 46, 360 44, 372 44"
                 fill="none"
                 stroke="#5B871A"
                 strokeWidth="2.5"
@@ -370,14 +370,14 @@ export default function WorkerDashboardPage() {
               <circle cx="114" cy="100" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
               <circle cx="178" cy="87" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
               <circle cx="242" cy="74" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
-              <circle cx="306" cy="49" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
-              <circle cx="372" cy="24" r="4.5" fill="#7FA628" stroke="#103B24" strokeWidth="2" />
+              <circle cx="306" cy="52" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
+              <circle cx="372" cy="44" r="4.5" fill="#7FA628" stroke="#103B24" strokeWidth="2" />
 
               {/* Tooltip badge at highest point */}
-              <g transform="translate(336, 0)">
+              <g transform="translate(330, 20)">
                 <rect width="64" height="18" rx="5" fill="#C56317" />
                 <text x="32" y="12.5" textAnchor="middle" fill="#FFFFFF" fontSize="9" fontWeight="bold">
-                  ₹ 42,600
+                  ₹ {stats.totalEarnings.toLocaleString("en-IN")}
                 </text>
               </g>
 
