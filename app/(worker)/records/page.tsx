@@ -75,6 +75,11 @@ export default function WorkRecordsPage() {
   const underReviewCount = records.filter((r) => r.record_status === "needs_review").length;
   const draftCount = records.filter((r) => r.record_status === "draft").length;
   const rejectedCount = records.filter((r) => r.record_status === "rejected").length;
+  const thisMonthCount = records.filter((r) => {
+    const d = new Date(r.work_date || r.created_at);
+    const now = new Date();
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
 
   const filteredRecords = records.filter((r) => {
     const matchesTab =
@@ -216,7 +221,7 @@ export default function WorkRecordsPage() {
           <div className="space-y-0.5">
             <div className="text-2xl font-bold text-[#103B24] tracking-tight">{totalRecords}</div>
             <div className="text-xs text-[#103B24]/70 font-medium">Total Records</div>
-            <div className="text-[11px] text-[#166534] font-semibold">↑ +4 from last month</div>
+            <div className="text-[11px] text-[#166534] font-semibold">{totalRecords > 0 ? `↑ ${totalRecords} logged` : "0 logged"}</div>
           </div>
         </div>
 
@@ -227,8 +232,8 @@ export default function WorkRecordsPage() {
           </div>
           <div className="space-y-0.5">
             <div className="text-2xl font-bold text-[#103B24] tracking-tight">{verifiedCount}</div>
-            <div className="text-xs text-[#103B24]/70 font-medium">Verified Skills Linked</div>
-            <div className="text-[11px] text-[#166534] font-semibold">↑ +2 skills this month</div>
+            <div className="text-xs text-[#103B24]/70 font-medium">Verified Records</div>
+            <div className="text-[11px] text-[#166534] font-semibold">{verifiedCount > 0 ? `↑ ${verifiedCount} verified` : "0 verified"}</div>
           </div>
         </div>
 
@@ -240,7 +245,7 @@ export default function WorkRecordsPage() {
           <div className="space-y-0.5">
             <div className="text-2xl font-bold text-[#103B24] tracking-tight">{underReviewCount}</div>
             <div className="text-xs text-[#103B24]/70 font-medium">Under Review</div>
-            <div className="text-[11px] text-[#166534] font-semibold">↑ +1 from last month</div>
+            <div className="text-[11px] text-[#166534] font-semibold">{underReviewCount > 0 ? "In review queue" : "0 in review"}</div>
           </div>
         </div>
 
@@ -250,9 +255,9 @@ export default function WorkRecordsPage() {
             <Calendar className="w-6 h-6 stroke-[1.75]" />
           </div>
           <div className="space-y-0.5">
-            <div className="text-2xl font-bold text-[#103B24] tracking-tight">5</div>
+            <div className="text-2xl font-bold text-[#103B24] tracking-tight">{thisMonthCount}</div>
             <div className="text-xs text-[#103B24]/70 font-medium">This Month Records</div>
-            <div className="text-[11px] text-[#166534] font-semibold">↑ +25% vs last month</div>
+            <div className="text-[11px] text-[#166534] font-semibold">{thisMonthCount > 0 ? `↑ ${thisMonthCount} new` : "0 new"}</div>
           </div>
         </div>
       </section>
@@ -379,7 +384,8 @@ export default function WorkRecordsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E8DEC8]/60 text-xs">
-              {filteredRecords.map((rec) => {
+              {filteredRecords.length > 0 ? (
+                filteredRecords.map((rec) => {
                 const status = rec.record_status;
                 const thumb = rec.thumbnail || (
                   rec.work_title.toLowerCase().includes("table") ? "/images/carpenter/thumb_dining_table.png" :
@@ -517,7 +523,31 @@ export default function WorkRecordsPage() {
                     </td>
                   </tr>
                 );
-              })}
+              })
+            ) : (
+              <tr>
+                <td colSpan={7} className="py-12 text-center">
+                  <div className="max-w-sm mx-auto space-y-3">
+                    <div className="w-12 h-12 rounded-2xl bg-[#FAF5ED] text-[#103B24] flex items-center justify-center mx-auto border border-[#E8DEC8]">
+                      <Layers className="w-6 h-6 stroke-[1.5]" />
+                    </div>
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-bold text-[#103B24]">No work records found</h4>
+                      <p className="text-xs text-[#103B24]/70">
+                        {searchQuery ? "No records match your search query." : "Start building your portfolio by recording your first carpentry job."}
+                      </p>
+                    </div>
+                    <Link
+                      href="/voice"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#103B24] text-[#CDE447] text-xs font-bold hover:bg-[#0c2e1c] transition-all cursor-pointer shadow-xs"
+                    >
+                      <PlusCircle className="w-4 h-4 text-[#CDE447]" />
+                      <span>Record New Work</span>
+                    </Link>
+                  </div>
+                </td>
+              </tr>
+            )}
             </tbody>
           </table>
         </div>

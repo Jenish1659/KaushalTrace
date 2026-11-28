@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { 
@@ -19,15 +19,34 @@ import {
   ChevronDown
 } from "lucide-react";
 import { AdminBanner } from "@/components/admin/admin-banner";
-import { AdminService } from "@/lib/services/admin.service";
+import { AdminService, AdminWorker, AdminRecord, AdminVerificationRequest } from "@/lib/services/admin.service";
 
 export default function AdminDashboardPage() {
   const [timeRange, setTimeRange] = useState("Last 6 Months");
   const [showTimeDropdown, setShowTimeDropdown] = useState(false);
 
-  const workers = AdminService.workers;
-  const records = AdminService.records;
-  const verifications = AdminService.verificationRequests;
+  const [workers, setWorkers] = useState<AdminWorker[]>(AdminService.workers);
+  const [records, setRecords] = useState<AdminRecord[]>(AdminService.records);
+  const [verifications, setVerifications] = useState<AdminVerificationRequest[]>(AdminService.verificationRequests);
+
+  useEffect(() => {
+    async function loadAdminData() {
+      try {
+        const res = await fetch("/api/admin/data");
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) {
+            if (Array.isArray(json.data.workers)) setWorkers(json.data.workers);
+            if (Array.isArray(json.data.records)) setRecords(json.data.records);
+            if (Array.isArray(json.data.verification)) setVerifications(json.data.verification);
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to load admin live data:", err);
+      }
+    }
+    loadAdminData();
+  }, []);
 
   const totalWorkersCount = workers.length;
   const pendingRecordReviewsCount = records.filter((r) => r.status === "Under Review").length;
@@ -208,28 +227,38 @@ export default function AdminDashboardPage() {
                 <text x="35" y="144" fontSize="10" fill="#88988D" textAnchor="end">3</text>
 
                 {/* Gradient area */}
-                <path
-                  d="M 50 155 L 120 140 L 195 125 L 270 108 L 345 92 L 420 52 L 420 160 L 50 160 Z"
-                  fill="url(#growthGrad)"
-                />
-
-                {/* Smooth Growth Line */}
-                <path
-                  d="M 50 155 L 120 140 L 195 125 L 270 108 L 345 92 L 420 52"
-                  fill="none"
-                  stroke="#103B24"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-
-                {/* Data Points */}
-                <circle cx="50" cy="155" r="3.5" fill="#103B24" stroke="#FFF" strokeWidth="2" />
-                <circle cx="120" cy="140" r="3.5" fill="#103B24" stroke="#FFF" strokeWidth="2" />
-                <circle cx="195" cy="125" r="3.5" fill="#103B24" stroke="#FFF" strokeWidth="2" />
-                <circle cx="270" cy="108" r="3.5" fill="#103B24" stroke="#FFF" strokeWidth="2" />
-                <circle cx="345" cy="92" r="3.5" fill="#103B24" stroke="#FFF" strokeWidth="2" />
-                <circle cx="420" cy="52" r="4.5" fill="#103B24" stroke="#CDE447" strokeWidth="2.5" />
+                {totalWorkersCount > 0 ? (
+                  <>
+                    <path
+                      d="M 50 155 L 120 140 L 195 125 L 270 108 L 345 92 L 420 52 L 420 160 L 50 160 Z"
+                      fill="url(#growthGrad)"
+                    />
+                    <path
+                      d="M 50 155 L 120 140 L 195 125 L 270 108 L 345 92 L 420 52"
+                      fill="none"
+                      stroke="#103B24"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <circle cx="50" cy="155" r="3.5" fill="#103B24" stroke="#FFF" strokeWidth="2" />
+                    <circle cx="120" cy="140" r="3.5" fill="#103B24" stroke="#FFF" strokeWidth="2" />
+                    <circle cx="195" cy="125" r="3.5" fill="#103B24" stroke="#FFF" strokeWidth="2" />
+                    <circle cx="270" cy="108" r="3.5" fill="#103B24" stroke="#FFF" strokeWidth="2" />
+                    <circle cx="345" cy="92" r="3.5" fill="#103B24" stroke="#FFF" strokeWidth="2" />
+                    <circle cx="420" cy="52" r="4.5" fill="#103B24" stroke="#CDE447" strokeWidth="2.5" />
+                  </>
+                ) : (
+                  <>
+                    <line x1="50" y1="155" x2="420" y2="155" stroke="#103B24" strokeWidth="2" strokeDasharray="4 4" />
+                    <circle cx="50" cy="155" r="3" fill="#103B24" />
+                    <circle cx="120" cy="155" r="3" fill="#103B24" />
+                    <circle cx="195" cy="155" r="3" fill="#103B24" />
+                    <circle cx="270" cy="155" r="3" fill="#103B24" />
+                    <circle cx="345" cy="155" r="3" fill="#103B24" />
+                    <circle cx="420" cy="155" r="3.5" fill="#103B24" stroke="#CDE447" strokeWidth="2" />
+                  </>
+                )}
 
                 {/* X-axis labels */}
                 <text x="50" y="174" fontSize="10" fill="#88988D" textAnchor="middle">Aug 2024</text>
@@ -422,122 +451,60 @@ export default function AdminDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E8DEC8]/60">
-                {/* Row 1: Ramesh Yadav WR-10459 */}
-                <tr className="hover:bg-[#FAF7F2]/60 transition-colors">
-                  <td className="py-3 px-3 font-semibold text-[#112419]">WR-10459</td>
-                  <td className="py-3 px-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
-                        <Image
-                          src="/images/admin/workers/ramesh_yadav.png"
-                          alt="Ramesh Yadav"
-                          fill
-                          className="object-cover"
-                        />
+                {records.filter((r) => r.status === "Flagged" || r.status === "Under Review").length > 0 ? (
+                  records
+                    .filter((r) => r.status === "Flagged" || r.status === "Under Review")
+                    .slice(0, 5)
+                    .map((rec) => (
+                      <tr key={rec.id} className="hover:bg-[#FAF7F2]/60 transition-colors">
+                        <td className="py-3 px-3 font-semibold text-[#112419]">{rec.id}</td>
+                        <td className="py-3 px-3">
+                          <div className="flex items-center gap-2.5">
+                            <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
+                              <Image
+                                src={rec.workerAvatar || "/images/admin/workers/ramesh_yadav.png"}
+                                alt={rec.workerName}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
+                            <span className="font-semibold text-[#112419]">{rec.workerName}</span>
+                          </div>
+                        </td>
+                        <td className="py-3 px-3">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EDF5F0] text-[#103B24] text-[11px] font-semibold">
+                            <Wrench className="w-3 h-3 text-[#103B24]" />
+                            {rec.skillCategory || "Carpentry"}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3">
+                          <span className="px-2.5 py-1 rounded-md bg-[#FDF2ED] text-[#D45B28] font-semibold text-[11px]">
+                            {rec.status === "Flagged" ? "Flagged issue" : "Awaiting review"}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-[#4D6354] text-[11px]">{rec.submittedOn}</td>
+                        <td className="py-3 px-3 text-right">
+                          <Link
+                            href={`/admin/records?id=${rec.id}`}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-[11px] transition-colors"
+                          >
+                            <span className="text-white font-bold">Review</span>
+                            <ArrowRight className="w-3 h-3 text-[#CDE447]" />
+                          </Link>
+                        </td>
+                      </tr>
+                    ))
+                ) : (
+                  <tr>
+                    <td colSpan={6} className="py-8 text-center text-xs text-[#4D6354]">
+                      <div className="flex flex-col items-center justify-center space-y-1.5">
+                        <ShieldCheck className="w-6 h-6 text-[#103B24] opacity-60" />
+                        <span className="font-semibold text-[#112419]">No flagged submissions</span>
+                        <span className="text-[11px] text-[#4D6354]">All worker records are either approved or clear.</span>
                       </div>
-                      <span className="font-semibold text-[#112419]">Ramesh Yadav</span>
-                    </div>
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EDF5F0] text-[#103B24] text-[11px] font-semibold">
-                      <Wrench className="w-3 h-3 text-[#103B24]" />
-                      Carpentry
-                    </span>
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className="px-2.5 py-1 rounded-md bg-[#FDF2ED] text-[#D45B28] font-semibold text-[11px]">
-                      Unclear evidence
-                    </span>
-                  </td>
-                  <td className="py-3 px-3 text-[#4D6354] text-[11px]">Jan 30, 2025, 4:12 PM</td>
-                  <td className="py-3 px-3 text-right">
-                    <Link
-                      href="/admin/records?id=WR-10459"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-[11px] transition-colors"
-                    >
-                      <span className="text-white font-bold">Review</span>
-                      <ArrowRight className="w-3 h-3 text-[#CDE447]" />
-                    </Link>
-                  </td>
-                </tr>
-
-                {/* Row 2: Imran Sheikh WR-10447 */}
-                <tr className="hover:bg-[#FAF7F2]/60 transition-colors">
-                  <td className="py-3 px-3 font-semibold text-[#112419]">WR-10447</td>
-                  <td className="py-3 px-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
-                        <Image
-                          src="/images/admin/workers/imran_sheikh.png"
-                          alt="Imran Sheikh"
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                      <span className="font-semibold text-[#112419]">Imran Sheikh</span>
-                    </div>
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EDF5F0] text-[#103B24] text-[11px] font-semibold">
-                      <Armchair className="w-3 h-3 text-[#103B24]" />
-                      Furniture Making
-                    </span>
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className="px-2.5 py-1 rounded-md bg-[#FDF2ED] text-[#D45B28] font-semibold text-[11px]">
-                      Work detail mismatch
-                    </span>
-                  </td>
-                  <td className="py-3 px-3 text-[#4D6354] text-[11px]">Jan 29, 2025, 11:03 AM</td>
-                  <td className="py-3 px-3 text-right">
-                    <Link
-                      href="/admin/records?id=WR-10447"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-[11px] transition-colors"
-                    >
-                      <span className="text-white font-bold">Review</span>
-                      <ArrowRight className="w-3 h-3 text-[#CDE447]" />
-                    </Link>
-                  </td>
-                </tr>
-
-                {/* Row 3: Pooja Verma WR-10431 */}
-                <tr className="hover:bg-[#FAF7F2]/60 transition-colors">
-                  <td className="py-3 px-3 font-semibold text-[#112419]">WR-10431</td>
-                  <td className="py-3 px-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
-                        <Image
-                          src="/images/admin/workers/pooja_verma.png"
-                          alt="Pooja Verma"
-                          fill
-                          className="object-cover"
-                        />
-                      </div>
-                      <span className="font-semibold text-[#112419]">Pooja Verma</span>
-                    </div>
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#EDF5F0] text-[#103B24] text-[11px] font-semibold">
-                      <PenTool className="w-3 h-3 text-[#103B24]" />
-                      Wood Design
-                    </span>
-                  </td>
-                  <td className="py-3 px-3">
-                    <span className="px-2.5 py-1 rounded-md bg-[#FDF2ED] text-[#D45B28] font-semibold text-[11px]">
-                      Insufficient evidence
-                    </span>
-                  </td>
-                  <td className="py-3 px-3 text-[#4D6354] text-[11px]">Jan 28, 2025, 6:47 PM</td>
-                  <td className="py-3 px-3 text-right">
-                    <Link
-                      href="/admin/records?id=WR-10431"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-[11px] transition-colors"
-                    >
-                      <span className="text-white font-bold">Review</span>
-                      <ArrowRight className="w-3 h-3 text-[#CDE447]" />
-                    </Link>
-                  </td>
-                </tr>
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

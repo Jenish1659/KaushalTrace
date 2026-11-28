@@ -84,7 +84,7 @@ export default async function PublicProfilePage({
             <div className="text-xs text-[#103B24]/70">Documented Projects</div>
           </div>
           <div className="p-4 rounded-2xl bg-white border border-[#E4D5BC] text-center shadow-xs">
-            <div className="text-xl sm:text-2xl font-bold text-[#C56317]">{verifiedRecords.length}</div>
+            <div className="text-xl sm:text-2xl font-bold text-[#C56317]">{profile.service_skills?.length || verifiedRecords.length}</div>
             <div className="text-xs text-[#103B24]/70">Verified Skills</div>
           </div>
           <div className="p-4 rounded-2xl bg-white border border-[#E4D5BC] text-center shadow-xs">
@@ -92,6 +92,27 @@ export default async function PublicProfilePage({
             <div className="text-xs text-[#103B24]/70">Authentic Proof</div>
           </div>
         </div>
+
+        {/* Verified Craft Skills */}
+        {profile.service_skills && profile.service_skills.length > 0 && (
+          <div className="p-6 rounded-3xl bg-white border border-[#E4D5BC] shadow-xs space-y-3">
+            <h2 className="text-base font-serif text-[#103B24] flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+              <span>Verified Craft Skills & Specialties</span>
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {profile.service_skills.map((skill: string) => (
+                <span
+                  key={skill}
+                  className="px-3 py-1.5 rounded-full bg-[#FAF5ED] text-[#103B24] text-xs font-semibold border border-[#E4D5BC] flex items-center gap-1.5 shadow-2xs"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                  <span>{skill}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Work Evidence Highlights */}
         <div className="p-6 rounded-3xl bg-white border border-[#E4D5BC] shadow-xs space-y-4">

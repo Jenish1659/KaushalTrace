@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { 
@@ -34,7 +34,7 @@ import { AdminService, AdminWorker } from "@/lib/services/admin.service";
 
 export default function AdminWorkersPage() {
   const [workers, setWorkers] = useState<AdminWorker[]>(AdminService.workers);
-  const [selectedWorkerId, setSelectedWorkerId] = useState<string>("WR-10459");
+  const [selectedWorkerId, setSelectedWorkerId] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedOccupation, setSelectedOccupation] = useState("All");
   const [selectedStatus, setSelectedStatus] = useState("All");
@@ -44,6 +44,26 @@ export default function AdminWorkersPage() {
   // Edit Modal State
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState<AdminWorker | null>(null);
+
+  useEffect(() => {
+    async function loadWorkers() {
+      try {
+        const res = await fetch("/api/admin/data?resource=workers");
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && Array.isArray(json.data)) {
+            setWorkers(json.data);
+            if (json.data.length > 0 && !selectedWorkerId) {
+              setSelectedWorkerId(json.data[0].id);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to load live workers:", err);
+      }
+    }
+    loadWorkers();
+  }, []);
 
   const selectedWorker = workers.find((w) => w.id === selectedWorkerId) || workers[0];
 
@@ -78,10 +98,22 @@ export default function AdminWorkersPage() {
   const handleSaveEdit = async () => {
     if (!editForm) return;
     try {
-      AdminService.updateWorker(editForm.id, editForm);
-      setWorkers([...AdminService.workers]);
-      toast.success(`Worker ${editForm.name} updated successfully!`);
-      setIsEditing(false);
+      const res = await fetch("/api/admin/data", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resource: "worker",
+          id: editForm.id,
+          updates: editForm,
+        }),
+      });
+      if (res.ok) {
+        setWorkers((prev) =>
+          prev.map((w) => (w.id === editForm.id ? { ...w, ...editForm } : w))
+        );
+        toast.success(`Worker ${editForm.name} updated successfully!`);
+        setIsEditing(false);
+      }
     } catch {
       toast.error("Failed to update worker");
     }
@@ -96,11 +128,25 @@ export default function AdminWorkersPage() {
     }
   };
 
-  const handleToggleShare = (worker: AdminWorker) => {
+  const handleToggleShare = async (worker: AdminWorker) => {
     const newStatus = worker.profileStatus === "Public" ? "Private" : "Public";
-    AdminService.updateWorker(worker.id, { profileStatus: newStatus });
-    setWorkers([...AdminService.workers]);
-    toast.success(`Profile visibility set to ${newStatus}`);
+    try {
+      await fetch("/api/admin/data", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resource: "worker",
+          id: worker.id,
+          updates: { profileStatus: newStatus },
+        }),
+      });
+      setWorkers((prev) =>
+        prev.map((w) => (w.id === worker.id ? { ...w, profileStatus: newStatus } : w))
+      );
+      toast.success(`Profile visibility set to ${newStatus}`);
+    } catch {
+      toast.error("Failed to update profile visibility");
+    }
   };
 
   // Summary counts
@@ -295,248 +341,268 @@ export default function AdminWorkersPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E8DEC8]/60">
-                {filteredWorkers.map((w) => {
-                  const isSelected = selectedWorker?.id === w.id;
-                  // Summary counts
-  const totalWorkersCount = workers.length;
-  const newThisMonthCount = workers.filter((w) => w.verificationStatus === "Under Review").length;
-  const activePublicCount = workers.filter((w) => w.profileStatus === "Public").length;
-  const suspendedOrPrivateCount = workers.filter((w) => w.profileStatus === "Private").length;
+                {filteredWorkers.length > 0 ? (
+                  filteredWorkers.map((w) => {
+                    const isSelected = selectedWorker?.id === w.id;
+                    return (
+                      <tr
+                        key={w.id}
+                        onClick={() => setSelectedWorkerId(w.id)}
+                        className={`cursor-pointer transition-colors ${
+                          isSelected ? "bg-[#FAF5ED]" : "hover:bg-[#FAF7F2]/50"
+                        }`}
+                      >
+                        <td className="py-2.5 px-2 text-center" onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => setSelectedWorkerId(w.id)}
+                            className="rounded-sm accent-[#103B24]"
+                          />
+                        </td>
 
-  return (
-                    <tr
-                      key={w.id}
-                      onClick={() => setSelectedWorkerId(w.id)}
-                      className={`cursor-pointer transition-colors ${
-                        isSelected ? "bg-[#FAF5ED]" : "hover:bg-[#FAF7F2]/50"
-                      }`}
-                    >
-                      <td className="py-2.5 px-2 text-center" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => setSelectedWorkerId(w.id)}
-                          className="rounded-sm accent-[#103B24]"
-                        />
-                      </td>
-
-                      <td className="py-2.5 px-2.5">
-                        <div className="flex items-center gap-2">
-                          <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
-                            <Image
-                              src={w.avatar}
-                              alt={w.name}
-                              fill
-                              className="object-cover"
-                            />
-                          </div>
-                          <div>
-                            <div className="font-bold text-[#112419] whitespace-nowrap">{w.name}</div>
-                            <div className="text-[10px] text-[#4D6354] flex items-center gap-1 whitespace-nowrap">
-                              <span>🌐</span> {w.language}
+                        <td className="py-2.5 px-2.5">
+                          <div className="flex items-center gap-2">
+                            <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
+                              <Image
+                                src={w.avatar || "/images/dashboard/ramesh-avatar.png"}
+                                alt={w.name}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
+                            <div>
+                              <div className="font-bold text-[#112419] whitespace-nowrap">{w.name}</div>
+                              <div className="text-[10px] text-[#4D6354] flex items-center gap-1 whitespace-nowrap">
+                                <span>🌐</span> {w.language}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </td>
+                        </td>
 
-                      <td className="py-2.5 px-2 font-semibold text-[#112419] whitespace-nowrap">{w.workerId}</td>
+                        <td className="py-2.5 px-2 font-semibold text-[#112419] whitespace-nowrap">{w.workerId}</td>
 
-                      <td className="py-2.5 px-2">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-semibold text-[10px] whitespace-nowrap">
-                          {w.occupation}
-                        </span>
-                      </td>
-
-                      <td className="py-2.5 px-2 text-[#4D6354] text-[10px] whitespace-nowrap">{w.joinedDate}</td>
-
-                      <td className="py-2.5 px-2 font-bold text-[#112419]">{w.recordsCount}</td>
-
-                      <td className="py-2.5 px-2">
-                        {w.profileStatus === "Public" ? (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-semibold text-[10px] whitespace-nowrap">
-                            <Globe className="w-2.5 h-2.5 text-[#103B24]" /> Public
+                        <td className="py-2.5 px-2">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-semibold text-[10px] whitespace-nowrap">
+                            {w.occupation}
                           </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FDF0ED] text-[#D45B28] font-semibold text-[10px] whitespace-nowrap">
-                            <Lock className="w-2.5 h-2.5 text-[#D45B28]" /> Private
-                          </span>
-                        )}
-                      </td>
+                        </td>
 
-                      <td className="py-2.5 px-2">
-                        {w.verificationStatus === "Verified" && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-semibold text-[10px] whitespace-nowrap">
-                            <ShieldCheck className="w-2.5 h-2.5 text-[#103B24]" /> Verified
-                          </span>
-                        )}
-                        {w.verificationStatus === "Under Review" && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FDF6ED] text-[#D45B28] font-semibold text-[10px] whitespace-nowrap">
-                            <Clock className="w-2.5 h-2.5 text-[#D45B28]" /> Under Review
-                          </span>
-                        )}
-                        {w.verificationStatus === "Not Verified" && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold text-[10px] whitespace-nowrap">
-                            <XCircle className="w-2.5 h-2.5 text-rose-600" /> Not Verified
-                          </span>
-                        )}
-                      </td>
+                        <td className="py-2.5 px-2 text-[#4D6354] text-[10px] whitespace-nowrap">{w.joinedDate}</td>
 
-                      <td className="py-2.5 px-2 text-right" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEdit(w)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-[10px] transition-colors cursor-pointer"
-                        >
-                          <span>Manage</span>
-                          <ChevronDown className="w-2.5 h-2.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
+                        <td className="py-2.5 px-2 font-bold text-[#112419]">{w.recordsCount}</td>
+
+                        <td className="py-2.5 px-2">
+                          {w.profileStatus === "Public" ? (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-semibold text-[10px] whitespace-nowrap">
+                              <Globe className="w-2.5 h-2.5 text-[#103B24]" /> Public
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FDF0ED] text-[#D45B28] font-semibold text-[10px] whitespace-nowrap">
+                              <Lock className="w-2.5 h-2.5 text-[#D45B28]" /> Private
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="py-2.5 px-2">
+                          {w.verificationStatus === "Verified" && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-semibold text-[10px] whitespace-nowrap">
+                              <ShieldCheck className="w-2.5 h-2.5 text-[#103B24]" /> Verified
+                            </span>
+                          )}
+                          {w.verificationStatus === "Under Review" && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FDF6ED] text-[#D45B28] font-semibold text-[10px] whitespace-nowrap">
+                              <Clock className="w-2.5 h-2.5 text-[#D45B28]" /> Under Review
+                            </span>
+                          )}
+                          {w.verificationStatus === "Not Verified" && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold text-[10px] whitespace-nowrap">
+                              <XCircle className="w-2.5 h-2.5 text-rose-600" /> Not Verified
+                            </span>
+                          )}
+                        </td>
+
+                        <td className="py-2.5 px-2 text-right" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEdit(w)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-[10px] transition-colors cursor-pointer"
+                          >
+                            <span>Manage</span>
+                            <ChevronDown className="w-2.5 h-2.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan={9} className="py-8 text-center text-xs text-[#4D6354]">
+                      No workers found. When artisans register on the platform, their profiles will appear here.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
         </div>
 
         {/* Right Column: Selected Worker Details (4 cols) matching Admin ui 2.png */}
-        <div className="lg:col-span-4 min-w-0 p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs space-y-5">
-          <div className="flex items-center justify-between border-b border-[#E8DEC8]/80 pb-3">
-            <h3 className="font-bold text-sm text-[#112419]">Selected Worker</h3>
-            <button
-              type="button"
-              onClick={() => handleOpenEdit(selectedWorker)}
-              className="text-xs font-semibold text-[#103B24] hover:underline flex items-center gap-1 cursor-pointer"
-            >
-              <Edit3 className="w-3.5 h-3.5" />
-              <span>Edit Details</span>
-            </button>
-          </div>
-
-          {/* Worker Avatar & Identity */}
-          <div className="flex items-center gap-4">
-            <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#103B24] shrink-0">
-              <Image
-                src={selectedWorker.avatar}
-                alt={selectedWorker.name}
-                fill
-                className="object-cover"
-              />
-              <span className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-[#103B24] border-2 border-white flex items-center justify-center text-white text-[9px]">
-                ✓
-              </span>
+        {selectedWorker ? (
+          <div className="lg:col-span-4 min-w-0 p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs space-y-5">
+            <div className="flex items-center justify-between border-b border-[#E8DEC8]/80 pb-3">
+              <h3 className="font-bold text-sm text-[#112419]">Selected Worker</h3>
+              <button
+                type="button"
+                onClick={() => handleOpenEdit(selectedWorker)}
+                className="text-xs font-semibold text-[#103B24] hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                <span>Edit Details</span>
+              </button>
             </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h4 className="font-bold text-base text-[#112419]">{selectedWorker.name}</h4>
-                <span className="text-[10px] font-bold text-[#103B24] bg-[#EDF5F0] px-2 py-0.5 rounded-full flex items-center gap-1">
-                  <Globe className="w-2.5 h-2.5" />
-                  {selectedWorker.profileStatus}
+
+            {/* Worker Avatar & Identity */}
+            <div className="flex items-center gap-4">
+              <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#103B24] shrink-0">
+                <Image
+                  src={selectedWorker.avatar || "/images/dashboard/ramesh-avatar.png"}
+                  alt={selectedWorker.name}
+                  fill
+                  className="object-cover"
+                />
+                <span className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-[#103B24] border-2 border-white flex items-center justify-center text-white text-[9px]">
+                  ✓
                 </span>
               </div>
-              <div className="text-xs text-[#4D6354] font-medium">{selectedWorker.workerId}</div>
-              <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                <span className="text-[11px] font-semibold text-[#103B24] bg-[#FAF7F2] border border-[#E8DEC8] px-2 py-0.5 rounded-md">
-                  {selectedWorker.occupation}
-                </span>
-                <span className="text-[11px] text-[#4D6354] flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-[#D45B28]" />
-                  {selectedWorker.location}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 Metric Summary Boxes in a Row */}
-          <div className="grid grid-cols-3 gap-2.5 text-center">
-            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]">
-              <div className="flex justify-center mb-1 text-[#103B24]">
-                <Layers className="w-4 h-4" />
-              </div>
-              <div className="font-extrabold text-sm text-[#112419]">{selectedWorker.recordsCount}</div>
-              <div className="text-[10px] text-[#4D6354] font-medium">Work Records</div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]">
-              <div className="flex justify-center mb-1 text-[#103B24]">
-                <Award className="w-4 h-4" />
-              </div>
-              <div className="font-extrabold text-sm text-[#112419]">{selectedWorker.skillsCount}</div>
-              <div className="text-[10px] text-[#4D6354] font-medium">Skills</div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]">
-              <div className="flex justify-center mb-1 text-[#103B24]">
-                <Eye className="w-4 h-4" />
-              </div>
-              <div className="font-extrabold text-sm text-[#112419]">{selectedWorker.profileViews}</div>
-              <div className="text-[10px] text-[#4D6354] font-medium">Profile Views</div>
-            </div>
-          </div>
-
-          {/* Recent Activity */}
-          <div className="space-y-2.5 pt-1">
-            <div className="flex items-center justify-between">
-              <h5 className="font-bold text-xs text-[#112419] flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#103B24]" />
-                Recent Activity
-              </h5>
-              <span className="text-[11px] text-[#103B24] font-semibold cursor-pointer hover:underline">
-                View All →
-              </span>
-            </div>
-
-            <div className="space-y-2 text-xs">
-              {selectedWorker.recentActivity.map((act) => (
-                <div key={act.id} className="p-2.5 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]/60 space-y-0.5">
-                  <div className="font-semibold text-[#112419]">{act.title}</div>
-                  <div className="text-[10px] text-[#4D6354]">{act.date}</div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <h4 className="font-bold text-base text-[#112419]">{selectedWorker.name}</h4>
+                  <span className="text-[10px] font-bold text-[#103B24] bg-[#EDF5F0] px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <Globe className="w-2.5 h-2.5" />
+                    {selectedWorker.profileStatus}
+                  </span>
                 </div>
-              ))}
+                <div className="text-xs text-[#4D6354] font-medium">{selectedWorker.workerId}</div>
+                <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                  <span className="text-[11px] font-semibold text-[#103B24] bg-[#FAF7F2] border border-[#E8DEC8] px-2 py-0.5 rounded-md">
+                    {selectedWorker.occupation}
+                  </span>
+                  <span className="text-[11px] text-[#4D6354] flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-[#D45B28]" />
+                    {selectedWorker.location}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 3 Metric Summary Boxes in a Row */}
+            <div className="grid grid-cols-3 gap-2.5 text-center">
+              <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]">
+                <div className="flex justify-center mb-1 text-[#103B24]">
+                  <Layers className="w-4 h-4" />
+                </div>
+                <div className="font-extrabold text-sm text-[#112419]">{selectedWorker.recordsCount}</div>
+                <div className="text-[10px] text-[#4D6354] font-medium">Work Records</div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]">
+                <div className="flex justify-center mb-1 text-[#103B24]">
+                  <Award className="w-4 h-4" />
+                </div>
+                <div className="font-extrabold text-sm text-[#112419]">{selectedWorker.skillsCount}</div>
+                <div className="text-[10px] text-[#4D6354] font-medium">Skills</div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]">
+                <div className="flex justify-center mb-1 text-[#103B24]">
+                  <Eye className="w-4 h-4" />
+                </div>
+                <div className="font-extrabold text-sm text-[#112419]">{selectedWorker.profileViews}</div>
+                <div className="text-[10px] text-[#4D6354] font-medium">Profile Views</div>
+              </div>
+            </div>
+
+            {/* Recent Activity */}
+            <div className="space-y-2.5 pt-1">
+              <div className="flex items-center justify-between">
+                <h5 className="font-bold text-xs text-[#112419] flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-[#103B24]" />
+                  Recent Activity
+                </h5>
+                <span className="text-[11px] text-[#103B24] font-semibold cursor-pointer hover:underline">
+                  View All →
+                </span>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                {(selectedWorker.recentActivity || []).length > 0 ? (
+                  selectedWorker.recentActivity.map((act) => (
+                    <div key={act.id} className="p-2.5 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]/60 space-y-0.5">
+                      <div className="font-semibold text-[#112419]">{act.title}</div>
+                      <div className="text-[10px] text-[#4D6354]">{act.date}</div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-3 rounded-xl bg-[#FAF7F2] text-center text-[11px] text-[#4D6354]">
+                    No recent activity recorded.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Quick Actions matching Admin ui 2.png */}
+            <div className="space-y-2 pt-2">
+              <h5 className="font-bold text-xs text-[#112419]">Quick Actions</h5>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <Link
+                  href="/profile"
+                  className="py-2.5 px-3 rounded-xl bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-xs flex items-center justify-between transition-colors shadow-2xs cursor-pointer"
+                >
+                  <span>View Profile</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#CDE447]" />
+                </Link>
+
+                <Link
+                  href={`/admin/records?id=${selectedWorker.workerId}`}
+                  className="py-2.5 px-3 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#112419] font-bold text-xs flex items-center justify-between transition-colors cursor-pointer"
+                >
+                  <span>Review Records</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#103B24]/70" />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => handleToggleShare(selectedWorker)}
+                  className="py-2.5 px-3 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#D45B28] font-bold text-xs flex items-center justify-between transition-colors cursor-pointer"
+                >
+                  <span>{selectedWorker.profileStatus === "Public" ? "Disable Share" : "Enable Share"}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#D45B28]" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => toast.info(`Opening message channel for ${selectedWorker.name}`)}
+                  className="py-2.5 px-3 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#112419] font-bold text-xs flex items-center justify-between transition-colors cursor-pointer"
+                >
+                  <span>Contact Worker</span>
+                  <MessageSquare className="w-3.5 h-3.5 text-[#103B24]/70" />
+                </button>
+              </div>
             </div>
           </div>
-
-          {/* Quick Actions matching Admin ui 2.png */}
-          <div className="space-y-2 pt-2">
-            <h5 className="font-bold text-xs text-[#112419]">Quick Actions</h5>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <Link
-                href="/profile"
-                className="py-2.5 px-3 rounded-xl bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-xs flex items-center justify-between transition-colors shadow-2xs cursor-pointer"
-              >
-                <span>View Profile</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#CDE447]" />
-              </Link>
-
-              <Link
-                href={`/admin/records?id=${selectedWorker.workerId}`}
-                className="py-2.5 px-3 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#112419] font-bold text-xs flex items-center justify-between transition-colors cursor-pointer"
-              >
-                <span>Review Records</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#103B24]/70" />
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => handleToggleShare(selectedWorker)}
-                className="py-2.5 px-3 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#D45B28] font-bold text-xs flex items-center justify-between transition-colors cursor-pointer"
-              >
-                <span>{selectedWorker.profileStatus === "Public" ? "Disable Share" : "Enable Share"}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#D45B28]" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => toast.info(`Opening message channel for ${selectedWorker.name}`)}
-                className="py-2.5 px-3 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#112419] font-bold text-xs flex items-center justify-between transition-colors cursor-pointer"
-              >
-                <span>Contact Worker</span>
-                <MessageSquare className="w-3.5 h-3.5 text-[#103B24]/70" />
-              </button>
+        ) : (
+          <div className="lg:col-span-4 p-8 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col items-center justify-center text-center space-y-3 min-h-[350px]">
+            <div className="w-12 h-12 rounded-2xl bg-[#FAF7F2] text-[#103B24] flex items-center justify-center border border-[#E8DEC8]">
+              <Users className="w-6 h-6 opacity-60" />
+            </div>
+            <div className="space-y-1 max-w-xs">
+              <h4 className="font-bold text-sm text-[#112419]">No Worker Selected</h4>
+              <p className="text-[11px] text-[#4D6354]">Select a worker from the roster to view their profile, skills, and manage settings.</p>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Edit Worker Modal */}

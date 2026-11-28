@@ -15,21 +15,8 @@ interface VerificationItem {
   targetId: string;
 }
 
-// In-memory verification queue for live decisions
-let customQueue: VerificationItem[] = [
-  {
-    id: 'req-init-1',
-    type: 'worker',
-    workerName: 'Ramesh Kumar',
-    trade: 'Carpentry',
-    skill: 'Master Furniture Assembly & Joinery',
-    status: 'pending',
-    location: 'Jaipur, Rajasthan',
-    submittedAt: 'Today',
-    notes: 'New carpenter registration requesting profile accreditation and skill certification.',
-    targetId: 'wp-primary',
-  }
-];
+// In-memory verification queue for live decisions (initialized empty at zero-baseline)
+let customQueue: VerificationItem[] = [];
 
 export async function GET() {
   const workers = await ProfileService.getAllWorkers();
@@ -48,7 +35,7 @@ export async function GET() {
         status: 'pending',
         location: w.general_location || 'Jaipur, Rajasthan',
         submittedAt: 'Just now',
-        notes: `New carpenter request from ${w.display_name}.`,
+        notes: `New artisan registration from ${w.display_name}.`,
         targetId: w.id,
       });
     }
@@ -61,7 +48,7 @@ export async function GET() {
       customQueue.unshift({
         id: `req-r-${r.id}`,
         type: 'record',
-        workerName: 'Ramesh Kumar',
+        workerName: r.customer_name || 'Artisan',
         trade: 'Carpentry',
         skill: r.work_title,
         status: 'pending',
@@ -85,7 +72,7 @@ export async function GET() {
         pending: pendingCount,
         approved: approvedCount,
         flagged: flaggedCount,
-        avgTurnaround: '1.2 hrs',
+        avgTurnaround: pendingCount > 0 ? '1.2 hrs' : '—',
       },
     },
   });

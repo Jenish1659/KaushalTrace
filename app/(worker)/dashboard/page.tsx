@@ -34,94 +34,30 @@ interface WorkerDashboardStats {
   appointmentsCount: number;
   activeProjects: Array<{ id: string; title: string; desc: string; progress: number; status: string; image?: string }>;
   performanceBreakdown: Array<{ name: string; pct: number; color: string; count?: number }>;
-  upcomingAppointments: Array<{ id: string; title: string; dateMonth: string; dateDay: string; dateStr: string; loc: string; time: string; client?: string }>;
+  upcomingAppointments: Array<{ id: string; title: string; dateMonth?: string; dateDay?: string; dateStr: string; loc: string; time: string; client?: string }>;
   recentMessages: Array<{ id: string; sender: string; initials: string; initialsBg?: string; time: string; text: string; unread: boolean }>;
 }
 
 export default function WorkerDashboardPage() {
   const [stats, setStats] = useState<WorkerDashboardStats>({
-    profileName: "Ramesh",
-    fullName: "Ramesh Kumar",
+    profileName: "Artisan",
+    fullName: "Artisan Profile",
     avatarUrl: "/images/dashboard/ramesh-avatar.png",
     occupation: "Carpenter",
-    totalEarnings: 4200,
-    recordsCount: 12,
-    verifiedSkillsCount: 4,
-    appointmentsCount: 3,
-    activeProjects: [
-      {
-        id: "prj-dining-table",
-        title: "Dining Table & Chairs Set",
-        desc: "Fabrication and assembly",
-        progress: 60,
-        status: "In Progress",
-        image: "/images/dashboard/project-dining-table.png",
-      },
-      {
-        id: "prj-wardrobe",
-        title: "Wooden Wardrobe",
-        desc: "Installation and finishing",
-        progress: 40,
-        status: "In Progress",
-        image: "/images/dashboard/project-wardrobe.png",
-      },
-    ],
+    totalEarnings: 0,
+    recordsCount: 0,
+    verifiedSkillsCount: 0,
+    appointmentsCount: 0,
+    activeProjects: [],
     performanceBreakdown: [
-      { name: "Furniture Repair", pct: 40, color: "#103B24" },
-      { name: "Table Assembly", pct: 22, color: "#7FA628" },
-      { name: "Wood Cutting", pct: 17, color: "#C56317" },
-      { name: "Installation", pct: 11, color: "#B84A29" },
-      { name: "Other Work", pct: 10, color: "#CCA046" },
+      { name: "Furniture Repair", pct: 0, color: "#103B24" },
+      { name: "Table Assembly", pct: 0, color: "#7FA628" },
+      { name: "Wood Cutting", pct: 0, color: "#C56317" },
+      { name: "Installation", pct: 0, color: "#B84A29" },
+      { name: "Other Work", pct: 0, color: "#CCA046" },
     ],
-    upcomingAppointments: [
-      {
-        id: "apt-1",
-        title: "Dining Table Assembly",
-        dateMonth: "Jun",
-        dateDay: "27",
-        dateStr: "Jun 27",
-        loc: "Jaipur, Rajasthan",
-        time: "10:00 AM",
-      },
-      {
-        id: "apt-2",
-        title: "Wardrobe Installation",
-        dateMonth: "Jun",
-        dateDay: "29",
-        dateStr: "Jun 29",
-        loc: "Jaipur, Rajasthan",
-        time: "2:00 PM",
-      },
-      {
-        id: "apt-3",
-        title: "Chair Repair (2 Nos.)",
-        dateMonth: "Jul",
-        dateDay: "02",
-        dateStr: "Jul 02",
-        loc: "Sanganer, Jaipur",
-        time: "11:30 AM",
-      },
-    ],
-    recentMessages: [
-      {
-        id: "msg-1",
-        sender: "Suresh Khanna",
-        initials: "SK",
-        initialsBg: "#7A8C28",
-        time: "2h ago",
-        text: "Can you visit tomorrow for wardrobe installation?",
-        unread: true,
-      },
-      {
-        id: "msg-2",
-        sender: "Meera Patel",
-        initials: "MP",
-        initialsBg: "#C56317",
-        time: "1d ago",
-        text: "The table looks great! Thank you!",
-        unread: false,
-      },
-    ],
+    upcomingAppointments: [],
+    recentMessages: [],
   });
 
   const [timeRange, setTimeRange] = useState("Last 6 Months");
@@ -134,13 +70,12 @@ export default function WorkerDashboardPage() {
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data) {
-          setStats((prev) => ({
-            ...prev,
+          setStats({
             ...json.data,
-            activeProjects: json.data.activeProjects?.length > 0 ? json.data.activeProjects : prev.activeProjects,
-            upcomingAppointments: json.data.upcomingAppointments?.length > 0 ? json.data.upcomingAppointments : prev.upcomingAppointments,
-            recentMessages: json.data.recentMessages?.length > 0 ? json.data.recentMessages : prev.recentMessages,
-          }));
+            activeProjects: json.data.activeProjects || [],
+            upcomingAppointments: json.data.upcomingAppointments || [],
+            recentMessages: json.data.recentMessages || [],
+          });
         }
       }
     } catch (err) {
@@ -165,7 +100,7 @@ export default function WorkerDashboardPage() {
 
   return (
     <div className="space-y-5 sm:space-y-6 max-w-[1520px] mx-auto pb-8">
-      {/* 1. Hero Welcome Banner matching carpernter UI 1.png exactly */}
+      {/* 1. Hero Welcome Banner */}
       <section className="relative overflow-hidden rounded-3xl bg-linear-to-r from-[#FAF5ED] via-[#F8F1E7] to-[#E9DCB8] border border-[#E8DEC8] shadow-xs min-h-[155px]">
         {/* Left Text & CTA Buttons with ample right-hand clearance */}
         <div className="relative z-10 p-5 sm:p-7 max-w-[440px] flex flex-col justify-center space-y-2.5">
@@ -194,7 +129,7 @@ export default function WorkerDashboardPage() {
           </div>
         </div>
 
-        {/* Right Curved Carpenter Photo with Green Swoop seamlessly covering right side */}
+        {/* Right Curved Carpenter Photo */}
         <div className="absolute right-0 top-0 bottom-0 pointer-events-none hidden md:flex items-center justify-end overflow-hidden">
           <Image
             src="/images/dashboard/carpenter-banner-transparent.png"
@@ -207,7 +142,7 @@ export default function WorkerDashboardPage() {
         </div>
       </section>
 
-      {/* 2. 4 Metric Cards matching carpernter UI 1.png */}
+      {/* 2. 4 Metric Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {/* Total Earnings */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center gap-4 hover:shadow-sm transition-shadow">
@@ -220,7 +155,7 @@ export default function WorkerDashboardPage() {
             </div>
             <div className="text-xs text-[#103B24]/70 font-medium">Total Earnings</div>
             <div className="text-[11px] text-[#166534] font-semibold flex items-center gap-1">
-              <span>↑ +12% from last month</span>
+              <span>{stats.totalEarnings > 0 ? "↑ Active earnings" : "Starting baseline"}</span>
             </div>
           </div>
         </div>
@@ -236,7 +171,7 @@ export default function WorkerDashboardPage() {
             </div>
             <div className="text-xs text-[#103B24]/70 font-medium">Work Records</div>
             <div className="text-[11px] text-[#166534] font-semibold flex items-center gap-1">
-              <span>↑ +4 new this month</span>
+              <span>{stats.recordsCount > 0 ? `↑ ${stats.recordsCount} verified works` : "0 recorded jobs"}</span>
             </div>
           </div>
         </div>
@@ -252,7 +187,7 @@ export default function WorkerDashboardPage() {
             </div>
             <div className="text-xs text-[#103B24]/70 font-medium">Verified Skills</div>
             <div className="text-[11px] text-[#166534] font-semibold flex items-center gap-1">
-              <span>↑ +2 skills added</span>
+              <span>{stats.verifiedSkillsCount > 0 ? "Portfolio skills" : "Awaiting skills"}</span>
             </div>
           </div>
         </div>
@@ -288,9 +223,11 @@ export default function WorkerDashboardPage() {
                 <span className="text-2xl font-bold text-[#103B24] tracking-tight">
                   ₹ {stats.totalEarnings.toLocaleString("en-IN")}
                 </span>
-                <span className="text-xs font-bold text-[#166534] bg-[#E8F5D8] px-2 py-0.5 rounded-full shrink-0">
-                  ↑ +18%
-                </span>
+                {stats.totalEarnings > 0 && (
+                  <span className="text-xs font-bold text-[#166534] bg-[#E8F5D8] px-2 py-0.5 rounded-full shrink-0">
+                    ↑ Active
+                  </span>
+                )}
               </div>
               <p className="text-[11px] text-[#103B24]/60 font-medium">Total earnings (Jan – Jun)</p>
             </div>
@@ -325,7 +262,7 @@ export default function WorkerDashboardPage() {
             </div>
           </div>
 
-          {/* SVG Smooth Earnings Area Chart matching reference */}
+          {/* SVG Smooth Earnings Area Chart */}
           <div className="relative h-44 w-full pt-2">
             <svg viewBox="0 0 400 150" className="w-full h-full overflow-visible">
               <defs>
@@ -350,36 +287,54 @@ export default function WorkerDashboardPage() {
               <text x="8" y="124" fontSize="9" fill="#103B24" opacity="0.6">1,000</text>
               <text x="20" y="138" fontSize="9" fill="#103B24" opacity="0.6">0</text>
 
-              {/* Area fill under curve */}
-              <path
-                d="M 50 120 C 90 115, 110 102, 130 96 C 170 90, 190 85, 220 78 C 260 70, 280 58, 310 52 C 340 46, 360 44, 372 44 L 372 132 L 50 132 Z"
-                fill="url(#earnings-gradient-ref)"
-              />
-
-              {/* Green Trendline Curve */}
-              <path
-                d="M 50 120 C 90 115, 110 102, 130 96 C 170 90, 190 85, 220 78 C 260 70, 280 58, 310 52 C 340 46, 360 44, 372 44"
-                fill="none"
-                stroke="#5B871A"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-
-              {/* Month Data Dots */}
-              <circle cx="50" cy="120" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
-              <circle cx="114" cy="100" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
-              <circle cx="178" cy="87" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
-              <circle cx="242" cy="74" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
-              <circle cx="306" cy="52" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
-              <circle cx="372" cy="44" r="4.5" fill="#7FA628" stroke="#103B24" strokeWidth="2" />
-
-              {/* Tooltip badge at highest point */}
-              <g transform="translate(330, 20)">
-                <rect width="64" height="18" rx="5" fill="#C56317" />
-                <text x="32" y="12.5" textAnchor="middle" fill="#FFFFFF" fontSize="9" fontWeight="bold">
-                  ₹ {stats.totalEarnings.toLocaleString("en-IN")}
-                </text>
-              </g>
+              {stats.totalEarnings > 0 ? (
+                <>
+                  {/* Area fill under curve */}
+                  <path
+                    d="M 50 120 C 90 115, 110 102, 130 96 C 170 90, 190 85, 220 78 C 260 70, 280 58, 310 52 C 340 46, 360 44, 372 44 L 372 132 L 50 132 Z"
+                    fill="url(#earnings-gradient-ref)"
+                  />
+                  {/* Green Trendline Curve */}
+                  <path
+                    d="M 50 120 C 90 115, 110 102, 130 96 C 170 90, 190 85, 220 78 C 260 70, 280 58, 310 52 C 340 46, 360 44, 372 44"
+                    fill="none"
+                    stroke="#5B871A"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  {/* Month Data Dots */}
+                  <circle cx="50" cy="120" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
+                  <circle cx="114" cy="100" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
+                  <circle cx="178" cy="87" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
+                  <circle cx="242" cy="74" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
+                  <circle cx="306" cy="52" r="3.5" fill="#5B871A" stroke="#FFFFFF" strokeWidth="1.5" />
+                  <circle cx="372" cy="44" r="4.5" fill="#7FA628" stroke="#103B24" strokeWidth="2" />
+                  {/* Tooltip badge */}
+                  <g transform="translate(330, 20)">
+                    <rect width="64" height="18" rx="5" fill="#C56317" />
+                    <text x="32" y="12.5" textAnchor="middle" fill="#FFFFFF" fontSize="9" fontWeight="bold">
+                      ₹ {stats.totalEarnings.toLocaleString("en-IN")}
+                    </text>
+                  </g>
+                </>
+              ) : (
+                <>
+                  {/* Clean zero baseline */}
+                  <line x1="50" y1="132" x2="372" y2="132" stroke="#5B871A" strokeWidth="2" strokeDasharray="4 4" />
+                  <circle cx="50" cy="132" r="3" fill="#5B871A" />
+                  <circle cx="114" cy="132" r="3" fill="#5B871A" />
+                  <circle cx="178" cy="132" r="3" fill="#5B871A" />
+                  <circle cx="242" cy="132" r="3" fill="#5B871A" />
+                  <circle cx="306" cy="132" r="3" fill="#5B871A" />
+                  <circle cx="372" cy="132" r="4" fill="#7FA628" stroke="#103B24" strokeWidth="1.5" />
+                  <g transform="translate(330, 102)">
+                    <rect width="64" height="18" rx="5" fill="#103B24" />
+                    <text x="32" y="12.5" textAnchor="middle" fill="#FFFFFF" fontSize="9" fontWeight="bold">
+                      ₹ 0
+                    </text>
+                  </g>
+                </>
+              )}
 
               {/* Month X-Axis labels */}
               <text x="50" y="145" textAnchor="middle" fontSize="9" fill="#103B24" opacity="0.7">Jan</text>
@@ -403,12 +358,17 @@ export default function WorkerDashboardPage() {
             {/* SVG Donut Chart with center label */}
             <div className="relative w-30 h-30 shrink-0 flex items-center justify-center">
               <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-                {/* 5 Circular Segments matching exact percentages: 40%, 22%, 17%, 11%, 10% */}
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#103B24" strokeWidth="15" strokeDasharray="95.5 143.2" strokeDashoffset="0" />
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#7FA628" strokeWidth="15" strokeDasharray="52.5 186.2" strokeDashoffset="-95.5" />
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#C56317" strokeWidth="15" strokeDasharray="40.6 198.1" strokeDashoffset="-148" />
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#B84A29" strokeWidth="15" strokeDasharray="26.3 212.4" strokeDashoffset="-188.6" />
-                <circle cx="50" cy="50" r="38" fill="none" stroke="#CCA046" strokeWidth="15" strokeDasharray="23.8 214.9" strokeDashoffset="-214.9" />
+                {stats.recordsCount > 0 ? (
+                  <>
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#103B24" strokeWidth="15" strokeDasharray="95.5 143.2" strokeDashoffset="0" />
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#7FA628" strokeWidth="15" strokeDasharray="52.5 186.2" strokeDashoffset="-95.5" />
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#C56317" strokeWidth="15" strokeDasharray="40.6 198.1" strokeDashoffset="-148" />
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#B84A29" strokeWidth="15" strokeDasharray="26.3 212.4" strokeDashoffset="-188.6" />
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#CCA046" strokeWidth="15" strokeDasharray="23.8 214.9" strokeDashoffset="-214.9" />
+                  </>
+                ) : (
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="#E8DEC8" strokeWidth="14" />
+                )}
               </svg>
 
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
@@ -447,50 +407,57 @@ export default function WorkerDashboardPage() {
           </div>
 
           <div className="space-y-2.5 my-auto">
-            {stats.upcomingAppointments.slice(0, 3).map((app) => (
-              <div
-                key={app.id}
-                className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 flex items-center justify-between gap-2 group hover:bg-[#f5ede0] transition-colors"
-              >
-                <div className="flex items-center gap-2 min-w-0 grow">
-                  {/* Date square */}
-                  <div className="w-9 h-9 rounded-lg bg-white border border-[#E8DEC8] flex flex-col items-center justify-center shrink-0 shadow-2xs">
-                    <span className="text-[9px] font-semibold text-[#C56317] uppercase leading-none">
-                      {app.dateMonth || app.dateStr.split(" ")[0]}
-                    </span>
-                    <span className="text-xs font-bold text-[#103B24] leading-tight">
-                      {app.dateDay || app.dateStr.split(" ")[1]}
-                    </span>
-                  </div>
-                  <div className="space-y-0.5 min-w-0 grow">
-                    <h4 className="font-bold text-[11px] text-[#103B24] leading-tight">{app.title}</h4>
-                    <p className="text-[10px] text-[#103B24]/70 flex items-center gap-1">
-                      <MapPin className="w-2.5 h-2.5 text-[#C56317] shrink-0" />
-                      <span className="truncate">{app.loc}</span>
-                    </p>
-                    <p className="text-[9px] text-[#103B24]/60 flex items-center gap-1">
-                      <Clock className="w-2.5 h-2.5 shrink-0" />
-                      <span>{app.time}</span>
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => toast.info(`Appointment: ${app.title} at ${app.time}`)}
-                  className="w-6 h-6 rounded-full bg-white border border-[#E8DEC8] flex items-center justify-center text-[#103B24] hover:bg-[#103B24] hover:text-white transition-colors shrink-0 cursor-pointer shadow-2xs"
+            {stats.upcomingAppointments.length > 0 ? (
+              stats.upcomingAppointments.slice(0, 3).map((app) => (
+                <div
+                  key={app.id}
+                  className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 flex items-center justify-between gap-2 group hover:bg-[#f5ede0] transition-colors"
                 >
-                  <ArrowRight className="w-3 h-3" />
-                </button>
+                  <div className="flex items-center gap-2 min-w-0 grow">
+                    <div className="w-9 h-9 rounded-lg bg-white border border-[#E8DEC8] flex flex-col items-center justify-center shrink-0 shadow-2xs">
+                      <span className="text-[9px] font-semibold text-[#C56317] uppercase leading-none">
+                        {app.dateMonth || app.dateStr.split(" ")[0]}
+                      </span>
+                      <span className="text-xs font-bold text-[#103B24] leading-tight">
+                        {app.dateDay || app.dateStr.split(" ")[1]}
+                      </span>
+                    </div>
+                    <div className="space-y-0.5 min-w-0 grow">
+                      <h4 className="font-bold text-[11px] text-[#103B24] leading-tight">{app.title}</h4>
+                      <p className="text-[10px] text-[#103B24]/70 flex items-center gap-1">
+                        <MapPin className="w-2.5 h-2.5 text-[#C56317] shrink-0" />
+                        <span className="truncate">{app.loc}</span>
+                      </p>
+                      <p className="text-[9px] text-[#103B24]/60 flex items-center gap-1">
+                        <Clock className="w-2.5 h-2.5 shrink-0" />
+                        <span>{app.time}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => toast.info(`Appointment: ${app.title} at ${app.time}`)}
+                    className="w-6 h-6 rounded-full bg-white border border-[#E8DEC8] flex items-center justify-center text-[#103B24] hover:bg-[#103B24] hover:text-white transition-colors shrink-0 cursor-pointer shadow-2xs"
+                  >
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
+              ))
+            ) : (
+              <div className="p-4 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 text-center space-y-1.5">
+                <Calendar className="w-6 h-6 text-[#C56317] mx-auto opacity-70" />
+                <p className="text-xs font-bold text-[#103B24]">No upcoming appointments</p>
+                <p className="text-[10px] text-[#103B24]/60">Client bookings will appear here.</p>
               </div>
-            ))}
+            )}
           </div>
         </div>
       </section>
 
       {/* 4. Bottom Row: Active Projects, Recent Messages, SkillTrace Callout */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Active Projects (5 of 12 cols) matching carpernter UI 1.png 2-row layout */}
+        {/* Active Projects (5 of 12 cols) */}
         <div className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col justify-between space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -503,57 +470,68 @@ export default function WorkerDashboardPage() {
           </div>
 
           <div className="space-y-3 my-auto">
-            {stats.activeProjects.map((prj) => (
-              <div
-                key={prj.id}
-                className="p-3 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 flex items-center gap-3 group hover:bg-[#f5ede0] transition-colors"
-              >
-                {/* Real Image Thumbnail from Reference */}
-                <div className="w-13 h-13 rounded-xl overflow-hidden border border-[#E8DEC8] shrink-0 bg-white relative shadow-2xs">
-                  <Image
-                    src={prj.image || (prj.id.includes("wardrobe") ? "/images/dashboard/project-wardrobe.png" : "/images/dashboard/project-dining-table.png")}
-                    alt={prj.title}
-                    width={52}
-                    height={52}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-
-                {/* 2-Row Details Layout from carpernter UI 1.png */}
-                <div className="grow min-w-0 space-y-1.5">
-                  {/* Row 1: Title on left, Status Badge and Menu on right */}
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="font-bold text-xs text-[#103B24] truncate">{prj.title}</h4>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EBF3D3] text-[#103B24] font-semibold">
-                        {prj.status}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => toast.info(`Project details: ${prj.title}`)}
-                        className="p-0.5 text-[#103B24]/50 hover:text-[#103B24] cursor-pointer"
-                      >
-                        <MoreHorizontal className="w-4 h-4" />
-                      </button>
-                    </div>
+            {stats.activeProjects.length > 0 ? (
+              stats.activeProjects.map((prj) => (
+                <div
+                  key={prj.id}
+                  className="p-3 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 flex items-center gap-3 group hover:bg-[#f5ede0] transition-colors"
+                >
+                  <div className="w-13 h-13 rounded-xl overflow-hidden border border-[#E8DEC8] shrink-0 bg-white relative shadow-2xs">
+                    <Image
+                      src={prj.image || "/images/dashboard/project-dining-table.png"}
+                      alt={prj.title}
+                      width={52}
+                      height={52}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
 
-                  {/* Row 2: Subtitle on left, Progress Bar and Percentage on right */}
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] text-[#103B24]/70 truncate">{prj.desc}</p>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <div className="w-16 sm:w-20 h-1.5 bg-white rounded-full overflow-hidden border border-[#E8DEC8]">
-                        <div
-                          className="h-full bg-[#7FA628] rounded-full transition-all"
-                          style={{ width: `${prj.progress}%` }}
-                        />
+                  <div className="grow min-w-0 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="font-bold text-xs text-[#103B24] truncate">{prj.title}</h4>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#EBF3D3] text-[#103B24] font-semibold">
+                          {prj.status}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => toast.info(`Project details: ${prj.title}`)}
+                          className="p-0.5 text-[#103B24]/50 hover:text-[#103B24] cursor-pointer"
+                        >
+                          <MoreHorizontal className="w-4 h-4" />
+                        </button>
                       </div>
-                      <span className="text-[10px] font-bold text-[#103B24]">{prj.progress}%</span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[11px] text-[#103B24]/70 truncate">{prj.desc}</p>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="w-16 sm:w-20 h-1.5 bg-white rounded-full overflow-hidden border border-[#E8DEC8]">
+                          <div
+                            className="h-full bg-[#7FA628] rounded-full transition-all"
+                            style={{ width: `${prj.progress}%` }}
+                          />
+                        </div>
+                        <span className="text-[10px] font-bold text-[#103B24]">{prj.progress}%</span>
+                      </div>
                     </div>
                   </div>
                 </div>
+              ))
+            ) : (
+              <div className="p-4 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 text-center space-y-2">
+                <Layers className="w-6 h-6 text-[#103B24] mx-auto opacity-60" />
+                <p className="text-xs font-bold text-[#103B24]">No active projects logged</p>
+                <p className="text-[10px] text-[#103B24]/60">Record your current carpentry jobs to track them here.</p>
+                <Link
+                  href="/voice"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#103B24] text-[#CDE447] text-[11px] font-bold hover:bg-[#0c2e1c] transition-all cursor-pointer"
+                >
+                  <PlusCircle className="w-3.5 h-3.5" />
+                  <span>Record First Job</span>
+                </Link>
               </div>
-            ))}
+            )}
           </div>
         </div>
 
@@ -573,34 +551,42 @@ export default function WorkerDashboardPage() {
           </div>
 
           <div className="space-y-3 my-auto">
-            {stats.recentMessages.map((msg) => (
-              <div
-                key={msg.id}
-                onClick={() => toggleMessageRead(msg.id)}
-                className="p-3 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 flex items-start gap-3 cursor-pointer hover:bg-[#f5ede0] transition-colors"
-              >
+            {stats.recentMessages.length > 0 ? (
+              stats.recentMessages.map((msg) => (
                 <div
-                  className="w-9 h-9 rounded-full text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs"
-                  style={{ backgroundColor: msg.initialsBg || (msg.initials === "SK" ? "#7A8C28" : "#C56317") }}
+                  key={msg.id}
+                  onClick={() => toggleMessageRead(msg.id)}
+                  className="p-3 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 flex items-start gap-3 cursor-pointer hover:bg-[#f5ede0] transition-colors"
                 >
-                  {msg.initials}
-                </div>
-                <div className="grow space-y-0.5 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-[#103B24]">{msg.sender}</span>
-                    <span className="text-[10px] text-[#103B24]/60 font-medium">{msg.time}</span>
+                  <div
+                    className="w-9 h-9 rounded-full text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs"
+                    style={{ backgroundColor: msg.initialsBg || "#7A8C28" }}
+                  >
+                    {msg.initials}
                   </div>
-                  <p className="text-xs text-[#103B24]/80 truncate">{msg.text}</p>
+                  <div className="grow space-y-0.5 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-xs text-[#103B24]">{msg.sender}</span>
+                      <span className="text-[10px] text-[#103B24]/60 font-medium">{msg.time}</span>
+                    </div>
+                    <p className="text-xs text-[#103B24]/80 truncate">{msg.text}</p>
+                  </div>
+                  {msg.unread && (
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#C56317] shrink-0 mt-1.5" />
+                  )}
                 </div>
-                {msg.unread && (
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#C56317] shrink-0 mt-1.5" />
-                )}
+              ))
+            ) : (
+              <div className="p-4 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 text-center space-y-1">
+                <MessageSquare className="w-6 h-6 text-[#103B24] mx-auto opacity-60" />
+                <p className="text-xs font-bold text-[#103B24]">No client inquiries yet</p>
+                <p className="text-[10px] text-[#103B24]/60">Inquiries from your public profile will arrive here.</p>
               </div>
-            ))}
+            )}
           </div>
         </div>
 
-        {/* Your SkillTrace Card Widget matching carpernter UI 1.png (3 of 12 cols) */}
+        {/* Your SkillTrace Card Widget */}
         <div className="lg:col-span-3 relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-linear-to-br from-[#103B24] via-[#124229] to-[#17482f] text-white shadow-md flex flex-col justify-between min-h-[200px]">
           <div className="relative z-10 space-y-2 max-w-[55%]">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[#CDE447] text-[10px] font-bold">
@@ -623,7 +609,7 @@ export default function WorkerDashboardPage() {
             </Link>
           </div>
 
-          {/* Right-aligned Handcrafted Wooden Chair Image from carpernter UI 1.png */}
+          {/* Right-aligned Handcrafted Wooden Chair Image */}
           <div className="absolute right-0 bottom-0 pointer-events-none w-28 h-32 flex items-end justify-end">
             <Image
               src="/images/bottom-chair.png"

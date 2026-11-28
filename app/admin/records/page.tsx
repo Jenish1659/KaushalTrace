@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { 
@@ -32,9 +32,29 @@ import { AdminService, AdminRecord } from "@/lib/services/admin.service";
 
 export default function AdminRecordsReviewPage() {
   const [records, setRecords] = useState<AdminRecord[]>(AdminService.records);
-  const [selectedRecordId, setSelectedRecordId] = useState<string>("WR-10459");
+  const [selectedRecordId, setSelectedRecordId] = useState<string>("");
   const [activeTab, setActiveTab] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    async function loadRecords() {
+      try {
+        const res = await fetch("/api/admin/data?resource=records");
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && Array.isArray(json.data)) {
+            setRecords(json.data);
+            if (json.data.length > 0 && !selectedRecordId) {
+              setSelectedRecordId(json.data[0].id);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to load live admin records:", err);
+      }
+    }
+    loadRecords();
+  }, []);
 
   const selectedRecord = records.find((r) => r.id === selectedRecordId) || records[0];
 
@@ -60,15 +80,29 @@ export default function AdminRecordsReviewPage() {
     return matchesSearch;
   });
 
-  const handleUpdateStatus = (id: string, newStatus: AdminRecord["status"]) => {
-    AdminService.updateRecord(id, { status: newStatus });
-    setRecords([...AdminService.records]);
-    if (newStatus === "Approved") {
-      toast.success(`Record ${id} successfully approved!`);
-    } else if (newStatus === "Rejected") {
-      toast.error(`Record ${id} rejected.`);
-    } else {
-      toast.warning(`Record ${id} status changed to ${newStatus}.`);
+  const handleUpdateStatus = async (id: string, newStatus: AdminRecord["status"]) => {
+    try {
+      await fetch("/api/admin/data", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          resource: "record",
+          id,
+          updates: { status: newStatus },
+        }),
+      });
+      setRecords((prev) =>
+        prev.map((r) => (r.id === id ? { ...r, status: newStatus } : r))
+      );
+      if (newStatus === "Approved") {
+        toast.success(`Record ${id} successfully approved!`);
+      } else if (newStatus === "Rejected") {
+        toast.error(`Record ${id} rejected.`);
+      } else {
+        toast.warning(`Record ${id} status changed to ${newStatus}.`);
+      }
+    } catch {
+      toast.error("Failed to update record status");
     }
   };
 
@@ -270,7 +304,8 @@ export default function AdminRecordsReviewPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E8DEC8]/60">
-                {filteredRecords.map((r) => {
+                {filteredRecords.length > 0 ? (
+                  filteredRecords.map((r) => {
                   const isSelected = selectedRecord?.id === r.id;
                   return (
                     <tr
@@ -365,7 +400,14 @@ export default function AdminRecordsReviewPage() {
                       </td>
                     </tr>
                   );
-                })}
+                })
+              ) : (
+                <tr>
+                  <td colSpan={8} className="py-8 text-center text-xs text-[#4D6354]">
+                    No work records found. When artisans log work, records will arrive here for review.
+                  </td>
+                </tr>
+              )}
               </tbody>
             </table>
           </div>
@@ -395,7 +437,8 @@ export default function AdminRecordsReviewPage() {
         </div>
 
         {/* Right Column: Work Record Detail Panel (5 cols) matching Admin ui 3.png */}
-        <div className="lg:col-span-5 p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs space-y-4">
+        {selectedRecord ? (
+          <div className="lg:col-span-5 p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs space-y-4">
           <div className="flex items-center justify-between border-b border-[#E8DEC8]/80 pb-3">
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-[#103B24]" />
@@ -556,6 +599,17 @@ export default function AdminRecordsReviewPage() {
             </button>
           </div>
         </div>
+        ) : (
+          <div className="lg:col-span-5 p-8 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col items-center justify-center text-center space-y-3 min-h-[350px]">
+            <div className="w-12 h-12 rounded-2xl bg-[#FAF7F2] text-[#103B24] flex items-center justify-center border border-[#E8DEC8]">
+              <Layers className="w-6 h-6 opacity-60" />
+            </div>
+            <div className="space-y-1 max-w-xs">
+              <h4 className="font-bold text-sm text-[#112419]">No Record Selected</h4>
+              <p className="text-[11px] text-[#4D6354]">Select a work record from the queue to inspect artisan evidence, verify skills, and take action.</p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

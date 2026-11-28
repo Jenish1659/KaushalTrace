@@ -30,84 +30,51 @@ import { toast } from "sonner";
 import { Skill } from "@/types/database";
 
 export default function MySkillsPage() {
-  const [skills, setSkills] = useState<any[]>([
-    {
-      id: "sk-1",
-      slug: "furniture-repair",
-      skill_name: "Furniture Repair",
-      strength: 92,
-      records_count: 4,
-      is_verified: true,
-      last_updated: "Jun 28, 2025",
-      color: "#103B24",
-      icon: "chair",
-      evidence: ["/images/carpenter/thumb_chair_repair.png", "/images/carpenter/ev_chair_process.png"],
-    },
-    {
-      id: "sk-2",
-      slug: "table-assembly",
-      skill_name: "Table Assembly",
-      strength: 88,
-      records_count: 3,
-      is_verified: true,
-      last_updated: "Jun 26, 2025",
-      color: "#7FA628",
-      icon: "table",
-      evidence: ["/images/carpenter/thumb_dining_table.png", "/images/carpenter/ev_table_assembly.png"],
-    },
-    {
-      id: "sk-3",
-      slug: "wood-cutting",
-      skill_name: "Wood Cutting",
-      strength: 78,
-      records_count: 2,
-      is_verified: true,
-      last_updated: "Jun 24, 2025",
-      color: "#C56317",
-      icon: "saw",
-      evidence: ["/images/carpenter/ev_parts_materials.png", "/images/carpenter/thumb_shelf_setup.png"],
-    },
-    {
-      id: "sk-4",
-      slug: "installation",
-      skill_name: "Installation",
-      strength: 80,
-      records_count: 2,
-      is_verified: true,
-      last_updated: "Jun 28, 2025",
-      color: "#B84A29",
-      icon: "drill",
-      evidence: ["/images/carpenter/thumb_wardrobe.png", "/images/carpenter/thumb_wall_shelf.png"],
-    },
-    {
-      id: "sk-5",
-      slug: "finishing",
-      skill_name: "Finishing",
-      strength: 76,
-      records_count: 1,
-      is_verified: true,
-      last_updated: "Jun 20, 2025",
-      color: "#9C4221",
-      icon: "brush",
-      evidence: ["/images/carpenter/ev_chair_after.png", "/images/carpenter/dt_hero_large.png"],
-    },
-    {
-      id: "sk-6",
-      slug: "custom-wood-work",
-      skill_name: "Custom Wood Work",
-      strength: 80,
-      records_count: 1,
-      is_verified: false,
-      last_updated: "Jun 18, 2025",
-      color: "#CCA046",
-      icon: "cube",
-      evidence: ["/images/carpenter/thumb_dining_table.png", "/images/carpenter/thumb_shelf_setup.png"],
-    },
-  ]);
+  const [skills, setSkills] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadSkills() {
+      try {
+        const res = await fetch("/api/profile");
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) {
+            const profile = json.data;
+            const claimed: string[] = profile.service_skills || [];
+            const colors = ["#103B24", "#7FA628", "#C56317", "#B84A29", "#CCA046", "#9C4221"];
+            const icons = ["chair", "table", "saw", "drill", "brush", "cube"];
+            const mapped = claimed.map((skillName: string, i: number) => ({
+              id: `sk-${i + 1}`,
+              slug: skillName.toLowerCase().replace(/\s+/g, "-"),
+              skill_name: skillName,
+              strength: profile.is_verified ? 85 : 70,
+              records_count: 0,
+              is_verified: !!profile.is_verified,
+              last_updated: "Today",
+              color: colors[i % colors.length],
+              icon: icons[i % icons.length],
+              evidence: [],
+            }));
+            setSkills(mapped);
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to load skills:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadSkills();
+  }, []);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newSkillName, setNewSkillName] = useState("");
   const [newSkillCategory, setNewSkillCategory] = useState("Carpentry");
+
+  const totalSkills = skills.length;
+  const verifiedSkills = skills.filter((s) => s.is_verified).length;
+  const overallStrength = skills.length > 0 ? Math.round(skills.reduce((acc, s) => acc + (s.strength || 0), 0) / skills.length) : 0;
 
   const handleAddSkill = () => {
     if (!newSkillName.trim()) {
@@ -207,9 +174,9 @@ export default function MySkillsPage() {
               <Layers className="w-6 h-6 stroke-[1.75]" />
             </div>
             <div>
-              <div className="text-3xl font-bold text-[#103B24] tracking-tight">6</div>
+              <div className="text-3xl font-bold text-[#103B24] tracking-tight">{totalSkills}</div>
               <div className="text-xs text-[#103B24]/70 font-medium">Total Skills</div>
-              <div className="text-[11px] text-[#166534] font-semibold pt-0.5">↑ +1 new this month</div>
+              <div className="text-[11px] text-[#166534] font-semibold pt-0.5">{totalSkills > 0 ? `↑ ${totalSkills} added` : "0 skills added"}</div>
             </div>
           </div>
 
@@ -219,9 +186,9 @@ export default function MySkillsPage() {
               <ShieldCheck className="w-6 h-6 stroke-[1.75]" />
             </div>
             <div>
-              <div className="text-3xl font-bold text-[#103B24] tracking-tight">5</div>
+              <div className="text-3xl font-bold text-[#103B24] tracking-tight">{verifiedSkills}</div>
               <div className="text-xs text-[#103B24]/70 font-medium">Verified Skills</div>
-              <div className="text-[11px] text-[#166534] font-semibold pt-0.5">↑ +2 this month</div>
+              <div className="text-[11px] text-[#166534] font-semibold pt-0.5">{verifiedSkills > 0 ? `↑ ${verifiedSkills} accredited` : "0 accredited"}</div>
             </div>
           </div>
 
@@ -231,9 +198,9 @@ export default function MySkillsPage() {
               <BarChart3 className="w-6 h-6 stroke-[1.75]" />
             </div>
             <div>
-              <div className="text-3xl font-bold text-[#103B24] tracking-tight">82%</div>
+              <div className="text-3xl font-bold text-[#103B24] tracking-tight">{overallStrength}%</div>
               <div className="text-xs text-[#103B24]/70 font-medium">Overall Skill Strength</div>
-              <div className="text-[11px] text-[#166534] font-semibold pt-0.5">↑ +6% from last month</div>
+              <div className="text-[11px] text-[#166534] font-semibold pt-0.5">{overallStrength > 0 ? "Based on claimed skills" : "Start logging work"}</div>
             </div>
           </div>
         </div>
@@ -250,33 +217,33 @@ export default function MySkillsPage() {
             <div className="relative w-32 h-32 shrink-0 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="38" fill="transparent" stroke="#FAF5ED" strokeWidth="12" />
-                <circle cx="50" cy="50" r="38" fill="transparent" stroke="#103B24" strokeWidth="12" strokeDasharray="238.7" strokeDashoffset="42" strokeLinecap="round" />
-                <circle cx="50" cy="50" r="38" fill="transparent" stroke="#C56317" strokeWidth="12" strokeDasharray="238.7" strokeDashoffset="180" strokeLinecap="round" />
+                {overallStrength > 0 ? (
+                  <circle cx="50" cy="50" r="38" fill="transparent" stroke="#103B24" strokeWidth="12" strokeDasharray={`${(overallStrength / 100) * 238.7} 238.7`} strokeLinecap="round" />
+                ) : (
+                  <circle cx="50" cy="50" r="38" fill="transparent" stroke="#E8DEC8" strokeWidth="12" />
+                )}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xl font-bold text-[#103B24]">82%</span>
+                <span className="text-xl font-bold text-[#103B24]">{overallStrength}%</span>
                 <span className="text-[9px] text-[#103B24]/70 font-medium leading-tight">Overall Strength</span>
               </div>
             </div>
 
             {/* Breakdown Legend */}
             <div className="space-y-1.5 grow min-w-0 text-xs">
-              {[
-                { name: "Furniture Repair", pct: 92, dot: "#103B24" },
-                { name: "Table Assembly", pct: 88, dot: "#7FA628" },
-                { name: "Wood Cutting", pct: 78, dot: "#C56317" },
-                { name: "Installation", pct: 80, dot: "#B84A29" },
-                { name: "Finishing", pct: 76, dot: "#9C4221" },
-                { name: "Custom Wood Work", pct: 80, dot: "#CCA046" },
-              ].map((item) => (
-                <div key={item.name} className="flex items-center justify-between text-[#103B24]">
-                  <div className="flex items-center gap-2 truncate">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.dot }} />
-                    <span className="truncate font-medium">{item.name}</span>
+              {skills.length > 0 ? (
+                skills.slice(0, 6).map((item) => (
+                  <div key={item.id} className="flex items-center justify-between text-[#103B24]">
+                    <div className="flex items-center gap-2 truncate">
+                      <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                      <span className="truncate font-medium">{item.skill_name}</span>
+                    </div>
+                    <span className="font-bold shrink-0">{item.strength}%</span>
                   </div>
-                  <span className="font-bold shrink-0">{item.pct}%</span>
-                </div>
-              ))}
+                ))
+              ) : (
+                <div className="text-xs text-[#103B24]/60 py-4 text-center">No skills logged yet</div>
+              )}
             </div>
           </div>
         </div>
@@ -291,101 +258,123 @@ export default function MySkillsPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {skills.map((sk) => (
-            <div
-              key={sk.id}
-              className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col justify-between space-y-4 hover:shadow-sm transition-shadow"
+        {skills.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {skills.map((sk) => (
+              <div
+                key={sk.id}
+                className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col justify-between space-y-4 hover:shadow-sm transition-shadow"
+              >
+                {/* Header: Icon, Name, and Status Badge */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-[#EBF3D3] text-[#103B24] flex items-center justify-center shrink-0">
+                      {sk.icon === "chair" && <Armchair className="w-5 h-5 stroke-[1.75]" />}
+                      {sk.icon === "table" && <Hammer className="w-5 h-5 stroke-[1.75]" />}
+                      {sk.icon === "saw" && <Scissors className="w-5 h-5 stroke-[1.75]" />}
+                      {sk.icon === "drill" && <Wrench className="w-5 h-5 stroke-[1.75]" />}
+                      {sk.icon === "brush" && <Paintbrush className="w-5 h-5 stroke-[1.75]" />}
+                      {sk.icon === "cube" && <Box className="w-5 h-5 stroke-[1.75]" />}
+                      {!["chair", "table", "saw", "drill", "brush", "cube"].includes(sk.icon) && (
+                        <Hammer className="w-5 h-5 stroke-[1.75]" />
+                      )}
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-sm text-[#103B24]">{sk.skill_name}</h3>
+                      <span className="text-[11px] text-[#103B24]/60">Skill Strength</span>
+                    </div>
+                  </div>
+
+                  {sk.is_verified ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E8F5D8] text-[#166534] font-bold text-[11px] shrink-0">
+                      <Check className="w-3 h-3 stroke-3" /> Verified
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FAF5ED] text-[#C56317] border border-[#C56317]/40 font-bold text-[11px] shrink-0">
+                      <AlertCircle className="w-3 h-3" /> Not Verified
+                    </span>
+                  )}
+                </div>
+
+                {/* Progress Bar & Percentage */}
+                <div className="space-y-1">
+                  <div className="flex justify-end text-xs font-bold text-[#103B24]">{sk.strength}%</div>
+                  <div className="w-full h-2 rounded-full bg-[#FAF5ED] overflow-hidden border border-[#E8DEC8]">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{
+                        width: `${sk.strength}%`,
+                        backgroundColor: sk.is_verified ? "#7FA628" : "#C56317",
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Records count & Recent Evidence Thumbnails */}
+                <div className="flex items-center justify-between border-t border-[#E8DEC8]/80 pt-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-[#FAF5ED] text-[#C56317] flex items-center justify-center shrink-0">
+                      <Layers className="w-4 h-4 stroke-[1.75]" />
+                    </div>
+                    <div>
+                      <span className="font-bold text-xs text-[#103B24] block">{sk.records_count}</span>
+                      <span className="text-[10px] text-[#103B24]/60">Work Records</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] text-[#103B24]/60 font-medium">Recent Evidence</span>
+                    <div className="flex items-center -space-x-1.5">
+                      {sk.evidence.length > 0 ? (
+                        sk.evidence.map((img: string, i: number) => (
+                          <div
+                            key={i}
+                            className="w-8 h-8 rounded-lg overflow-hidden border border-white shadow-2xs relative bg-[#FAF5ED]"
+                          >
+                            <Image src={img} alt="Evidence" fill className="object-cover" />
+                          </div>
+                        ))
+                      ) : (
+                        <span className="text-[10px] text-[#103B24]/40 italic">None yet</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Footer: Last Updated & View Linked Work Button */}
+                <div className="flex items-center justify-between pt-1">
+                  <div className="flex items-center gap-1 text-[11px] text-[#103B24]/60">
+                    <Calendar className="w-3 h-3" />
+                    <span>Last Updated {sk.last_updated}</span>
+                  </div>
+                  <Link
+                    href={`/records?search=${encodeURIComponent(sk.skill_name)}`}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#103B24] hover:text-[#C56317] transition-colors"
+                  >
+                    <span>View Linked Work</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="p-8 rounded-2xl bg-white border border-[#E8DEC8] text-center space-y-3">
+            <Hammer className="w-8 h-8 text-[#103B24] mx-auto opacity-60" />
+            <h3 className="text-base font-bold text-[#103B24]">No skills in portfolio yet</h3>
+            <p className="text-xs text-[#103B24]/70 max-w-sm mx-auto">
+              Add the carpentry and woodworking skills you perform to showcase your capabilities to clients.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowAddModal(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#103B24] text-[#CDE447] text-xs font-bold hover:bg-[#0c2e1c] cursor-pointer"
             >
-              {/* Header: Icon, Name, and Status Badge */}
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-[#EBF3D3] text-[#103B24] flex items-center justify-center shrink-0">
-                    {sk.icon === "chair" && <Armchair className="w-5 h-5 stroke-[1.75]" />}
-                    {sk.icon === "table" && <Hammer className="w-5 h-5 stroke-[1.75]" />}
-                    {sk.icon === "saw" && <Scissors className="w-5 h-5 stroke-[1.75]" />}
-                    {sk.icon === "drill" && <Wrench className="w-5 h-5 stroke-[1.75]" />}
-                    {sk.icon === "brush" && <Paintbrush className="w-5 h-5 stroke-[1.75]" />}
-                    {sk.icon === "cube" && <Box className="w-5 h-5 stroke-[1.75]" />}
-                    {!["chair", "table", "saw", "drill", "brush", "cube"].includes(sk.icon) && (
-                      <Hammer className="w-5 h-5 stroke-[1.75]" />
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-sm text-[#103B24]">{sk.skill_name}</h3>
-                    <span className="text-[11px] text-[#103B24]/60">Skill Strength</span>
-                  </div>
-                </div>
-
-                {sk.is_verified ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E8F5D8] text-[#166534] font-bold text-[11px] shrink-0">
-                    <Check className="w-3 h-3 stroke-3" /> Verified
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FAF5ED] text-[#C56317] border border-[#C56317]/40 font-bold text-[11px] shrink-0">
-                    <AlertCircle className="w-3 h-3" /> Not Verified
-                  </span>
-                )}
-              </div>
-
-              {/* Progress Bar & Percentage */}
-              <div className="space-y-1">
-                <div className="flex justify-end text-xs font-bold text-[#103B24]">{sk.strength}%</div>
-                <div className="w-full h-2 rounded-full bg-[#FAF5ED] overflow-hidden border border-[#E8DEC8]">
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{
-                      width: `${sk.strength}%`,
-                      backgroundColor: sk.is_verified ? "#7FA628" : "#C56317",
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Records count & Recent Evidence Thumbnails */}
-              <div className="flex items-center justify-between border-t border-[#E8DEC8]/80 pt-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#FAF5ED] text-[#C56317] flex items-center justify-center shrink-0">
-                    <Layers className="w-4 h-4 stroke-[1.75]" />
-                  </div>
-                  <div>
-                    <span className="font-bold text-xs text-[#103B24] block">{sk.records_count}</span>
-                    <span className="text-[10px] text-[#103B24]/60">Work Records</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-[#103B24]/60 font-medium">Recent Evidence</span>
-                  <div className="flex items-center -space-x-1.5">
-                    {sk.evidence.map((img: string, i: number) => (
-                      <div
-                        key={i}
-                        className="w-8 h-8 rounded-lg overflow-hidden border border-white shadow-2xs relative bg-[#FAF5ED]"
-                      >
-                        <Image src={img} alt="Evidence" fill className="object-cover" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Footer: Last Updated & View Linked Work Button */}
-              <div className="flex items-center justify-between pt-1">
-                <div className="flex items-center gap-1 text-[11px] text-[#103B24]/60">
-                  <Calendar className="w-3 h-3" />
-                  <span>Last Updated {sk.last_updated}</span>
-                </div>
-                <Link
-                  href={`/records?search=${encodeURIComponent(sk.skill_name)}`}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#103B24] hover:text-[#C56317] transition-colors"
-                >
-                  <span>View Linked Work</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
+              <PlusCircle className="w-4 h-4" />
+              <span>Add Custom Skill</span>
+            </button>
+          </div>
+        )}
       </section>
 
       {/* 4. Bottom Row: Recommended Skills & Recently Verified Skills matching carpernter UI 6.png */}
