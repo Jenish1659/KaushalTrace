@@ -1,246 +1,556 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { 
   Layers, 
-  CheckCircle2, 
+  ShieldCheck, 
   AlertTriangle, 
   FileText, 
   Check, 
   X, 
   Search, 
   Filter, 
-  MapPin, 
-  Calendar, 
+  Hourglass, 
+  CheckCircle2, 
   Clock, 
+  ExternalLink, 
+  ArrowRight, 
+  MoreVertical, 
   Wrench, 
-  Hammer,
-  Inbox
+  Image as ImageIcon,
+  User,
+  Calendar,
+  AlertCircle,
+  TrendingUp,
+  TrendingDown
 } from "lucide-react";
 import { toast } from "sonner";
-import { WorkRecord } from "@/types/database";
+import { AdminBanner } from "@/components/admin/admin-banner";
+import { AdminService, AdminRecord } from "@/lib/services/admin.service";
 
 export default function AdminRecordsReviewPage() {
-  const [records, setRecords] = useState<WorkRecord[]>([]);
-  const [selectedRecord, setSelectedRecord] = useState<WorkRecord | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [records, setRecords] = useState<AdminRecord[]>(AdminService.records);
+  const [selectedRecordId, setSelectedRecordId] = useState<string>("WR-10459");
+  const [activeTab, setActiveTab] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  useEffect(() => {
-    async function loadRecords() {
-      try {
-        const res = await fetch("/api/work-records");
-        if (res.ok) {
-          const json = await res.json();
-          if (json.success && json.data) {
-            setRecords(json.data);
-            if (json.data.length > 0) {
-              setSelectedRecord(json.data[0]);
-            }
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to load records:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadRecords();
-  }, []);
+  const selectedRecord = records.find((r) => r.id === selectedRecordId) || records[0];
 
-  const pendingCount = records.filter((r) => r.record_status === "needs_review").length;
-  const approvedCount = records.filter((r) => r.record_status === "verified").length;
-  const flaggedCount = records.filter((r) => r.risk_flag === "High" || r.risk_flag === "Medium").length;
-  const draftCount = records.filter((r) => r.record_status === "draft").length;
+  // Filtering tabs
+  const filteredRecords = records.filter((r) => {
+    const matchesSearch =
+      r.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      r.workerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      r.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      r.skillCategory.toLowerCase().includes(searchQuery.toLowerCase());
 
-  const handleUpdateStatus = async (id: string, newStatus: "verified" | "rejected") => {
-    try {
-      setRecords((prev) =>
-        prev.map((r) => (r.id === id ? { ...r, record_status: newStatus } : r))
-      );
-      if (selectedRecord && selectedRecord.id === id) {
-        setSelectedRecord({ ...selectedRecord, record_status: newStatus });
-      }
-      toast.success(`Record ${id} marked as ${newStatus}`);
-    } catch {
-      toast.error("Failed to update status");
+    if (activeTab === "Under Review") return matchesSearch && r.status === "Under Review";
+    if (activeTab === "Approved") return matchesSearch && r.status === "Approved";
+    if (activeTab === "Flagged") return matchesSearch && r.status === "Flagged";
+    if (activeTab === "Rejected") return matchesSearch && r.status === "Rejected";
+
+    return matchesSearch;
+  });
+
+  const handleUpdateStatus = (id: string, newStatus: AdminRecord["status"]) => {
+    AdminService.updateRecord(id, { status: newStatus });
+    setRecords([...AdminService.records]);
+    if (newStatus === "Approved") {
+      toast.success(`Record ${id} successfully approved!`);
+    } else if (newStatus === "Rejected") {
+      toast.error(`Record ${id} rejected.`);
+    } else {
+      toast.warning(`Record ${id} status changed to ${newStatus}.`);
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       {/* Top Banner */}
-      <div className="space-y-1">
-        <h1 className="text-3xl font-serif text-[#103B24]">
-          Work Records <span className="text-[#C56317]">Review</span>
-        </h1>
-        <p className="text-sm text-[#103B24]/70">
-          Review, verify, and take action on real submitted work records.
-        </p>
-      </div>
+      <AdminBanner
+        titleDark="Work Records"
+        titleOrange="Review"
+        subtitle="Review, verify, and take action on submitted work records."
+      />
 
-      {/* 4 Metrics - All start strictly from 0 */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#C56317] flex items-center justify-center shrink-0">
-            <Layers className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">{pendingCount}</div>
-            <div className="text-xs text-[#103B24]/70">Pending Reviews</div>
-            <div className="text-[11px] text-[#103B24]/50">{pendingCount === 0 ? "Queue is empty" : "Needs review"}</div>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">{approvedCount}</div>
-            <div className="text-xs text-[#103B24]/70">Approved Records</div>
-            <div className="text-[11px] text-[#103B24]/50">{approvedCount === 0 ? "None approved yet" : "Verified skills"}</div>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">{flaggedCount}</div>
-            <div className="text-xs text-[#103B24]/70">Flagged Records</div>
-            <div className="text-[11px] text-[#103B24]/50">{flaggedCount === 0 ? "0 flagged" : "Flagged for check"}</div>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center shrink-0">
-            <FileText className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">{draftCount}</div>
-            <div className="text-xs text-[#103B24]/70">Draft Records</div>
-            <div className="text-[11px] text-[#103B24]/50">{draftCount === 0 ? "0 in draft" : "Unsubmitted drafts"}</div>
-          </div>
-        </div>
-      </div>
-
-      {records.length === 0 ? (
-        <div className="p-12 rounded-2xl bg-white border border-dashed border-[#E4D5BC] flex flex-col items-center justify-center text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#FAF5ED] text-[#103B24] flex items-center justify-center">
-            <Inbox className="w-6 h-6 text-[#103B24]/50" />
-          </div>
+      {/* 4 Metric Summary Cards matching Admin ui 3.png */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {/* Pending Reviews */}
+        <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <h3 className="font-serif text-lg font-bold text-[#103B24]">No work records submitted yet</h3>
-            <p className="text-xs text-[#103B24]/60 max-w-md">
-              When carpenters document their carpentry jobs, their evidence and records will appear here in the review queue.
-            </p>
+            <span className="text-xs font-semibold text-[#4D6354]">Pending Reviews</span>
+            <div className="text-3xl font-extrabold text-[#112419]">186</div>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <div className="w-11 h-11 rounded-xl bg-[#FBEFEA] text-[#D45B28] flex items-center justify-center shrink-0">
+              <Layers className="w-5 h-5 text-[#D45B28]" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D45B28] bg-[#FBEFEA] px-2 py-0.5 rounded-full">
+              <TrendingUp className="w-3 h-3 text-[#D45B28]" />
+              +12.1%
+            </span>
           </div>
         </div>
-      ) : (
-        /* Main Grid: Review Queue Table (7 cols) + Record Inspector (5 cols) */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Table (7 cols) */}
-          <div className="lg:col-span-7 p-6 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E4D5BC]">
-              <h3 className="font-bold text-sm text-[#103B24]">Review Queue</h3>
-              <span className="text-xs text-[#103B24]/60">{records.length} records submitted</span>
+
+        {/* Approved Today */}
+        <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold text-[#4D6354]">Approved Today</span>
+            <div className="text-3xl font-extrabold text-[#112419]">58</div>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <div className="w-11 h-11 rounded-xl bg-[#E8F2EC] text-[#103B24] flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5 text-[#103B24]" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#103B24] bg-[#E8F2EC] px-2 py-0.5 rounded-full">
+              <TrendingUp className="w-3 h-3 text-[#103B24]" />
+              +23.4%
+            </span>
+          </div>
+        </div>
+
+        {/* Flagged Records */}
+        <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold text-[#4D6354]">Flagged Records</span>
+            <div className="text-3xl font-extrabold text-[#112419]">27</div>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <div className="w-11 h-11 rounded-xl bg-[#FDF0ED] text-[#D45B28] flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-5 h-5 text-[#D45B28]" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D45B28] bg-[#FDF0ED] px-2 py-0.5 rounded-full">
+              <TrendingUp className="w-3 h-3 text-[#D45B28]" />
+              +8.0%
+            </span>
+          </div>
+        </div>
+
+        {/* Draft Records */}
+        <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold text-[#4D6354]">Draft Records</span>
+            <div className="text-3xl font-extrabold text-[#112419]">31</div>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <div className="w-11 h-11 rounded-xl bg-[#F4F3E8] text-[#5A681B] flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5 text-[#5A681B]" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5A681B] bg-[#F4F3E8] px-2 py-0.5 rounded-full">
+              <TrendingDown className="w-3 h-3 text-[#5A681B]" />
+              -11.4%
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Tabs matching Admin ui 3.png */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <button
+          type="button"
+          onClick={() => setActiveTab("All")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            activeTab === "All"
+              ? "bg-[#103B24] text-white shadow-xs"
+              : "bg-white border border-[#E8DEC8] text-[#4D6354] hover:bg-[#FAF7F2]"
+          }`}
+        >
+          <Check className="w-3.5 h-3.5" />
+          <span>All (282)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("Under Review")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            activeTab === "Under Review"
+              ? "bg-[#103B24] text-white shadow-xs"
+              : "bg-white border border-[#E8DEC8] text-[#4D6354] hover:bg-[#FAF7F2]"
+          }`}
+        >
+          <Hourglass className="w-3.5 h-3.5" />
+          <span>Under Review (96)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("Approved")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            activeTab === "Approved"
+              ? "bg-[#103B24] text-white shadow-xs"
+              : "bg-white border border-[#E8DEC8] text-[#4D6354] hover:bg-[#FAF7F2]"
+          }`}
+        >
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          <span>Approved (1,427)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("Flagged")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            activeTab === "Flagged"
+              ? "bg-[#103B24] text-white shadow-xs"
+              : "bg-white border border-[#E8DEC8] text-[#4D6354] hover:bg-[#FAF7F2]"
+          }`}
+        >
+          <AlertTriangle className="w-3.5 h-3.5" />
+          <span>Flagged (27)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("Rejected")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+            activeTab === "Rejected"
+              ? "bg-[#103B24] text-white shadow-xs"
+              : "bg-white border border-[#E8DEC8] text-[#4D6354] hover:bg-[#FAF7F2]"
+          }`}
+        >
+          <X className="w-3.5 h-3.5" />
+          <span>Rejected (13)</span>
+        </button>
+      </div>
+
+      {/* Main 2-Column Review Section matching Admin ui 3.png */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Column: Review Queue (7 cols) */}
+        <div className="lg:col-span-7 p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <Layers className="w-4 h-4 text-[#103B24]" />
+                <h3 className="font-bold text-sm text-[#112419]">Review Queue</h3>
+              </div>
+              <p className="text-[11px] text-[#4D6354]">Work records submitted by workers for skill verification.</p>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF5ED] border-b border-[#E4D5BC] text-[#103B24]/70 font-semibold text-[10px] uppercase">
-                  <tr>
-                    <th className="py-2.5 px-3">Record ID</th>
-                    <th className="py-2.5 px-3">Title</th>
-                    <th className="py-2.5 px-3">Date</th>
-                    <th className="py-2.5 px-3">Status</th>
-                    <th className="py-2.5 px-3 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4D5BC]/60">
-                  {records.map((r) => (
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#4D6354]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search records..."
+                  className="pl-8 pr-3 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs text-[#112419] w-36 sm:w-48 focus:outline-none focus:border-[#103B24]"
+                />
+              </div>
+              <button
+                type="button"
+                className="py-1.5 px-2.5 rounded-xl border border-[#E8DEC8] bg-white text-xs font-semibold text-[#112419] flex items-center gap-1 cursor-pointer"
+              >
+                <Filter className="w-3 h-3" />
+                <span>Filters ∨</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Table */}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#FAF7F2] border-b border-[#E8DEC8] text-[#4D6354] font-semibold text-[11px]">
+                <tr>
+                  <th className="py-2.5 px-2.5">Record ID</th>
+                  <th className="py-2.5 px-2.5">Worker</th>
+                  <th className="py-2.5 px-2.5">Skill Category</th>
+                  <th className="py-2.5 px-2.5">Submitted On</th>
+                  <th className="py-2.5 px-2 text-center">Evidence Count</th>
+                  <th className="py-2.5 px-2.5">Status</th>
+                  <th className="py-2.5 px-2.5">Risk Flag</th>
+                  <th className="py-2.5 px-2.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E8DEC8]/60">
+                {filteredRecords.map((r) => {
+                  const isSelected = selectedRecord?.id === r.id;
+                  return (
                     <tr
                       key={r.id}
-                      onClick={() => setSelectedRecord(r)}
-                      className={`hover:bg-[#FAF5ED]/60 cursor-pointer transition-colors ${
-                        selectedRecord?.id === r.id ? "bg-[#FAF5ED]" : ""
+                      onClick={() => setSelectedRecordId(r.id)}
+                      className={`cursor-pointer transition-colors ${
+                        isSelected ? "bg-[#FAF5ED]" : "hover:bg-[#FAF7F2]/50"
                       }`}
                     >
-                      <td className="py-3 px-3 font-mono font-bold text-[#103B24]">{r.id.slice(-8)}</td>
-                      <td className="py-3 px-3 font-semibold text-[#103B24]">{r.work_title}</td>
-                      <td className="py-3 px-3 text-[#103B24]/70">{r.work_date || "Today"}</td>
-                      <td className="py-3 px-3">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF5ED] border border-[#E4D5BC]">
-                          {r.record_status}
+                      <td className="py-3 px-2.5 font-semibold text-[#112419]">{r.id}</td>
+
+                      <td className="py-3 px-2.5">
+                        <div className="flex items-center gap-2">
+                          <div className="relative w-6 h-6 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
+                            <Image
+                              src={r.workerAvatar}
+                              alt={r.workerName}
+                              fill
+                              className="object-cover"
+                            />
+                          </div>
+                          <span className="font-semibold text-[#112419]">{r.workerName}</span>
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-2.5">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-medium text-[11px]">
+                          {r.skillCategory}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-right">
+
+                      <td className="py-3 px-2.5 text-[#4D6354] text-[11px] whitespace-nowrap">
+                        {r.submittedOn}
+                      </td>
+
+                      <td className="py-3 px-2 text-center">
+                        <span className="inline-flex items-center gap-1 text-[#4D6354] font-medium text-[11px]">
+                          <ImageIcon className="w-3 h-3 text-[#103B24]" />
+                          {r.evidenceCount}
+                        </span>
+                      </td>
+
+                      <td className="py-3 px-2.5">
+                        {r.status === "Under Review" && (
+                          <span className="px-2 py-0.5 rounded-md bg-[#FDF6ED] text-[#D45B28] font-semibold text-[10px]">
+                            Under Review
+                          </span>
+                        )}
+                        {r.status === "Approved" && (
+                          <span className="px-2 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-semibold text-[10px]">
+                            Approved
+                          </span>
+                        )}
+                        {r.status === "Flagged" && (
+                          <span className="px-2 py-0.5 rounded-md bg-[#FDF0ED] text-[#D45B28] font-semibold text-[10px]">
+                            Flagged
+                          </span>
+                        )}
+                        {r.status === "Rejected" && (
+                          <span className="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold text-[10px]">
+                            Rejected
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-3 px-2.5">
+                        {r.riskFlag === "Low" && (
+                          <span className="inline-flex items-center gap-1 text-[#103B24] text-[11px] font-semibold">
+                            <ShieldCheck className="w-3 h-3 text-[#103B24]" /> Low
+                          </span>
+                        )}
+                        {r.riskFlag === "Medium" && (
+                          <span className="inline-flex items-center gap-1 text-[#D45B28] text-[11px] font-semibold">
+                            <AlertTriangle className="w-3 h-3 text-[#D45B28]" /> Medium
+                          </span>
+                        )}
+                        {r.riskFlag === "High" && (
+                          <span className="inline-flex items-center gap-1 text-rose-600 text-[11px] font-semibold">
+                            <AlertCircle className="w-3 h-3 text-rose-600" /> High
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-3 px-2.5 text-right">
                         <button
                           type="button"
-                          className="px-2.5 py-1 rounded-lg bg-[#103B24] text-white text-[10px] font-bold"
+                          className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-[11px] transition-colors cursor-pointer"
                         >
-                          Review →
+                          <span>Review</span>
+                          <ArrowRight className="w-3 h-3 text-[#CDE447]" />
                         </button>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          <div className="flex items-center justify-between text-xs text-[#4D6354] pt-2 border-t border-[#E8DEC8]/80">
+            <span>Showing 1–10 of 282 records</span>
+            <div className="flex items-center gap-1">
+              <button className="px-2 py-1 rounded-md border border-[#E8DEC8] hover:bg-[#FAF7F2]">‹</button>
+              <button className="px-2 py-1 rounded-md bg-[#103B24] text-white font-bold">1</button>
+              <button className="px-2 py-1 rounded-md border border-[#E8DEC8] hover:bg-[#FAF7F2]">2</button>
+              <button className="px-2 py-1 rounded-md border border-[#E8DEC8] hover:bg-[#FAF7F2]">3</button>
+              <button className="px-2 py-1 rounded-md border border-[#E8DEC8] hover:bg-[#FAF7F2]">4</button>
+              <button className="px-2 py-1 rounded-md border border-[#E8DEC8] hover:bg-[#FAF7F2]">5</button>
+              <span className="px-1">...</span>
+              <button className="px-2 py-1 rounded-md border border-[#E8DEC8] hover:bg-[#FAF7F2]">29</button>
+              <button className="px-2 py-1 rounded-md border border-[#E8DEC8] hover:bg-[#FAF7F2]">›</button>
+            </div>
+            <div className="flex items-center gap-1">
+              <span>Rows per page:</span>
+              <select className="border border-[#E8DEC8] rounded-md px-1 py-0.5 bg-white text-xs">
+                <option>10</option>
+                <option>25</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Work Record Detail Panel (5 cols) matching Admin ui 3.png */}
+        <div className="lg:col-span-5 p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-[#E8DEC8]/80 pb-3">
+            <div className="flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#103B24]" />
+              <h3 className="font-bold text-sm text-[#112419]">
+                Work Record: {selectedRecord.id}
+              </h3>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-bold text-[#D45B28] bg-[#FDF6ED] px-2.5 py-0.5 rounded-full">
+                {selectedRecord.status}
+              </span>
+              <button className="p-1 text-[#4D6354] hover:text-[#112419]">
+                <MoreVertical className="w-4 h-4" />
+              </button>
             </div>
           </div>
 
-          {/* Right Inspector: Record Details (5 cols) */}
-          {selectedRecord && (
-            <div className="lg:col-span-5 p-6 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E4D5BC]">
-                <span className="font-bold text-xs text-[#103B24]">Record: {selectedRecord.id.slice(-8)}</span>
-                <span className="px-2 py-0.5 rounded-full bg-amber-50 text-[#C56317] text-[10px] font-bold">
-                  {selectedRecord.record_status}
+          {/* Record Showcase & Info Card */}
+          <div className="flex items-start gap-3 p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]">
+            <div className="relative w-28 h-24 rounded-lg overflow-hidden border border-[#E8DEC8] shrink-0 bg-white">
+              <Image
+                src={selectedRecord.mainImage}
+                alt={selectedRecord.title}
+                fill
+                className="object-cover"
+              />
+            </div>
+            <div className="space-y-1">
+              <h4 className="font-bold text-xs text-[#112419] leading-tight">
+                {selectedRecord.title}
+              </h4>
+              <p className="text-[11px] text-[#4D6354] line-clamp-2">
+                {selectedRecord.description}
+              </p>
+              <div className="flex items-center gap-3 text-[10px] text-[#4D6354] pt-1 flex-wrap">
+                <span className="flex items-center gap-1 font-semibold text-[#112419]">
+                  <User className="w-3 h-3 text-[#103B24]" />
+                  {selectedRecord.workerName}
+                </span>
+                <span className="flex items-center gap-1">
+                  <Calendar className="w-3 h-3 text-[#D45B28]" />
+                  {selectedRecord.submittedOn}
+                </span>
+                <span className="flex items-center gap-1">
+                  <ImageIcon className="w-3 h-3 text-[#103B24]" />
+                  {selectedRecord.evidenceCount} items
                 </span>
               </div>
+            </div>
+          </div>
 
-              <div className="space-y-2">
-                <h4 className="font-serif text-base font-bold text-[#103B24]">{selectedRecord.work_title}</h4>
-                <p className="text-xs text-[#103B24]/75 leading-relaxed">{selectedRecord.description || "No description provided."}</p>
-                <div className="text-[11px] text-[#103B24]/60">
-                  Client: <span className="font-bold text-[#103B24]">{selectedRecord.customer_name || "Direct Client"}</span>
+          {/* Extracted Tasks (5) matching Admin ui 3.png */}
+          <div className="space-y-2">
+            <h5 className="font-bold text-xs text-[#112419] flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#103B24]" />
+              Extracted Tasks ({selectedRecord.extractedTasks.length})
+            </h5>
+            <div className="space-y-1.5 pl-1">
+              {selectedRecord.extractedTasks.map((t, idx) => (
+                <div key={idx} className="flex items-center gap-2 text-xs text-[#112419]">
+                  <span className="text-[#103B24] font-bold">✓</span>
+                  <span>{t}</span>
                 </div>
-              </div>
+              ))}
+            </div>
+          </div>
 
-              {selectedRecord.tasks && selectedRecord.tasks.length > 0 && (
-                <div className="space-y-1.5 p-3 rounded-xl bg-[#FAF5ED] border border-[#E4D5BC] text-xs">
-                  <span className="font-bold text-[11px] text-[#103B24] block">Tasks ({selectedRecord.tasks.length})</span>
-                  <div className="space-y-1 text-[#103B24]/80 text-[11px]">
-                    {selectedRecord.tasks.map((t, idx) => (
-                      <div key={idx}>✓ {t}</div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Actions */}
-              <div className="pt-2 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleUpdateStatus(selectedRecord.id, "verified")}
-                  className="grow py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors cursor-pointer"
-                >
-                  ✓ Approve
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleUpdateStatus(selectedRecord.id, "rejected")}
-                  className="py-2 px-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold text-xs hover:bg-rose-100 transition-colors cursor-pointer"
-                >
-                  ✕ Reject
-                </button>
+          {/* Tools & Materials Used */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <h5 className="font-bold text-xs text-[#112419]">Tools Used ({selectedRecord.toolsUsed.length})</h5>
+              <div className="flex items-center gap-1 flex-wrap">
+                {selectedRecord.toolsUsed.map((tool, idx) => (
+                  <span key={idx} className="text-[10px] font-semibold text-[#112419] bg-[#FAF7F2] border border-[#E8DEC8] px-2 py-0.5 rounded-md">
+                    {tool}
+                  </span>
+                ))}
               </div>
             </div>
-          )}
+
+            <div className="space-y-1.5">
+              <h5 className="font-bold text-xs text-[#112419]">Materials Used ({selectedRecord.materialsUsed.length})</h5>
+              <div className="flex items-center gap-1 flex-wrap">
+                {selectedRecord.materialsUsed.map((mat, idx) => (
+                  <span key={idx} className="text-[10px] font-semibold text-[#112419] bg-[#FAF7F2] border border-[#E8DEC8] px-2 py-0.5 rounded-md">
+                    {mat}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Suggested Skills matching Admin ui 3.png */}
+          <div className="space-y-1.5">
+            <h5 className="font-bold text-xs text-[#112419]">Suggested Skills ({selectedRecord.suggestedSkills.length})</h5>
+            <div className="flex items-center gap-2 flex-wrap">
+              {selectedRecord.suggestedSkills.map((sk, idx) => (
+                <span
+                  key={idx}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EDF5F0] border border-[#D5EADB] text-[#103B24] text-xs font-semibold"
+                >
+                  <Wrench className="w-3 h-3 text-[#103B24]" />
+                  <span>{sk.name}</span>
+                  <span className="w-3.5 h-3.5 rounded-full bg-[#103B24] text-white text-[9px] flex items-center justify-center">✓</span>
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Attached Evidence matching Admin ui 3.png */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <h5 className="font-bold text-xs text-[#112419] flex items-center gap-1.5">
+                <ImageIcon className="w-3.5 h-3.5 text-[#103B24]" />
+                Attached Evidence ({selectedRecord.evidenceThumbnails.length})
+              </h5>
+              <Link href="/admin/evidence" className="text-[11px] font-semibold text-[#103B24] hover:underline flex items-center gap-0.5">
+                <span>View All</span>
+                <ExternalLink className="w-3 h-3" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-4 gap-2">
+              {selectedRecord.evidenceThumbnails.map((thumb, idx) => (
+                <div key={idx} className="relative h-18 rounded-lg overflow-hidden border border-[#E8DEC8] bg-[#FAF7F2]">
+                  <Image src={thumb} alt={`Evidence ${idx + 1}`} fill className="object-cover" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom Decision Action Buttons */}
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E8DEC8]/80">
+            <button
+              type="button"
+              onClick={() => handleUpdateStatus(selectedRecord.id, "Approved")}
+              className="py-2 px-2.5 rounded-xl bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+            >
+              <Check className="w-3.5 h-3.5 text-[#CDE447]" />
+              <span>Approve</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleUpdateStatus(selectedRecord.id, "Under Review")}
+              className="py-2 px-2.5 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#112419] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <span>Request Changes</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleUpdateStatus(selectedRecord.id, "Rejected")}
+              className="py-2 px-2.5 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5 text-rose-600" />
+              <span>Reject</span>
+            </button>
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

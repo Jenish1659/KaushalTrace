@@ -1,318 +1,640 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { 
   Users, 
   UserPlus, 
   Share2, 
-  ShieldAlert, 
+  Ban, 
   Search, 
-  Filter, 
-  CheckCircle2, 
-  Hourglass, 
-  Lock, 
+  ChevronDown, 
   Globe, 
+  Lock, 
+  ShieldCheck, 
+  Clock, 
+  XCircle, 
   Eye, 
-  Phone, 
+  MapPin, 
+  Layers, 
+  Award, 
   ArrowRight, 
+  MessageSquare, 
+  Edit3, 
+  Upload, 
   Check, 
   X,
-  Inbox,
-  ShieldCheck,
-  MapPin,
-  Briefcase
+  TrendingUp,
+  TrendingDown
 } from "lucide-react";
 import { toast } from "sonner";
-import { WorkerProfile } from "@/types/database";
+import { AdminBanner } from "@/components/admin/admin-banner";
+import { AdminService, AdminWorker } from "@/lib/services/admin.service";
 
 export default function AdminWorkersPage() {
-  const [workers, setWorkers] = useState<WorkerProfile[]>([]);
-  const [selectedWorker, setSelectedWorker] = useState<WorkerProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [workers, setWorkers] = useState<AdminWorker[]>(AdminService.workers);
+  const [selectedWorkerId, setSelectedWorkerId] = useState<string>("WR-10459");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedOccupation, setSelectedOccupation] = useState("All");
+  const [selectedStatus, setSelectedStatus] = useState("All");
+  const [selectedVerification, setSelectedVerification] = useState("All");
+  const [selectedLanguage, setSelectedLanguage] = useState("All");
 
-  const loadWorkers = async () => {
+  // Edit Modal State
+  const [isEditing, setIsEditing] = useState(false);
+  const [editForm, setEditForm] = useState<AdminWorker | null>(null);
+
+  const selectedWorker = workers.find((w) => w.id === selectedWorkerId) || workers[0];
+
+  // Filtering
+  const filteredWorkers = workers.filter((w) => {
+    const matchesSearch =
+      w.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      w.workerId.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      w.occupation.toLowerCase().includes(searchQuery.toLowerCase());
+
+    const matchesOccupation = selectedOccupation === "All" || w.occupation === selectedOccupation;
+    const matchesStatus = selectedStatus === "All" || w.profileStatus === selectedStatus;
+    const matchesVerification = selectedVerification === "All" || w.verificationStatus === selectedVerification;
+    const matchesLanguage = selectedLanguage === "All" || w.language.includes(selectedLanguage);
+
+    return matchesSearch && matchesOccupation && matchesStatus && matchesVerification && matchesLanguage;
+  });
+
+  const handleClearFilters = () => {
+    setSearchQuery("");
+    setSelectedOccupation("All");
+    setSelectedStatus("All");
+    setSelectedVerification("All");
+    setSelectedLanguage("All");
+  };
+
+  const handleOpenEdit = (worker: AdminWorker) => {
+    setEditForm({ ...worker });
+    setIsEditing(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editForm) return;
     try {
-      const res = await fetch("/api/admin/workers");
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && Array.isArray(json.data)) {
-          setWorkers(json.data);
-          if (json.data.length > 0 && !selectedWorker) {
-            setSelectedWorker(json.data[0]);
-          }
-        }
-      }
-    } catch (err) {
-      console.warn("Failed to load workers:", err);
-    } finally {
-      setLoading(false);
+      AdminService.updateWorker(editForm.id, editForm);
+      setWorkers([...AdminService.workers]);
+      toast.success(`Worker ${editForm.name} updated successfully!`);
+      setIsEditing(false);
+    } catch {
+      toast.error("Failed to update worker");
     }
   };
 
-  useEffect(() => {
-    loadWorkers();
-  }, []);
-
-  const handleVerifyWorker = async (id: string, isVerified: boolean) => {
-    try {
-      const res = await fetch("/api/admin/workers", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, is_verified: isVerified }),
-      });
-      const json = await res.json();
-      if (json.success) {
-        toast.success(isVerified ? "Worker verified & certified successfully!" : "Worker status updated");
-        setWorkers((prev) =>
-          prev.map((w) => (w.id === id ? { ...w, is_verified: isVerified } : w))
-        );
-        if (selectedWorker?.id === id) {
-          setSelectedWorker({ ...selectedWorker, is_verified: isVerified });
-        }
-      } else {
-        toast.error("Failed to update: " + json.error);
-      }
-    } catch (err: any) {
-      toast.error("Error updating worker verification");
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && editForm) {
+      const fakeUrl = URL.createObjectURL(file);
+      setEditForm({ ...editForm, avatar: fakeUrl });
+      toast.success("Profile photo loaded! Click Save to apply.");
     }
   };
 
-  const totalWorkers = workers.length;
-  const publicProfilesCount = workers.filter((w) => w.profile_visibility).length;
-  const verifiedWorkersCount = workers.filter((w) => w.is_verified).length;
-  const filteredWorkers = workers.filter((w) =>
-    w.display_name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    w.occupation?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const handleToggleShare = (worker: AdminWorker) => {
+    const newStatus = worker.profileStatus === "Public" ? "Private" : "Public";
+    AdminService.updateWorker(worker.id, { profileStatus: newStatus });
+    setWorkers([...AdminService.workers]);
+    toast.success(`Profile visibility set to ${newStatus}`);
+  };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       {/* Top Banner */}
-      <div className="space-y-1">
-        <h1 className="text-3xl font-serif text-[#103B24]">
-          Worker <span className="text-[#C56317]">Management</span>
-        </h1>
-        <p className="text-sm text-[#103B24]/70">
-          Review carpenter registrations, evaluate verification credentials, and manage public visibility.
-        </p>
+      <AdminBanner
+        titleDark="Workers"
+        titleOrange="Management"
+        subtitle="Manage worker accounts, profiles, and access across KaushalTrace."
+      />
+
+      {/* 4 Metric Summary Cards matching Admin ui 2.png */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {/* Total Workers */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
+          <div className="space-y-0.5">
+            <span className="text-xs font-semibold text-[#4D6354]">Total Workers</span>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">3,842</div>
+          </div>
+          <div className="flex flex-col items-end gap-1.5">
+            <div className="w-10 h-10 rounded-xl bg-[#E8F2EC] text-[#103B24] flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5 text-[#103B24]" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#103B24] bg-[#E8F2EC] px-2 py-0.5 rounded-full">
+              <TrendingUp className="w-3 h-3 text-[#103B24]" />
+              +6.8%
+            </span>
+          </div>
+        </div>
+
+        {/* New This Month */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
+          <div className="space-y-0.5">
+            <span className="text-xs font-semibold text-[#4D6354]">New This Month</span>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">186</div>
+          </div>
+          <div className="flex flex-col items-end gap-1.5">
+            <div className="w-10 h-10 rounded-xl bg-[#FBEFEA] text-[#D45B28] flex items-center justify-center shrink-0">
+              <UserPlus className="w-5 h-5 text-[#D45B28]" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D45B28] bg-[#FBEFEA] px-2 py-0.5 rounded-full">
+              <TrendingUp className="w-3 h-3 text-[#D45B28]" />
+              +12.1%
+            </span>
+          </div>
+        </div>
+
+        {/* Active Public Profiles */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
+          <div className="space-y-0.5">
+            <span className="text-xs font-semibold text-[#4D6354]">Active Public Profiles</span>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">2,907</div>
+          </div>
+          <div className="flex flex-col items-end gap-1.5">
+            <div className="w-10 h-10 rounded-xl bg-[#F2F7EA] text-[#3D7427] flex items-center justify-center shrink-0">
+              <Share2 className="w-5 h-5 text-[#3D7427]" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#3D7427] bg-[#F2F7EA] px-2 py-0.5 rounded-full">
+              <TrendingUp className="w-3 h-3 text-[#3D7427]" />
+              +9.4%
+            </span>
+          </div>
+        </div>
+
+        {/* Suspended Accounts */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
+          <div className="space-y-0.5">
+            <span className="text-xs font-semibold text-[#4D6354]">Suspended Accounts</span>
+            <div className="text-2xl sm:text-3xl font-extrabold text-[#112419]">64</div>
+          </div>
+          <div className="flex flex-col items-end gap-1.5">
+            <div className="w-10 h-10 rounded-xl bg-[#FDF0ED] text-[#D45B28] flex items-center justify-center shrink-0">
+              <Ban className="w-5 h-5 text-[#D45B28]" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D45B28] bg-[#FDF0ED] px-2 py-0.5 rounded-full">
+              <TrendingDown className="w-3 h-3 text-[#D45B28]" />
+              -18.3%
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* 4 Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
-            <Users className="w-6 h-6" />
+      {/* Main 2-Column Content: All Workers Table (Left) + Selected Worker (Right) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start min-w-0">
+        {/* Left Column: All Workers Table (8 cols) */}
+        <div className="lg:col-span-8 min-w-0 p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#103B24]" />
+                <h3 className="font-bold text-sm text-[#112419]">All Workers</h3>
+              </div>
+              <p className="text-[11px] text-[#4D6354]">Search, filter, and manage worker accounts and profiles.</p>
+            </div>
+            <span className="text-xs font-bold text-[#103B24] bg-[#EDF5F0] px-3 py-1 rounded-lg">
+              3,842 Workers
+            </span>
           </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">{totalWorkers}</div>
-            <div className="text-xs text-[#103B24]/70">Total Workers</div>
-            <div className="text-[11px] text-[#103B24]/50">{totalWorkers === 0 ? "No workers registered" : "Total registered"}</div>
-          </div>
-        </div>
 
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center shrink-0">
-            <Share2 className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">{publicProfilesCount}</div>
-            <div className="text-xs text-[#103B24]/70">Public Profiles</div>
-            <div className="text-[11px] text-[#103B24]/50">{publicProfilesCount === 0 ? "None public yet" : "Shared publicly"}</div>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#103B24]/10 text-[#103B24] flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">{verifiedWorkersCount}</div>
-            <div className="text-xs text-[#103B24]/70">Verified Workers</div>
-            <div className="text-[11px] text-[#103B24]/50">{verifiedWorkersCount === 0 ? "0 verified" : "Supervised credentials"}</div>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#C56317] flex items-center justify-center shrink-0">
-            <UserPlus className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">{totalWorkers}</div>
-            <div className="text-xs text-[#103B24]/70">Registrations</div>
-            <div className="text-[11px] text-[#103B24]/50">Active on platform</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Search Bar */}
-      <div className="flex items-center gap-3">
-        <div className="relative grow max-w-md">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#103B24]/50" />
-          <input
-            type="text"
-            placeholder="Search workers by name or occupation..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-white border border-[#E4D5BC] text-xs text-[#103B24] focus:outline-none focus:border-[#103B24]"
-          />
-        </div>
-        <button
-          type="button"
-          onClick={loadWorkers}
-          className="px-3 py-2 rounded-xl border border-[#E4D5BC] bg-white hover:bg-[#FAF5ED] text-xs font-semibold text-[#103B24] cursor-pointer"
-        >
-          Refresh List
-        </button>
-      </div>
-
-      {loading ? (
-        <div className="p-12 rounded-2xl bg-white border border-[#E4D5BC] flex items-center justify-center">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#103B24]">
-            <span className="w-4 h-4 border-2 border-[#103B24] border-t-transparent rounded-full animate-spin" />
-            Loading registered carpenters...
-          </div>
-        </div>
-      ) : workers.length === 0 ? (
-        <div className="p-12 rounded-2xl bg-white border border-dashed border-[#E4D5BC] flex flex-col items-center justify-center text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#FAF5ED] text-[#103B24] flex items-center justify-center">
-            <Inbox className="w-6 h-6 text-[#103B24]/50" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="font-serif text-lg font-bold text-[#103B24]">No registered workers yet</h3>
-            <p className="text-xs text-[#103B24]/60 max-w-md">
-              As carpenters and skilled tradespeople create accounts at /register, their profile requests appear here in real-time.
-            </p>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-8 p-6 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E4D5BC]">
-              <h3 className="font-bold text-sm text-[#103B24]">Registered Carpenter Profiles</h3>
-              <span className="text-xs text-[#103B24]/60">{filteredWorkers.length} found</span>
+          {/* Filters Bar matching Admin ui 2.png */}
+          <div className="flex items-center gap-2 flex-wrap text-xs">
+            <div className="relative grow sm:max-w-xs">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#4D6354]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by name, worker ID, or skill..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs text-[#112419] placeholder:text-[#4D6354]/60 focus:outline-none focus:border-[#103B24]"
+              />
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-[#FAF5ED] border-b border-[#E4D5BC] text-[#103B24]/70 font-semibold text-[10px] uppercase">
-                  <tr>
-                    <th className="py-2.5 px-3">Carpenter</th>
-                    <th className="py-2.5 px-3">Trade & Exp</th>
-                    <th className="py-2.5 px-3">Location</th>
-                    <th className="py-2.5 px-3">Status</th>
-                    <th className="py-2.5 px-3 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4D5BC]/60">
-                  {filteredWorkers.map((w) => (
+            <select
+              value={selectedOccupation}
+              onChange={(e) => setSelectedOccupation(e.target.value)}
+              className="py-1.5 px-3 rounded-xl border border-[#E8DEC8] bg-white text-xs text-[#112419] font-medium cursor-pointer"
+            >
+              <option value="All">Occupation</option>
+              <option value="Carpentry">Carpentry</option>
+              <option value="Furniture Making">Furniture Making</option>
+              <option value="Wood Design">Wood Design</option>
+              <option value="Wood Carving">Wood Carving</option>
+              <option value="Finishing">Finishing</option>
+              <option value="Joinery">Joinery</option>
+              <option value="Installation">Installation</option>
+            </select>
+
+            <select
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              className="py-1.5 px-3 rounded-xl border border-[#E8DEC8] bg-white text-xs text-[#112419] font-medium cursor-pointer"
+            >
+              <option value="All">Status</option>
+              <option value="Public">Public</option>
+              <option value="Private">Private</option>
+            </select>
+
+            <select
+              value={selectedVerification}
+              onChange={(e) => setSelectedVerification(e.target.value)}
+              className="py-1.5 px-3 rounded-xl border border-[#E8DEC8] bg-white text-xs text-[#112419] font-medium cursor-pointer"
+            >
+              <option value="All">Verification</option>
+              <option value="Verified">Verified</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Not Verified">Not Verified</option>
+            </select>
+
+            <select
+              value={selectedLanguage}
+              onChange={(e) => setSelectedLanguage(e.target.value)}
+              className="py-1.5 px-3 rounded-xl border border-[#E8DEC8] bg-white text-xs text-[#112419] font-medium cursor-pointer"
+            >
+              <option value="All">Language</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Urdu">Urdu</option>
+              <option value="Gujarati">Gujarati</option>
+              <option value="Bengali">Bengali</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="py-1.5 px-3 rounded-xl border border-[#E8DEC8] bg-white hover:bg-[#FAF7F2] text-xs font-semibold text-[#103B24] cursor-pointer"
+            >
+              Clear All
+            </button>
+          </div>
+
+          {/* Table */}
+          <div className="overflow-x-auto min-w-0">
+            <table className="w-full text-left text-xs min-w-[700px]">
+              <thead className="bg-[#FAF7F2] border-b border-[#E8DEC8] text-[#4D6354] font-semibold text-[11px]">
+                <tr>
+                  <th className="py-2.5 px-2 text-center w-8">
+                    <input type="checkbox" className="rounded-sm accent-[#103B24]" />
+                  </th>
+                  <th className="py-2.5 px-2.5">Worker ↑↓</th>
+                  <th className="py-2.5 px-2">Worker ID ↑</th>
+                  <th className="py-2.5 px-2">Occupation ↑</th>
+                  <th className="py-2.5 px-2">Joined Date ↑</th>
+                  <th className="py-2.5 px-2">Records ↑</th>
+                  <th className="py-2.5 px-2">Profile Status ↑</th>
+                  <th className="py-2.5 px-2">Verification ↑</th>
+                  <th className="py-2.5 px-2 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E8DEC8]/60">
+                {filteredWorkers.map((w) => {
+                  const isSelected = selectedWorker?.id === w.id;
+                  return (
                     <tr
                       key={w.id}
-                      onClick={() => setSelectedWorker(w)}
-                      className={`hover:bg-[#FAF5ED]/60 cursor-pointer transition-colors ${
-                        selectedWorker?.id === w.id ? "bg-[#FAF5ED]" : ""
+                      onClick={() => setSelectedWorkerId(w.id)}
+                      className={`cursor-pointer transition-colors ${
+                        isSelected ? "bg-[#FAF5ED]" : "hover:bg-[#FAF7F2]/50"
                       }`}
                     >
-                      <td className="py-3 px-3 font-semibold text-[#103B24]">
+                      <td className="py-2.5 px-2 text-center" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => setSelectedWorkerId(w.id)}
+                          className="rounded-sm accent-[#103B24]"
+                        />
+                      </td>
+
+                      <td className="py-2.5 px-2.5">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-[#103B24]/10 text-[#103B24] flex items-center justify-center font-bold text-xs">
-                            {w.display_name.charAt(0)}
+                          <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
+                            <Image
+                              src={w.avatar}
+                              alt={w.name}
+                              fill
+                              className="object-cover"
+                            />
                           </div>
-                          <span>{w.display_name}</span>
+                          <div>
+                            <div className="font-bold text-[#112419] whitespace-nowrap">{w.name}</div>
+                            <div className="text-[10px] text-[#4D6354] flex items-center gap-1 whitespace-nowrap">
+                              <span>🌐</span> {w.language}
+                            </div>
+                          </div>
                         </div>
                       </td>
-                      <td className="py-3 px-3">{w.occupation} • {w.experience_years || "3"} yrs</td>
-                      <td className="py-3 px-3 text-[#103B24]/70">{w.general_location || "Jaipur, Rajasthan"}</td>
-                      <td className="py-3 px-3">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                          w.is_verified ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-[#C56317]"
-                        }`}>
-                          {w.is_verified ? "Verified" : "Pending Verification"}
+
+                      <td className="py-2.5 px-2 font-semibold text-[#112419] whitespace-nowrap">{w.workerId}</td>
+
+                      <td className="py-2.5 px-2">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-semibold text-[10px] whitespace-nowrap">
+                          {w.occupation}
                         </span>
                       </td>
-                      <td className="py-3 px-3 text-right">
+
+                      <td className="py-2.5 px-2 text-[#4D6354] text-[10px] whitespace-nowrap">{w.joinedDate}</td>
+
+                      <td className="py-2.5 px-2 font-bold text-[#112419]">{w.recordsCount}</td>
+
+                      <td className="py-2.5 px-2">
+                        {w.profileStatus === "Public" ? (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-semibold text-[10px] whitespace-nowrap">
+                            <Globe className="w-2.5 h-2.5 text-[#103B24]" /> Public
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FDF0ED] text-[#D45B28] font-semibold text-[10px] whitespace-nowrap">
+                            <Lock className="w-2.5 h-2.5 text-[#D45B28]" /> Private
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-2.5 px-2">
+                        {w.verificationStatus === "Verified" && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-semibold text-[10px] whitespace-nowrap">
+                            <ShieldCheck className="w-2.5 h-2.5 text-[#103B24]" /> Verified
+                          </span>
+                        )}
+                        {w.verificationStatus === "Under Review" && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FDF6ED] text-[#D45B28] font-semibold text-[10px] whitespace-nowrap">
+                            <Clock className="w-2.5 h-2.5 text-[#D45B28]" /> Under Review
+                          </span>
+                        )}
+                        {w.verificationStatus === "Not Verified" && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold text-[10px] whitespace-nowrap">
+                            <XCircle className="w-2.5 h-2.5 text-rose-600" /> Not Verified
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="py-2.5 px-2 text-right" onClick={(e) => e.stopPropagation()}>
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedWorker(w);
-                          }}
-                          className="px-2.5 py-1 rounded-lg bg-[#103B24] text-white text-[10px] font-bold cursor-pointer"
+                          onClick={() => handleOpenEdit(w)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-[10px] transition-colors cursor-pointer"
                         >
-                          Review →
+                          <span>Manage</span>
+                          <ChevronDown className="w-2.5 h-2.5" />
                         </button>
                       </td>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Right Column: Selected Worker Details (4 cols) matching Admin ui 2.png */}
+        <div className="lg:col-span-4 min-w-0 p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs space-y-5">
+          <div className="flex items-center justify-between border-b border-[#E8DEC8]/80 pb-3">
+            <h3 className="font-bold text-sm text-[#112419]">Selected Worker</h3>
+            <button
+              type="button"
+              onClick={() => handleOpenEdit(selectedWorker)}
+              className="text-xs font-semibold text-[#103B24] hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <Edit3 className="w-3.5 h-3.5" />
+              <span>Edit Details</span>
+            </button>
+          </div>
+
+          {/* Worker Avatar & Identity */}
+          <div className="flex items-center gap-4">
+            <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#103B24] shrink-0">
+              <Image
+                src={selectedWorker.avatar}
+                alt={selectedWorker.name}
+                fill
+                className="object-cover"
+              />
+              <span className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-[#103B24] border-2 border-white flex items-center justify-center text-white text-[9px]">
+                ✓
+              </span>
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <h4 className="font-bold text-base text-[#112419]">{selectedWorker.name}</h4>
+                <span className="text-[10px] font-bold text-[#103B24] bg-[#EDF5F0] px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <Globe className="w-2.5 h-2.5" />
+                  {selectedWorker.profileStatus}
+                </span>
+              </div>
+              <div className="text-xs text-[#4D6354] font-medium">{selectedWorker.workerId}</div>
+              <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                <span className="text-[11px] font-semibold text-[#103B24] bg-[#FAF7F2] border border-[#E8DEC8] px-2 py-0.5 rounded-md">
+                  {selectedWorker.occupation}
+                </span>
+                <span className="text-[11px] text-[#4D6354] flex items-center gap-1">
+                  <MapPin className="w-3 h-3 text-[#D45B28]" />
+                  {selectedWorker.location}
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* Details Sidebar Pane */}
-          {selectedWorker && (
-            <div className="lg:col-span-4 p-6 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E4D5BC]">
-                <h3 className="font-bold text-xs text-[#103B24]">Profile Assessment</h3>
-                <span className="text-[10px] font-bold text-[#103B24]/60">{selectedWorker.id}</span>
+          {/* 3 Metric Summary Boxes in a Row */}
+          <div className="grid grid-cols-3 gap-2.5 text-center">
+            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]">
+              <div className="flex justify-center mb-1 text-[#103B24]">
+                <Layers className="w-4 h-4" />
+              </div>
+              <div className="font-extrabold text-sm text-[#112419]">{selectedWorker.recordsCount}</div>
+              <div className="text-[10px] text-[#4D6354] font-medium">Work Records</div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]">
+              <div className="flex justify-center mb-1 text-[#103B24]">
+                <Award className="w-4 h-4" />
+              </div>
+              <div className="font-extrabold text-sm text-[#112419]">{selectedWorker.skillsCount}</div>
+              <div className="text-[10px] text-[#4D6354] font-medium">Skills</div>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]">
+              <div className="flex justify-center mb-1 text-[#103B24]">
+                <Eye className="w-4 h-4" />
+              </div>
+              <div className="font-extrabold text-sm text-[#112419]">{selectedWorker.profileViews}</div>
+              <div className="text-[10px] text-[#4D6354] font-medium">Profile Views</div>
+            </div>
+          </div>
+
+          {/* Recent Activity */}
+          <div className="space-y-2.5 pt-1">
+            <div className="flex items-center justify-between">
+              <h5 className="font-bold text-xs text-[#112419] flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#103B24]" />
+                Recent Activity
+              </h5>
+              <span className="text-[11px] text-[#103B24] font-semibold cursor-pointer hover:underline">
+                View All →
+              </span>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              {selectedWorker.recentActivity.map((act) => (
+                <div key={act.id} className="p-2.5 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]/60 space-y-0.5">
+                  <div className="font-semibold text-[#112419]">{act.title}</div>
+                  <div className="text-[10px] text-[#4D6354]">{act.date}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Actions matching Admin ui 2.png */}
+          <div className="space-y-2 pt-2">
+            <h5 className="font-bold text-xs text-[#112419]">Quick Actions</h5>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <Link
+                href="/profile"
+                className="py-2.5 px-3 rounded-xl bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-xs flex items-center justify-between transition-colors shadow-2xs cursor-pointer"
+              >
+                <span>View Profile</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#CDE447]" />
+              </Link>
+
+              <Link
+                href={`/admin/records?id=${selectedWorker.workerId}`}
+                className="py-2.5 px-3 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#112419] font-bold text-xs flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <span>Review Records</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#103B24]/70" />
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => handleToggleShare(selectedWorker)}
+                className="py-2.5 px-3 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#D45B28] font-bold text-xs flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <span>{selectedWorker.profileStatus === "Public" ? "Disable Share" : "Enable Share"}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#D45B28]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => toast.info(`Opening message channel for ${selectedWorker.name}`)}
+                className="py-2.5 px-3 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#112419] font-bold text-xs flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <span>Contact Worker</span>
+                <MessageSquare className="w-3.5 h-3.5 text-[#103B24]/70" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Edit Worker Modal */}
+      {isEditing && editForm && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-[#E8DEC8] shadow-xl max-w-lg w-full p-6 space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between border-b border-[#E8DEC8] pb-3">
+              <h3 className="font-bold text-base text-[#112419]">
+                Edit Worker: {editForm.name}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="p-1 rounded-lg hover:bg-[#FAF7F2] text-[#4D6354]"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              {/* Photo Upload */}
+              <div className="flex items-center gap-3">
+                <div className="relative w-14 h-14 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
+                  <Image src={editForm.avatar} alt={editForm.name} fill className="object-cover" />
+                </div>
+                <div>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] hover:bg-[#F2ECE1] text-[#103B24] font-semibold text-xs cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload New Photo</span>
+                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                  </label>
+                  <p className="text-[10px] text-[#4D6354] pt-1">PNG, JPG up to 5MB</p>
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-[#103B24] text-[#CDE447] flex items-center justify-center font-bold text-base">
-                    {selectedWorker.display_name.charAt(0)}
-                  </div>
-                  <div>
-                    <h4 className="font-serif text-lg font-bold text-[#103B24]">{selectedWorker.display_name}</h4>
-                    <p className="text-xs text-[#C56317] font-semibold flex items-center gap-1">
-                      <Briefcase className="w-3 h-3" />
-                      {selectedWorker.occupation} ({selectedWorker.experience_years || "3"} yrs exp)
-                    </p>
-                  </div>
-                </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-[#112419] mb-1">Worker Name</label>
+                <input
+                  type="text"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs font-semibold"
+                />
+              </div>
 
-                <div className="p-3 rounded-xl bg-[#FAF5ED] border border-[#E4D5BC] text-xs text-[#103B24]/80 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[#103B24]/70">
-                    <MapPin className="w-3.5 h-3.5 text-[#C56317]" />
-                    <span>{selectedWorker.general_location || "Jaipur, Rajasthan"}</span>
-                  </div>
-                  <p className="leading-relaxed text-[11px] pt-1">
-                    {selectedWorker.introduction || "Registered carpenter profile. Verifiable trade expertise in furniture assembly and joinery."}
-                  </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#112419] mb-1">Occupation</label>
+                  <input
+                    type="text"
+                    value={editForm.occupation}
+                    onChange={(e) => setEditForm({ ...editForm, occupation: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#112419] mb-1">Location</label>
+                  <input
+                    type="text"
+                    value={editForm.location}
+                    onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs font-semibold"
+                  />
                 </div>
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-[#E4D5BC]">
-                <div className="text-xs font-bold text-[#103B24]">Administrative Verification Action</div>
-                {selectedWorker.is_verified ? (
-                  <div className="space-y-2">
-                    <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      <span>Certified & Verified Carpenter</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleVerifyWorker(selectedWorker.id, false)}
-                      className="w-full py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer"
-                    >
-                      Revoke Verification
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleVerifyWorker(selectedWorker.id, true)}
-                    className="w-full py-2.5 rounded-xl bg-[#103B24] hover:bg-[#103B24]/90 text-white text-xs font-bold shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#112419] mb-1">Profile Status</label>
+                  <select
+                    value={editForm.profileStatus}
+                    onChange={(e) => setEditForm({ ...editForm, profileStatus: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E8DEC8] bg-white text-xs font-semibold"
                   >
-                    <ShieldCheck className="w-4 h-4 text-[#CDE447]" />
-                    Verify & Certify Carpenter
-                  </button>
-                )}
+                    <option value="Public">Public</option>
+                    <option value="Private">Private</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#112419] mb-1">Verification Status</label>
+                  <select
+                    value={editForm.verificationStatus}
+                    onChange={(e) => setEditForm({ ...editForm, verificationStatus: e.target.value as any })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E8DEC8] bg-white text-xs font-semibold"
+                  >
+                    <option value="Verified">Verified</option>
+                    <option value="Under Review">Under Review</option>
+                    <option value="Not Verified">Not Verified</option>
+                  </select>
+                </div>
               </div>
             </div>
-          )}
+
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E8DEC8]">
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="px-4 py-2 rounded-xl border border-[#E8DEC8] text-xs font-bold text-[#4D6354] hover:bg-[#FAF7F2]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveEdit}
+                className="px-4 py-2 rounded-xl bg-[#103B24] hover:bg-[#154E30] text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>

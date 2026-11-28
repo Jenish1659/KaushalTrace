@@ -3,305 +3,493 @@
 import React, { useState } from "react";
 import { 
   BookOpen, 
-  Plus, 
-  Download, 
-  Edit3, 
-  Check, 
-  Search, 
   Layers, 
-  Network, 
-  Tag, 
-  X, 
+  ShieldCheck, 
+  Share2, 
+  Search, 
+  Download, 
+  Plus, 
+  ChevronDown, 
+  ChevronRight, 
+  Edit3, 
+  Save, 
   RotateCcw, 
-  Save 
+  X, 
+  Check, 
+  Wrench,
+  TrendingUp,
+  TrendingDown,
+  Info
 } from "lucide-react";
 import { toast } from "sonner";
+import { AdminBanner } from "@/components/admin/admin-banner";
+import { AdminService, AdminSkill } from "@/lib/services/admin.service";
 
 export default function AdminSkillCataloguePage() {
-  const [selectedSkill, setSelectedSkill] = useState({
-    name: "Repair wooden chair",
-    category: "Furniture Repair",
-    desc: "Repair and restore wooden chairs, including fixing loose joints, reinforcing structures, and replacing worn or damaged parts.",
-    status: true,
-    keywords: ["chair repair", "wooden chair fix", "chair restoration", "repair chair", "fix chair joint"],
+  const [skills, setSkills] = useState<AdminSkill[]>(AdminService.skills);
+  const [selectedSkillId, setSelectedSkillId] = useState<string>("sk-1");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
+  // Accordion open/close state
+  const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({
+    "Furniture Repair": true,
+    "Furniture Assembly": false,
+    "Wood Cutting": true,
+    "Measuring": false,
+    "Installation": false,
+    "Finishing": false,
   });
 
-  const [newKeyword, setNewKeyword] = useState("");
+  // Edit form state
+  const currentSkill = skills.find((s) => s.id === selectedSkillId) || skills[0];
+  const [editForm, setEditForm] = useState<AdminSkill>({ ...currentSkill });
+  const [newKeywordInput, setNewKeywordInput] = useState("");
 
-  const removeKeyword = (kw: string) => {
-    setSelectedSkill({
-      ...selectedSkill,
-      keywords: selectedSkill.keywords.filter((k) => k !== kw),
-    });
+  // When selectedSkillId changes, sync editForm
+  const handleSelectSkill = (skill: AdminSkill) => {
+    setSelectedSkillId(skill.id);
+    setEditForm({ ...skill });
   };
 
-  const addKeyword = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && newKeyword.trim()) {
+  const toggleCategory = (cat: string) => {
+    setOpenCategories((prev) => ({ ...prev, [cat]: !prev[cat] }));
+  };
+
+  const handleRemoveKeyword = (kw: string) => {
+    setEditForm((prev) => ({
+      ...prev,
+      keywords: prev.keywords.filter((k) => k !== kw),
+    }));
+  };
+
+  const handleAddKeyword = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && newKeywordInput.trim()) {
       e.preventDefault();
-      if (!selectedSkill.keywords.includes(newKeyword.trim())) {
-        setSelectedSkill({
-          ...selectedSkill,
-          keywords: [...selectedSkill.keywords, newKeyword.trim()],
-        });
+      const kw = newKeywordInput.trim();
+      if (!editForm.keywords.includes(kw)) {
+        setEditForm((prev) => ({
+          ...prev,
+          keywords: [...prev.keywords, kw],
+        }));
       }
-      setNewKeyword("");
+      setNewKeywordInput("");
     }
   };
 
+  const handleSaveChanges = () => {
+    AdminService.updateSkill(editForm.id, editForm);
+    setSkills([...AdminService.skills]);
+    toast.success(`Skill "${editForm.name}" updated successfully!`);
+  };
+
+  const handleReset = () => {
+    const original = skills.find((s) => s.id === selectedSkillId) || skills[0];
+    setEditForm({ ...original });
+    toast.info("Form reset to original values.");
+  };
+
+  // Group skills by category
+  const categories = [
+    { name: "Furniture Repair", count: 3 },
+    { name: "Furniture Assembly", count: 4 },
+    { name: "Wood Cutting", count: 3 },
+    { name: "Measuring", count: 3 },
+    { name: "Installation", count: 3 },
+    { name: "Finishing", count: 4 },
+  ];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       {/* Top Banner */}
-      <div className="space-y-1">
-        <h1 className="text-3xl font-serif text-[#103B24]">
-          Skill Catalogue <span className="text-[#C56317]">Management</span>
-        </h1>
-        <p className="text-sm text-[#103B24]/70">
-          Create, organize, and manage skills, categories, and AI mappings for worker profiles.
-        </p>
-      </div>
+      <AdminBanner
+        titleDark="Skill Catalogue"
+        titleOrange="Management"
+        subtitle="Create, organize, and manage skills, categories, and AI mappings for worker profiles."
+      />
 
-      {/* 4 Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-[#C56317] flex items-center justify-center shrink-0">
-            <BookOpen className="w-6 h-6" />
+      {/* 4 Metric Summary Cards matching Admin ui 6.png */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {/* Active Skills */}
+        <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold text-[#4D6354]">Active Skills</span>
+            <div className="text-3xl font-extrabold text-[#112419]">1,286</div>
           </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">13</div>
-            <div className="text-xs text-[#103B24]/70">Active Skills</div>
-            <div className="text-[11px] text-[#103B24]/50">Carpenter taxonomy</div>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center shrink-0">
-            <Layers className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">0</div>
-            <div className="text-xs text-[#103B24]/70">Pending Changes</div>
-            <div className="text-[11px] text-[#103B24]/50">Taxonomy up to date</div>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#103B24]/10 text-[#103B24] flex items-center justify-center shrink-0">
-            <Check className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">1</div>
-            <div className="text-xs text-[#103B24]/70">Trade Focus</div>
-            <div className="text-[11px] text-[#103B24]/50">Carpentry Services</div>
-          </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-800 flex items-center justify-center shrink-0">
-            <Network className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#103B24]">13</div>
-            <div className="text-xs text-[#103B24]/70">AI Mapping Rules</div>
-            <div className="text-[11px] text-[#103B24]/50">Voice extraction rules</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Grid: Catalogue Accordion Table (7 cols) + Edit Skill (5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Table (7 cols) */}
-        <div className="lg:col-span-7 p-6 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#E4D5BC]">
-            <div>
-              <h3 className="font-bold text-sm text-[#103B24]">Carpenter Skills Catalogue</h3>
-              <p className="text-[11px] text-[#103B24]/60">Manage all carpentry skills by category, status, and AI mapping.</p>
+          <div className="flex flex-col items-end gap-2">
+            <div className="w-11 h-11 rounded-xl bg-[#E8F2EC] text-[#103B24] flex items-center justify-center shrink-0">
+              <BookOpen className="w-5 h-5 text-[#103B24]" />
             </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#103B24] bg-[#E8F2EC] px-2 py-0.5 rounded-full">
+              <TrendingUp className="w-3 h-3 text-[#103B24]" />
+              +8.4%
+            </span>
+          </div>
+        </div>
+
+        {/* Pending Changes */}
+        <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold text-[#4D6354]">Pending Changes</span>
+            <div className="text-3xl font-extrabold text-[#112419]">37</div>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <div className="w-11 h-11 rounded-xl bg-[#FBEFEA] text-[#D45B28] flex items-center justify-center shrink-0">
+              <Layers className="w-5 h-5 text-[#D45B28]" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#D45B28] bg-[#FBEFEA] px-2 py-0.5 rounded-full">
+              <TrendingUp className="w-3 h-3 text-[#D45B28]" />
+              +12.1%
+            </span>
+          </div>
+        </div>
+
+        {/* Occupation Coverage */}
+        <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold text-[#4D6354]">Occupation Coverage</span>
+            <div className="text-3xl font-extrabold text-[#112419]">42</div>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <div className="w-11 h-11 rounded-xl bg-[#F4F3E8] text-[#5A681B] flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5 text-[#5A681B]" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5A681B] bg-[#F4F3E8] px-2 py-0.5 rounded-full">
+              <TrendingDown className="w-3 h-3 text-[#5A681B]" />
+              +5.0%
+            </span>
+          </div>
+        </div>
+
+        {/* AI Mapping Rules */}
+        <div className="p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex items-center justify-between">
+          <div className="space-y-1">
+            <span className="text-xs font-semibold text-[#4D6354]">AI Mapping Rules</span>
+            <div className="text-3xl font-extrabold text-[#112419]">2,943</div>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+            <div className="w-11 h-11 rounded-xl bg-[#F2F7EA] text-[#3D7427] flex items-center justify-center shrink-0">
+              <Share2 className="w-5 h-5 text-[#3D7427]" />
+            </div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#3D7427] bg-[#F2F7EA] px-2 py-0.5 rounded-full">
+              <TrendingUp className="w-3 h-3 text-[#3D7427]" />
+              +9.7%
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main 2-Column Content matching Admin ui 6.png */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Column: Carpenter Skills Catalogue (7.5 cols) */}
+        <div className="lg:col-span-8 p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-[#103B24]" />
+                <h3 className="font-bold text-sm text-[#112419]">Carpenter Skills Catalogue</h3>
+              </div>
+              <p className="text-[11px] text-[#4D6354]">Manage all carpenter skills by category, status, and AI mapping.</p>
+            </div>
+
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => toast.success("Exporting skills catalogue...")}
-                className="px-3 py-1.5 rounded-xl border border-[#E4D5BC] bg-white text-xs font-semibold text-[#103B24] flex items-center gap-1.5 cursor-pointer"
+                className="py-1.5 px-3 rounded-xl border border-[#E8DEC8] bg-white text-xs font-semibold text-[#112419] flex items-center gap-1.5 hover:bg-[#FAF7F2] transition-colors cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5" /> Export
+                <Download className="w-3.5 h-3.5" />
+                <span>Export ∨</span>
               </button>
+
               <button
                 type="button"
-                onClick={() => toast.info("Add new skill dialog")}
-                className="px-3 py-1.5 rounded-xl bg-[#103B24] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                onClick={() => toast.info("Opening New Skill creation modal")}
+                className="py-1.5 px-3.5 rounded-xl bg-[#103B24] hover:bg-[#154E30] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 text-[#CDE447]" /> Add New Skill
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add New Skill</span>
               </button>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#FAF5ED] border-b border-[#E4D5BC] text-[#103B24]/70 font-semibold text-[10px] uppercase">
-                <tr>
-                  <th className="py-2.5 px-3">Skill Name</th>
-                  <th className="py-2.5 px-3">Category</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-3">AI Slug</th>
-                  <th className="py-2.5 px-3">Usage</th>
-                  <th className="py-2.5 px-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E4D5BC]/60">
-                {[
-                  { name: "Repair wooden chair", cat: "Furniture Repair", slug: "repair_wooden_chair", count: "1,842" },
-                  { name: "Fix loose joints", cat: "Furniture Repair", slug: "fix_loose_joints", count: "1,276" },
-                  { name: "Replace damaged parts", cat: "Furniture Repair", slug: "replace_damaged_parts", count: "689" },
-                  { name: "Cut wood to size", cat: "Wood Cutting", slug: "cut_wood_to_size", count: "2,093" },
-                  { name: "Use circular saw", cat: "Wood Cutting", slug: "use_circular_saw", count: "1,421" },
-                  { name: "Make accurate cuts", cat: "Wood Cutting", slug: "make_accurate_cuts", count: "1,096" },
-                ].map((s) => (
-                  <tr
-                    key={s.name}
-                    onClick={() =>
-                      setSelectedSkill({
-                        name: s.name,
-                        category: s.cat,
-                        desc: `Standard craft procedure for ${s.name.toLowerCase()} in professional workshop environments.`,
-                        status: true,
-                        keywords: [s.slug.replace(/_/g, " "), s.name.toLowerCase()],
-                      })
-                    }
-                    className="hover:bg-[#FAF5ED]/60 cursor-pointer transition-colors"
+          {/* Search & Filter Bar matching Admin ui 6.png */}
+          <div className="flex items-center gap-2 flex-wrap text-xs">
+            <div className="relative grow sm:max-w-xs">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#4D6354]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search skills (e.g., sanding, assembly, repair)..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs text-[#112419] placeholder:text-[#4D6354]/60 focus:outline-none focus:border-[#103B24]"
+              />
+            </div>
+
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="py-1.5 px-3 rounded-xl border border-[#E8DEC8] bg-white font-medium text-[#112419] cursor-pointer"
+            >
+              <option value="All">Category: All ∨</option>
+              <option value="Furniture Repair">Furniture Repair</option>
+              <option value="Wood Cutting">Wood Cutting</option>
+              <option value="Measuring">Measuring</option>
+              <option value="Installation">Installation</option>
+              <option value="Finishing">Finishing</option>
+            </select>
+
+            <select className="py-1.5 px-3 rounded-xl border border-[#E8DEC8] bg-white font-medium text-[#112419] cursor-pointer">
+              <option>Status: All ∨</option>
+              <option>Active</option>
+              <option>Inactive</option>
+            </select>
+
+            <select className="py-1.5 px-3 rounded-xl border border-[#E8DEC8] bg-white font-medium text-[#112419] cursor-pointer">
+              <option>Sort: Category ∨</option>
+              <option>Sort: Name</option>
+              <option>Sort: Usage Count</option>
+            </select>
+          </div>
+
+          {/* Table Header */}
+          <div className="grid grid-cols-12 gap-2 text-[11px] font-semibold text-[#4D6354] px-3 py-2 bg-[#FAF7F2] rounded-xl border border-[#E8DEC8]/80">
+            <div className="col-span-4">Skill Name</div>
+            <div className="col-span-2">Category</div>
+            <div className="col-span-2">Status</div>
+            <div className="col-span-2">AI Slug</div>
+            <div className="col-span-1 text-right">Usage Count</div>
+            <div className="col-span-1 text-right">Action</div>
+          </div>
+
+          {/* Category Accordions & Skill Rows matching Admin ui 6.png */}
+          <div className="space-y-3">
+            {categories.map((cat) => {
+              const isOpen = openCategories[cat.name];
+              const categorySkills = skills.filter((s) => s.category === cat.name);
+
+              return (
+                <div key={cat.name} className="border border-[#E8DEC8] rounded-xl overflow-hidden bg-white">
+                  {/* Category Header Row */}
+                  <div
+                    onClick={() => toggleCategory(cat.name)}
+                    className="p-3 bg-[#FAF7F2] flex items-center justify-between cursor-pointer hover:bg-[#F2ECE1] transition-colors select-none"
                   >
-                    <td className="py-2.5 px-3 font-semibold text-[#103B24]">{s.name}</td>
-                    <td className="py-2.5 px-3 text-[#103B24]/75">{s.cat}</td>
-                    <td className="py-2.5 px-3">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Active
-                      </span>
-                    </td>
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-[#103B24]/60">{s.slug}</td>
-                    <td className="py-2.5 px-3 font-bold text-[#103B24]">{s.count}</td>
-                    <td className="py-2.5 px-3 text-right">
-                      <Edit3 className="w-3.5 h-3.5 text-[#103B24]/50 inline hover:text-[#103B24]" />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    <div className="flex items-center gap-2 font-bold text-xs text-[#112419]">
+                      {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                      <Wrench className="w-3.5 h-3.5 text-[#103B24]" />
+                      <span>{cat.name}</span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#4D6354] bg-white border border-[#E8DEC8] px-2 py-0.5 rounded-md">
+                      {cat.count} Skills
+                    </span>
+                  </div>
+
+                  {/* Skills Rows inside Accordion */}
+                  {isOpen && (
+                    <div className="divide-y divide-[#E8DEC8]/60">
+                      {categorySkills.length > 0 ? (
+                        categorySkills.map((sk) => {
+                          const isSelected = selectedSkillId === sk.id;
+                          return (
+                            <div
+                              key={sk.id}
+                              onClick={() => handleSelectSkill(sk)}
+                              className={`grid grid-cols-12 gap-2 items-center px-3 py-2.5 text-xs cursor-pointer transition-colors ${
+                                isSelected ? "bg-[#FAF5ED]" : "hover:bg-[#FAF7F2]/60"
+                              }`}
+                            >
+                              <div className="col-span-4 font-semibold text-[#112419] flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#103B24]" />
+                                <span>{sk.name}</span>
+                              </div>
+
+                              <div className="col-span-2">
+                                <span className="text-[11px] text-[#4D6354] bg-[#FAF7F2] border border-[#E8DEC8] px-2 py-0.5 rounded-md">
+                                  {sk.category}
+                                </span>
+                              </div>
+
+                              <div className="col-span-2">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#103B24]">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#103B24]" />
+                                  Active
+                                </span>
+                              </div>
+
+                              <div className="col-span-2 font-mono text-[11px] text-[#4D6354]">
+                                {sk.aiSlug}
+                              </div>
+
+                              <div className="col-span-1 text-right font-bold text-[#112419]">
+                                {sk.usageCount.toLocaleString()}
+                              </div>
+
+                              <div className="col-span-1 text-right">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleSelectSkill(sk);
+                                  }}
+                                  className="p-1.5 rounded-lg border border-[#E8DEC8] hover:bg-white text-[#103B24] transition-colors cursor-pointer"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })
+                      ) : (
+                        <div className="p-3 text-xs text-[#4D6354] text-center">
+                          {cat.count} skills registered in this taxonomy branch.
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        {/* Right Inspector: Edit Skill (5 cols) */}
-        <div className="lg:col-span-5 p-6 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-[#E4D5BC]">
-            <div>
-              <h4 className="font-bold text-xs text-[#103B24]">Edit Skill</h4>
-              <p className="text-[10px] text-[#103B24]/60">Update skill details, category, and AI mapping.</p>
+        {/* Right Column: Edit Skill Panel (4.5 cols) matching Admin ui 6.png */}
+        <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs space-y-4">
+          <div className="flex items-center gap-3 border-b border-[#E8DEC8]/80 pb-3">
+            <div className="w-9 h-9 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8] flex items-center justify-center text-[#103B24] shrink-0">
+              <Edit3 className="w-4 h-4" />
             </div>
-            <Edit3 className="w-4 h-4 text-[#C56317]" />
+            <div>
+              <h3 className="font-bold text-sm text-[#112419]">Edit Skill</h3>
+              <p className="text-[11px] text-[#4D6354]">Update skill details, category, and AI mapping.</p>
+            </div>
           </div>
 
-          <div className="space-y-3 text-xs">
-            <div className="space-y-1">
-              <label className="font-semibold text-[#103B24]">Skill Name *</label>
+          {/* Form Fields */}
+          <div className="space-y-3.5 text-xs">
+            <div>
+              <label className="block text-[11px] font-semibold text-[#112419] mb-1">
+                Skill Name *
+              </label>
               <input
                 type="text"
-                value={selectedSkill.name}
-                onChange={(e) => setSelectedSkill({ ...selectedSkill, name: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#E4D5BC] bg-white text-[#103B24] focus:outline-none focus:border-[#103B24]"
+                value={editForm.name}
+                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs font-semibold text-[#112419] focus:outline-none focus:border-[#103B24]"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="font-semibold text-[#103B24]">Category *</label>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#112419] mb-1">
+                Category *
+              </label>
               <select
-                value={selectedSkill.category}
-                onChange={(e) => setSelectedSkill({ ...selectedSkill, category: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-[#E4D5BC] bg-white text-[#103B24] focus:outline-none focus:border-[#103B24]"
+                value={editForm.category}
+                onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-[#E8DEC8] bg-white text-xs font-semibold text-[#112419] cursor-pointer"
               >
-                <option>Furniture Repair</option>
-                <option>Furniture Assembly</option>
-                <option>Wood Cutting</option>
-                <option>Measuring</option>
-                <option>Installation</option>
-                <option>Finishing</option>
+                <option value="Furniture Repair">Furniture Repair</option>
+                <option value="Furniture Assembly">Furniture Assembly</option>
+                <option value="Wood Cutting">Wood Cutting</option>
+                <option value="Measuring">Measuring</option>
+                <option value="Installation">Installation</option>
+                <option value="Finishing">Finishing</option>
               </select>
             </div>
 
-            <div className="space-y-1">
-              <label className="font-semibold text-[#103B24]">Description</label>
+            <div>
+              <label className="block text-[11px] font-semibold text-[#112419] mb-1">
+                Description
+              </label>
               <textarea
+                value={editForm.description}
+                onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
                 rows={3}
-                value={selectedSkill.desc}
-                onChange={(e) => setSelectedSkill({ ...selectedSkill, desc: e.target.value })}
-                className="w-full p-2.5 rounded-xl border border-[#E4D5BC] bg-white text-[#103B24] focus:outline-none focus:border-[#103B24]"
+                className="w-full p-2.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs text-[#112419] leading-relaxed focus:outline-none focus:border-[#103B24]"
               />
             </div>
 
-            <div className="flex items-center justify-between pt-1">
+            {/* Active Status Switch */}
+            <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8]">
               <div>
-                <span className="font-semibold text-[#103B24] block">Active Status</span>
-                <span className="text-[10px] text-[#103B24]/60">Make this skill available for selection in worker profiles.</span>
+                <div className="font-bold text-xs text-[#112419]">Active Status</div>
+                <div className="text-[10px] text-[#4D6354]">Make this skill available for selection in worker profiles.</div>
               </div>
               <button
                 type="button"
-                onClick={() => setSelectedSkill({ ...selectedSkill, status: !selectedSkill.status })}
-                className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer ${
-                  selectedSkill.status ? "bg-[#103B24]" : "bg-gray-300"
+                onClick={() => setEditForm({ ...editForm, status: editForm.status === "Active" ? "Inactive" : "Active" })}
+                className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
+                  editForm.status === "Active" ? "bg-[#103B24]" : "bg-gray-300"
                 }`}
               >
-                <div
-                  className={`w-3.5 h-3.5 rounded-full bg-white transition-transform absolute top-0.75 ${
-                    selectedSkill.status ? "right-1" : "left-1"
+                <span
+                  className={`w-4 h-4 rounded-full bg-white absolute top-1 transition-transform ${
+                    editForm.status === "Active" ? "right-1" : "left-1"
                   }`}
                 />
               </button>
             </div>
 
-            {/* AI Mapping Keywords */}
-            <div className="space-y-1.5 pt-2 border-t border-[#E4D5BC]">
-              <label className="font-semibold text-[#103B24]">AI Mapping Keywords</label>
-              <p className="text-[10px] text-[#103B24]/60">
-                Keywords and variations used by AI to identify this skill in work records.
+            {/* AI Mapping Keywords matching Admin ui 6.png */}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <span className="font-bold text-xs text-[#112419]">AI Mapping Keywords</span>
+                <Info className="w-3.5 h-3.5 text-[#4D6354]" />
+              </div>
+              <p className="text-[10px] text-[#4D6354]">
+                Keywords and variations used by AI to identify this skill in work records, descriptions, and evidence.
               </p>
-              <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-xl border border-[#E4D5BC] bg-[#FAF5ED]">
-                {selectedSkill.keywords.map((kw) => (
+
+              {/* Tag Pills */}
+              <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                {editForm.keywords.map((kw, idx) => (
                   <span
-                    key={kw}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-[#103B24] text-[11px] font-semibold border border-[#E4D5BC]"
+                    key={idx}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF7F2] border border-[#E8DEC8] text-xs font-medium text-[#112419]"
                   >
-                    {kw}
+                    <span>{kw}</span>
                     <button
                       type="button"
-                      onClick={() => removeKeyword(kw)}
-                      className="text-[#103B24]/40 hover:text-rose-600"
+                      onClick={() => handleRemoveKeyword(kw)}
+                      className="hover:text-rose-600 cursor-pointer"
                     >
-                      <X className="w-3 h-3" />
+                      ×
                     </button>
                   </span>
                 ))}
+              </div>
+
+              {/* Add keyword input */}
+              <div className="pt-1">
                 <input
                   type="text"
-                  value={newKeyword}
-                  onChange={(e) => setNewKeyword(e.target.value)}
-                  onKeyDown={addKeyword}
-                  placeholder="Add keyword and Enter..."
-                  className="px-2 py-0.5 text-xs text-[#103B24] bg-transparent focus:outline-none grow"
+                  value={newKeywordInput}
+                  onChange={(e) => setNewKeywordInput(e.target.value)}
+                  onKeyDown={handleAddKeyword}
+                  placeholder="Add keyword and press Enter..."
+                  className="w-full px-3 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs text-[#112419] placeholder:text-[#4D6354]/60 focus:outline-none focus:border-[#103B24]"
                 />
               </div>
             </div>
           </div>
 
-          <div className="pt-2 flex items-center gap-2">
+          {/* Action Buttons */}
+          <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#E8DEC8]/80">
             <button
               type="button"
-              onClick={() => toast.success("Saved changes to skill catalogue")}
-              className="grow py-2 px-3 rounded-xl bg-[#103B24] text-white font-bold text-xs hover:bg-[#103B24]/90 transition-colors cursor-pointer"
+              onClick={handleSaveChanges}
+              className="py-2.5 px-3 rounded-xl bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
             >
-              Save Changes
+              <Save className="w-3.5 h-3.5 text-[#CDE447]" />
+              <span>Save Changes</span>
             </button>
+
             <button
               type="button"
-              onClick={() => toast.info("Reset to defaults")}
-              className="py-2 px-3 rounded-xl bg-white border border-[#E4D5BC] text-[#103B24] font-bold text-xs hover:bg-[#FAF5ED] transition-colors cursor-pointer"
+              onClick={handleReset}
+              className="py-2.5 px-3 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#112419] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              Reset
+              <RotateCcw className="w-3.5 h-3.5 text-[#103B24]" />
+              <span>Reset</span>
             </button>
           </div>
         </div>

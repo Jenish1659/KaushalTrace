@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { 
   LayoutDashboard, 
@@ -11,9 +12,8 @@ import {
   Image as ImageIcon, 
   BookOpen, 
   Share2, 
-  BarChart3, 
-  Settings, 
-  LogOut 
+  BarChart2, 
+  Settings,
 } from "lucide-react";
 import { Logo } from "@/components/branding/logo";
 
@@ -28,20 +28,23 @@ export function AdminSidebar() {
     { label: "Evidence", href: "/admin/evidence", icon: ImageIcon },
     { label: "Skill Catalogue", href: "/admin/skills", icon: BookOpen },
     { label: "Shares", href: "/admin/shares", icon: Share2 },
-    { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+    { label: "Analytics", href: "/admin/analytics", icon: BarChart2 },
     { label: "Settings", href: "/admin/settings", icon: Settings },
   ];
 
   return (
-    <aside className="w-64 shrink-0 bg-[#FAF5ED] border-r border-[#E4D5BC] min-h-screen flex flex-col justify-between p-4 select-none">
-      <div className="space-y-6">
-        {/* Brand Logo */}
-        <div className="px-3 py-2">
+    <aside 
+      className="fixed left-0 top-0 bottom-0 w-64 bg-white/70 backdrop-blur-2xl backdrop-saturate-150 border-r border-white/60 shadow-[4px_0_32px_0_rgba(16,59,36,0.04)] h-screen flex flex-col justify-between select-none z-40 overflow-hidden"
+    >
+      {/* Top Header & Navigation Links */}
+      <div className="p-4 space-y-4 relative z-10">
+        {/* Brand Logo in Glass Pill */}
+        <div className="px-2.5 py-1.5 rounded-xl bg-white/50 border border-white/70 shadow-2xs backdrop-blur-md">
           <Logo variant="dark" />
         </div>
 
         {/* Navigation Items */}
-        <nav className="space-y-1">
+        <nav className="space-y-1 pt-1">
           {navItems.map((item) => {
             const isActive =
               pathname === item.href ||
@@ -51,18 +54,18 @@ export function AdminSidebar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                className={`flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
                   isActive
-                    ? "bg-[#103B24] text-white shadow-sm"
-                    : "text-[#103B24]/75 hover:text-[#103B24] hover:bg-white"
+                    ? "bg-linear-to-r from-[#103B24] to-[#154E30] text-white shadow-[0_4px_16px_0_rgba(16,59,36,0.25)] border border-white/20 backdrop-blur-md"
+                    : "text-[#2D3F33] hover:text-[#103B24] hover:bg-white/70 hover:backdrop-blur-md hover:border hover:border-white/60 hover:shadow-2xs"
                 }`}
               >
                 <item.icon
-                  className={`w-4 h-4 shrink-0 ${
-                    isActive ? "text-[#CDE447]" : "text-[#103B24]/60"
+                  className={`w-4 h-4 shrink-0 transition-transform ${
+                    isActive ? "text-white scale-105" : "text-[#2D3F33]/80"
                   }`}
                 />
-                <span className={isActive ? "text-white font-bold" : "text-[#103B24]/80 font-medium"}>
+                <span className={isActive ? "font-bold text-white tracking-wide" : "font-medium"}>
                   {item.label}
                 </span>
               </Link>
@@ -71,20 +74,17 @@ export function AdminSidebar() {
         </nav>
       </div>
 
-      <div className="pt-6 border-t border-[#E4D5BC] space-y-2">
-        <Link
-          href="/dashboard"
-          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs text-[#103B24]/70 hover:text-[#103B24] hover:bg-white transition-colors"
-        >
-          <span>Switch to Worker Portal →</span>
-        </Link>
-        <Link
-          href="/login"
-          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs text-rose-700 hover:bg-rose-50 transition-colors"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>Admin Logout</span>
-        </Link>
+      {/* Bottom Artisan Wood Planer Illustration - Full Width, Proper Aspect Ratio, Soft Gradient Fade */}
+      <div className="relative mt-auto w-full pointer-events-none select-none shrink-0 overflow-hidden">
+        <div className="relative w-full h-56 sm:h-64 [mask-image:linear-gradient(to_bottom,transparent_0%,black_20%,black_100%)] [-webkit-mask-image:linear-gradient(to_bottom,transparent_0%,black_20%,black_100%)]">
+          <Image
+            src="/images/admin/sidebar_artisan_clean.png"
+            alt="Hand plane artisan craft art"
+            fill
+            className="object-cover object-bottom"
+            priority
+          />
+        </div>
       </div>
     </aside>
   );
