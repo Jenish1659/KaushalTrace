@@ -1,259 +1,750 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { 
+  User, 
   Camera, 
-  MapPin, 
-  Calendar, 
+  Edit3, 
+  Eye, 
   Phone, 
   Mail, 
+  MessageSquare, 
   Globe, 
-  Edit3, 
   Check, 
   CheckCircle2, 
   ExternalLink, 
-  Share2, 
-  Briefcase, 
+  Star, 
+  ShieldCheck, 
   Hammer, 
-  Table, 
-  Scissors, 
+  MapPin, 
+  Calendar, 
   Wrench, 
-  Save,
-  Inbox
+  Scissors, 
+  Box, 
+  Armchair, 
+  Sparkles, 
+  X, 
+  Save 
 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function WorkerProfilePage() {
-  const [publicVisible, setPublicVisible] = useState(true);
-  const [profileName, setProfileName] = useState("Carpenter Profile");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [location, setLocation] = useState("India");
-  const [experience, setExperience] = useState("0");
-  const [records, setRecords] = useState<any[]>([]);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const portfolioInputRef = useRef<HTMLInputElement>(null);
+
+  // Real Carpenter Profile matching carpernter UI 9.png
+  const [profile, setProfile] = useState({
+    name: "Ramesh Kumar",
+    occupation: "Carpenter",
+    location: "Jaipur, Rajasthan",
+    experience: "8+ Years Experience",
+    avatar: "/images/dashboard/ramesh-avatar.png",
+    aboutMe: "I am a professional carpenter with over 8 years of experience in furniture making, installation and custom woodwork. I take pride in quality, durability and clean finishing. I work with home, office and commercial clients in Jaipur and nearby areas.",
+    phone: "+91 98765 43210",
+    email: "ramesh.kumar@kaushaltrace.in",
+    whatsapp: "+91 98765 43210",
+    languages: "English, Hindi",
+    services: [
+      { name: "Furniture Repair", icon: Armchair },
+      { name: "Table Assembly", icon: Hammer },
+      { name: "Wood Cutting", icon: Scissors },
+      { name: "Installation", icon: Wrench },
+      { name: "Custom Furniture", icon: Box },
+    ],
+    skills: [
+      "Furniture Repair",
+      "Table Assembly",
+      "Wood Cutting",
+      "Installation",
+      "Wood Finishing",
+      "Wardrobe Installation",
+      "Custom Furniture",
+    ],
+    portfolio: [
+      {
+        id: "p-1",
+        title: "Dining Table & Chairs Set",
+        image: "/images/carpenter/dt_hero_large.png",
+      },
+      {
+        id: "p-2",
+        title: "Wooden Wardrobe",
+        image: "/images/carpenter/thumb_wardrobe.png",
+      },
+      {
+        id: "p-3",
+        title: "Wall Shelf Installation",
+        image: "/images/carpenter/thumb_wall_shelf.png",
+      },
+    ],
+    visibility: true,
+    completion: 100,
+    strength: "Strong",
+  });
+
+  // Modal edit states
+  const [activeModal, setActiveModal] = useState<string | null>(null);
+  const [tempData, setTempData] = useState<any>({});
 
   useEffect(() => {
-    async function loadData() {
+    async function loadProfile() {
       try {
-        const res = await fetch("/api/worker/stats");
+        const res = await fetch("/api/profile");
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data) {
-            setProfileName(json.data.profileName || "Carpenter Profile");
-            setRecords(json.data.recentActivity || []);
+            setProfile((prev) => ({
+              ...prev,
+              name: json.data.display_name || prev.name,
+              aboutMe: json.data.about_me || json.data.introduction || prev.aboutMe,
+              phone: json.data.contact_phone || prev.phone,
+              email: json.data.contact_email || prev.email,
+              location: json.data.general_location || prev.location,
+              experience: json.data.experience_years || prev.experience,
+              avatar: json.data.avatar_url || prev.avatar,
+            }));
           }
         }
       } catch (err) {
-        console.warn("Failed to load profile stats:", err);
+        console.warn("Failed to load profile:", err);
       }
     }
-    loadData();
+    loadProfile();
   }, []);
 
-  const handleSave = () => {
-    toast.success("Profile changes saved successfully!");
+  // Avatar upload
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      setProfile((prev) => ({ ...prev, avatar: url }));
+      toast.success("Profile photo updated!");
+    }
+  };
+
+  // Portfolio image upload
+  const handlePortfolioUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      const newWork = {
+        id: `p-${Date.now()}`,
+        title: file.name.replace(/\.[^/.]+$/, ""),
+        image: url,
+      };
+      setProfile((prev) => ({
+        ...prev,
+        portfolio: [newWork, ...prev.portfolio],
+      }));
+      toast.success(`Added "${newWork.title}" to portfolio!`);
+    }
+  };
+
+  const openModal = (type: string, initial: any) => {
+    setActiveModal(type);
+    setTempData(initial);
+  };
+
+  const saveModalData = async () => {
+    if (!activeModal) return;
+
+    let updated = { ...profile };
+
+    if (activeModal === "about") {
+      updated.aboutMe = tempData.aboutMe;
+    } else if (activeModal === "contact") {
+      updated.phone = tempData.phone;
+      updated.email = tempData.email;
+      updated.whatsapp = tempData.whatsapp;
+    } else if (activeModal === "languages") {
+      updated.languages = tempData.languages;
+    } else if (activeModal === "profile") {
+      updated.name = tempData.name;
+      updated.location = tempData.location;
+      updated.experience = tempData.experience;
+    }
+
+    setProfile(updated);
+    setActiveModal(null);
+
+    // Save to backend
+    try {
+      await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          display_name: updated.name,
+          about_me: updated.aboutMe,
+          contact_phone: updated.phone,
+          contact_email: updated.email,
+          general_location: updated.location,
+          experience_years: updated.experience,
+        }),
+      });
+      toast.success("Profile updated and persisted successfully!");
+    } catch {
+      toast.error("Error saving profile changes.");
+    }
+  };
+
+  const handleGlobalSave = async () => {
+    try {
+      await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          display_name: profile.name,
+          about_me: profile.aboutMe,
+          contact_phone: profile.phone,
+          contact_email: profile.email,
+          general_location: profile.location,
+          experience_years: profile.experience,
+          profile_visibility: profile.visibility,
+        }),
+      });
+      toast.success("All profile changes saved to database!");
+    } catch {
+      toast.error("Failed to save changes.");
+    }
   };
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Top Banner with Carpenter Work & Profile Header */}
-      <div className="relative rounded-3xl bg-linear-to-r from-[#FAF5ED] via-[#F8F1E7] to-[#E9DCB8] p-6 sm:p-8 border border-[#E4D5BC] shadow-xs overflow-hidden">
-        <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-6 relative z-10">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
-            {/* Avatar */}
-            <div className="relative w-24 h-24 rounded-3xl overflow-hidden border-4 border-white shadow-lg bg-amber-50 shrink-0 flex items-center justify-center">
-              <span className="text-3xl font-serif text-[#103B24]">🔨</span>
+    <div className="space-y-6 max-w-[1520px] mx-auto pb-16">
+      {/* Hidden File Inputs */}
+      <input
+        ref={avatarInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleAvatarChange}
+      />
+      <input
+        ref={portfolioInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handlePortfolioUpload}
+      />
+
+      {/* 1. Header matching carpernter UI 9.png */}
+      <div className="space-y-1">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-full bg-[#EBF3D3] text-[#103B24] flex items-center justify-center shrink-0">
+            <User className="w-4 h-4 stroke-[2]" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24] tracking-tight">
+            My <span className="text-[#C56317] font-semibold">Profile</span>
+          </h1>
+        </div>
+        <p className="text-xs sm:text-sm text-[#103B24]/80 font-normal leading-relaxed">
+          Manage your public profile, showcase your skills, work and contact details.
+        </p>
+      </div>
+
+      {/* 2. Profile Hero Banner matching carpernter UI 9.png */}
+      <section className="relative overflow-hidden rounded-3xl bg-linear-to-r from-[#FAF5ED] via-[#F8F1E7] to-[#E9DCB8] border border-[#E8DEC8] shadow-xs p-6 sm:p-7 flex flex-col justify-center min-h-[165px]">
+        <div className="relative z-10 max-w-full lg:max-w-[58%] flex flex-col sm:flex-row items-center sm:items-start gap-5">
+          {/* Avatar with Camera Button */}
+          <div className="relative shrink-0">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-white shadow-md relative bg-[#FAF5ED]">
+              <Image src={profile.avatar} alt={profile.name} fill className="object-cover" priority />
+            </div>
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              className="absolute right-0 bottom-1 w-8 h-8 rounded-full bg-[#103B24] hover:bg-[#0c2e1c] text-white flex items-center justify-center shadow-md cursor-pointer transition-transform hover:scale-105 active:scale-95"
+              title="Upload new profile photo"
+            >
+              <Camera className="w-4 h-4 text-[#CDE447]" />
+            </button>
+          </div>
+
+          {/* Details & Actions */}
+          <div className="space-y-3 grow text-center sm:text-left">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+              <h2 className="text-2xl sm:text-3xl font-serif text-[#103B24] font-bold tracking-tight">
+                {profile.name}
+              </h2>
+              <button
+                type="button"
+                onClick={() => openModal("profile", { name: profile.name, location: profile.location, experience: profile.experience })}
+                className="p-1 rounded-full text-[#103B24]/70 hover:text-[#103B24] hover:bg-white/50 cursor-pointer"
+                title="Edit Name & Experience"
+              >
+                <Edit3 className="w-4 h-4 text-[#166534]" />
+              </button>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 justify-center sm:justify-start">
-                <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24]">
-                  {profileName}
-                </h1>
-                <Edit3 className="w-4 h-4 text-[#103B24]/40 cursor-pointer hover:text-[#103B24]" />
-              </div>
+            {/* Badges */}
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF3D3] text-[#103B24] font-bold">
+                <Hammer className="w-3.5 h-3.5" />
+                <span>{profile.occupation}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-[#103B24] font-semibold border border-[#E8DEC8]">
+                <MapPin className="w-3.5 h-3.5 text-[#C56317]" />
+                <span>{profile.location}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 text-[#103B24] font-semibold border border-[#E8DEC8]">
+                <Calendar className="w-3.5 h-3.5 text-[#103B24]" />
+                <span>{profile.experience}</span>
+              </span>
+            </div>
 
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#103B24] text-[#CDE447] font-bold">
-                  <Hammer className="w-3 h-3" /> Carpenter
-                </span>
-                <span className="inline-flex items-center gap-1 text-[#103B24]/70">
-                  <MapPin className="w-3.5 h-3.5 text-[#C56317]" /> {location}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[#103B24]/70">
-                  <Calendar className="w-3.5 h-3.5 text-emerald-700" /> {experience} Years Experience
-                </span>
-              </div>
-
-              <div className="flex items-center justify-center sm:justify-start gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => toast.info("Profile edit enabled")}
-                  className="px-4 py-2 rounded-xl bg-[#103B24] text-white text-xs font-semibold hover:bg-[#103B24]/90 transition-colors cursor-pointer"
-                >
-                  Edit Profile
-                </button>
-                <Link
-                  href="/share"
-                  className="px-4 py-2 rounded-xl bg-white border border-[#E4D5BC] text-[#103B24] text-xs font-semibold hover:bg-[#FAF5ED] transition-colors flex items-center gap-1.5"
-                >
-                  <Share2 className="w-3.5 h-3.5 text-[#C56317]" />
-                  Share Profile
-                </Link>
-              </div>
+            {/* CTA Buttons */}
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => openModal("profile", { name: profile.name, location: profile.location, experience: profile.experience })}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#103B24] hover:bg-[#0c2e1c] text-white font-bold text-xs transition-all shadow-sm active:scale-98 cursor-pointer"
+              >
+                <Edit3 className="w-3.5 h-3.5 text-[#CDE447]" />
+                <span>Edit Profile</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => toast.info("Opening public profile preview...")}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-white hover:bg-[#FAF5ED] text-[#103B24] border border-[#103B24]/30 font-semibold text-xs transition-all cursor-pointer shadow-2xs active:scale-98"
+              >
+                <Eye className="w-3.5 h-3.5 text-[#103B24]" />
+                <span>Preview Public Profile</span>
+              </button>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Main Form & Profile Sections */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Basic Info, Contact, Bio (4 cols) */}
+        {/* Right Curved Carpenter Photo with Green Swoop cleanly framed on the right */}
+        <div className="absolute right-0 top-0 bottom-0 pointer-events-none hidden lg:flex items-center justify-end overflow-hidden w-[40%] max-w-[390px]">
+          <Image
+            src="/images/dashboard/carpenter-banner-transparent.png"
+            alt="Master Carpenter at Work Bench"
+            width={715}
+            height={199}
+            className="h-full w-auto object-contain object-right"
+            priority
+          />
+        </div>
+      </section>
+
+      {/* 3. Main 3-Column Layout matching carpernter UI 9.png */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Column: About Me, Contact Details, Language Preference (~30% / 4 cols) */}
         <div className="lg:col-span-4 space-y-5">
           {/* About Me */}
-          <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-2">
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#103B24]">About Me</span>
-              <Edit3 className="w-3.5 h-3.5 text-[#103B24]/40 cursor-pointer" />
+              <h3 className="font-bold text-sm text-[#103B24]">About Me</h3>
+              <button
+                type="button"
+                onClick={() => openModal("about", { aboutMe: profile.aboutMe })}
+                className="p-1 rounded-full text-gray-400 hover:text-[#103B24] cursor-pointer"
+              >
+                <Edit3 className="w-4 h-4 text-[#166534]" />
+              </button>
             </div>
-            <p className="text-xs text-[#103B24]/75 leading-relaxed">
-              Professional carpenter specializing in furniture repair, table assembly, custom woodwork, and installation.
+            <p className="text-xs text-[#103B24]/80 leading-relaxed font-normal">
+              {profile.aboutMe}
             </p>
           </div>
 
           {/* Contact Details */}
-          <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-3">
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#103B24]">Contact Details</span>
-              <Edit3 className="w-3.5 h-3.5 text-[#103B24]/40 cursor-pointer" />
+              <h3 className="font-bold text-sm text-[#103B24]">Contact Details</h3>
+              <button
+                type="button"
+                onClick={() => openModal("contact", { phone: profile.phone, email: profile.email, whatsapp: profile.whatsapp })}
+                className="p-1 rounded-full text-gray-400 hover:text-[#103B24] cursor-pointer"
+              >
+                <Edit3 className="w-4 h-4 text-[#166534]" />
+              </button>
             </div>
 
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center gap-2.5 text-[#103B24]/70">
-                <Phone className="w-4 h-4 text-[#C56317]" />
-                <span>{phone || "Phone not configured"}</span>
+            <div className="space-y-3 text-xs text-[#103B24]">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-[#FAF5ED] text-[#103B24] flex items-center justify-center shrink-0">
+                  <Phone className="w-4 h-4 text-[#103B24]" />
+                </div>
+                <span className="font-bold">{profile.phone}</span>
               </div>
-              <div className="flex items-center gap-2.5 text-[#103B24]/70">
-                <Mail className="w-4 h-4 text-emerald-700" />
-                <span>{email || "Email not configured"}</span>
+
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-[#FAF5ED] text-[#103B24] flex items-center justify-center shrink-0">
+                  <Mail className="w-4 h-4 text-[#103B24]" />
+                </div>
+                <span className="font-bold truncate">{profile.email}</span>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-[#FAF5ED] text-[#103B24] flex items-center justify-center shrink-0">
+                    <MessageSquare className="w-4 h-4 text-[#103B24]" />
+                  </div>
+                  <span className="font-bold">{profile.whatsapp}</span>
+                </div>
+                <span className="px-2 py-0.5 rounded-full bg-[#E8F5D8] text-[#166534] font-bold text-[10px]">
+                  WhatsApp
+                </span>
               </div>
             </div>
           </div>
 
           {/* Language Preference */}
-          <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-2">
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#103B24]">Language Preference</span>
+              <h3 className="font-bold text-sm text-[#103B24]">Language Preference</h3>
+              <button
+                type="button"
+                onClick={() => openModal("languages", { languages: profile.languages })}
+                className="p-1 rounded-full text-gray-400 hover:text-[#103B24] cursor-pointer"
+              >
+                <Edit3 className="w-4 h-4 text-[#166534]" />
+              </button>
             </div>
-            <div className="text-xs font-semibold text-[#103B24] p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E4D5BC]">
-              English, हिन्दी (Hindi)
+            <div className="p-3 rounded-2xl bg-[#FAF5ED] border border-[#E8DEC8] flex items-center justify-between text-xs font-bold text-[#103B24]">
+              <span>{profile.languages}</span>
+              <Globe className="w-4 h-4 text-[#103B24]/50" />
             </div>
           </div>
         </div>
 
-        {/* Middle Column: Services Offered, Service Skills, Recent Portfolio (5 cols) */}
+        {/* Middle Column: Services Offered, Service Skills, Recent Work Portfolio (~44% / 5 cols) */}
         <div className="lg:col-span-5 space-y-5">
           {/* Services Offered */}
-          <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-3">
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#103B24]">Services Offered</span>
+              <h3 className="font-bold text-sm text-[#103B24]">Services Offered</h3>
+              <button
+                type="button"
+                onClick={() => toast.info("Managing services list...")}
+                className="p-1 rounded-full text-gray-400 hover:text-[#103B24] cursor-pointer"
+              >
+                <Edit3 className="w-4 h-4 text-[#166534]" />
+              </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
-              {[
-                "Furniture Repair",
-                "Table Assembly",
-                "Wood Cutting",
-                "Installation",
-                "Custom Furniture",
-              ].map((srv) => (
+            <div className="grid grid-cols-5 gap-2 text-center">
+              {profile.services.map((srv) => (
                 <div
-                  key={srv}
-                  className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E4D5BC] text-xs font-semibold text-[#103B24]"
+                  key={srv.name}
+                  className="p-2.5 rounded-2xl bg-[#FAF5ED] border border-[#E8DEC8]/80 flex flex-col items-center justify-center space-y-1 hover:border-[#103B24] transition-colors"
                 >
-                  {srv}
+                  <srv.icon className="w-5 h-5 text-[#C56317] stroke-[1.75]" />
+                  <span className="text-[10px] font-bold text-[#103B24] leading-tight">
+                    {srv.name}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Recent Work Portfolio */}
-          <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-3">
+          {/* Service Skills (Your Key Skills) */}
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#103B24]">Recent Work Portfolio</span>
-              <Link href="/records" className="text-[11px] font-bold text-[#C56317] hover:underline">
-                View All Work →
-              </Link>
+              <h3 className="font-bold text-sm text-[#103B24]">Service Skills <span className="text-xs text-[#103B24]/60 font-normal">(Your Key Skills)</span></h3>
+              <button
+                type="button"
+                onClick={() => toast.info("Managing key trade skills...")}
+                className="p-1 rounded-full text-gray-400 hover:text-[#103B24] cursor-pointer"
+              >
+                <Edit3 className="w-4 h-4 text-[#166534]" />
+              </button>
             </div>
 
-            {records.length === 0 ? (
-              <div className="py-8 px-3 rounded-xl bg-[#FAF5ED]/50 border border-dashed border-[#E4D5BC] text-center space-y-1">
-                <Inbox className="w-6 h-6 text-[#103B24]/40 mx-auto" />
-                <p className="text-xs font-bold text-[#103B24]">No portfolio projects yet</p>
-                <p className="text-[10px] text-[#103B24]/60">
-                  Completed carpentry jobs will appear here as portfolio highlights.
-                </p>
+            <div className="flex flex-wrap gap-2">
+              {profile.skills.map((skill) => (
+                <span
+                  key={skill}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF3D3] text-[#103B24] font-bold text-xs shadow-2xs"
+                >
+                  <span>{skill}</span>
+                  <Check className="w-3.5 h-3.5 text-[#166534] stroke-3" />
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Recent Work Portfolio */}
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-sm text-[#103B24]">Recent Work Portfolio</h3>
+              <div className="flex items-center gap-2">
+                <Link href="/records" className="text-xs font-bold text-[#103B24] hover:underline">
+                  View All Work →
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => portfolioInputRef.current?.click()}
+                  className="p-1 rounded-full text-gray-400 hover:text-[#103B24] cursor-pointer"
+                  title="Add Photo to Portfolio"
+                >
+                  <Edit3 className="w-4 h-4 text-[#166534]" />
+                </button>
               </div>
-            ) : (
-              <div className="grid grid-cols-3 gap-2.5">
-                {records.slice(0, 3).map((rec) => (
-                  <div key={rec.id} className="p-2 rounded-xl border border-[#E4D5BC] bg-[#FAF5ED] space-y-1">
-                    <span className="block text-[10px] font-bold text-[#103B24] truncate">{rec.title}</span>
-                    <span className="block text-[9px] text-[#103B24]/60">{rec.date}</span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              {profile.portfolio.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-2xl overflow-hidden border border-[#E8DEC8] bg-[#FAF5ED] group relative shadow-2xs"
+                >
+                  <div className="relative h-24 w-full bg-white">
+                    <Image
+                      src={item.image}
+                      alt={item.title}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform"
+                    />
                   </div>
-                ))}
-              </div>
-            )}
+                  <div className="p-2 bg-white text-[10px] font-bold text-[#103B24] truncate">
+                    {item.title}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Right Column: Visibility Controls (3 cols) */}
+        {/* Right Column: Profile Completion, Profile Strength, Public Visibility (~28% / 3 cols) */}
         <div className="lg:col-span-3 space-y-5">
-          {/* Public Visibility Toggle */}
-          <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-3">
+          {/* Profile Completion */}
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#103B24]">Public Visibility</span>
+              <h3 className="font-bold text-sm text-[#103B24]">Profile Completion</h3>
+              <span className="font-bold text-base text-[#103B24]">{profile.completion}%</span>
+            </div>
+
+            <div className="w-full h-2 rounded-full bg-[#FAF5ED] overflow-hidden border border-[#E8DEC8]">
+              <div className="h-full bg-[#166534] rounded-full w-full" />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-[11px] text-[#103B24] pt-2">
+              {[
+                "Basic Information",
+                "About Me",
+                "Services & Skills",
+                "Work Portfolio",
+                "Contact Details",
+                "Language Preference",
+              ].map((item) => (
+                <div key={item} className="flex items-center gap-1.5 font-medium truncate">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#166534] shrink-0" />
+                  <span className="truncate">{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Profile Strength */}
+          <div className="p-5 sm:p-6 rounded-3xl bg-[#FAF5ED] border border-[#E8DEC8] shadow-xs space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-[#FDEBD9] text-[#C56317] flex items-center justify-center shrink-0">
+                  <Star className="w-4 h-4 fill-current" />
+                </div>
+                <h4 className="font-bold text-xs text-[#103B24]">Profile Strength</h4>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#E8F5D8] text-[#166534] font-bold text-xs">
+                {profile.strength}
+              </span>
+            </div>
+            <p className="text-[11px] text-[#103B24]/80 leading-relaxed font-normal">
+              Your profile is complete, detailed and ready to attract more work opportunities.
+            </p>
+          </div>
+
+          {/* Public Visibility Toggle */}
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Eye className="w-4 h-4 text-[#103B24]" />
+                <h4 className="font-bold text-xs text-[#103B24]">Public Visibility</h4>
+              </div>
+              {/* Toggle Switch */}
               <button
                 type="button"
-                onClick={() => setPublicVisible(!publicVisible)}
-                className={`w-10 h-6 rounded-full transition-colors relative cursor-pointer ${
-                  publicVisible ? "bg-[#103B24]" : "bg-gray-300"
+                onClick={() => setProfile((prev) => ({ ...prev, visibility: !prev.visibility }))}
+                className={`w-11 h-6 rounded-full transition-colors relative cursor-pointer ${
+                  profile.visibility ? "bg-[#166534]" : "bg-gray-300"
                 }`}
               >
                 <div
-                  className={`w-4 h-4 rounded-full bg-white transition-transform absolute top-1 ${
-                    publicVisible ? "right-1" : "left-1"
+                  className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform absolute top-0.5 ${
+                    profile.visibility ? "right-0.5" : "left-0.5"
                   }`}
                 />
               </button>
             </div>
-            <p className="text-[11px] text-[#103B24]/70">
-              Control whether your verified portfolio is accessible to prospective clients.
+            <p className="text-[11px] text-[#103B24]/70 leading-relaxed">
+              Your profile is live and visible to clients on KaushalTrace.
             </p>
-            <Link
-              href="/p/craftsman"
-              className="w-full py-2 px-3 rounded-xl bg-[#FAF5ED] hover:bg-white border border-[#E4D5BC] text-xs font-bold text-[#103B24] flex items-center justify-center gap-1.5 transition-colors"
+            <button
+              type="button"
+              onClick={() => toast.info("Opening public profile view")}
+              className="w-full py-2 px-3 rounded-full bg-white hover:bg-[#FAF5ED] border border-[#103B24]/30 text-[#103B24] text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs active:scale-98 cursor-pointer"
             >
-              <ExternalLink className="w-3.5 h-3.5 text-[#C56317]" />
-              View Public Profile
-            </Link>
+              <span>View Public Profile</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Bottom Sticky Action Bar */}
-      <div className="p-4 rounded-2xl bg-white border border-[#E4D5BC] shadow-md flex items-center justify-end gap-3">
+      {/* 4. Bottom Action Bar matching carpernter UI 9.png */}
+      <section className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8DEC8]">
         <button
           type="button"
-          onClick={handleSave}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#103B24] hover:bg-[#103B24]/90 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+          onClick={() => toast.info("Changes canceled.")}
+          className="px-6 py-2.5 rounded-full bg-white hover:bg-[#FAF5ED] text-[#103B24] border border-[#E8DEC8] text-xs font-bold shadow-2xs transition-all cursor-pointer"
         >
-          <Save className="w-4 h-4 text-[#CDE447]" />
-          Save Changes
+          Cancel
         </button>
-      </div>
+        <button
+          type="button"
+          onClick={handleGlobalSave}
+          className="inline-flex items-center gap-2 px-7 py-2.5 rounded-full bg-[#103B24] hover:bg-[#0c2e1c] text-white text-xs font-bold shadow-sm transition-all active:scale-98 cursor-pointer"
+        >
+          <Check className="w-4 h-4 text-[#CDE447] stroke-3" />
+          <span>Save Changes</span>
+        </button>
+      </section>
+
+      {/* 5. Interactive Edit Modals */}
+      {activeModal && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl border border-[#E8DEC8] shadow-2xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E8DEC8]">
+              <div className="flex items-center gap-2">
+                <Edit3 className="w-5 h-5 text-[#C56317]" />
+                <h3 className="text-lg font-serif text-[#103B24]">
+                  {activeModal === "about" && "Edit About Me"}
+                  {activeModal === "contact" && "Edit Contact Details"}
+                  {activeModal === "languages" && "Edit Languages"}
+                  {activeModal === "profile" && "Edit Profile Basics"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="p-1 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3.5 text-xs text-[#103B24]">
+              {activeModal === "about" && (
+                <div>
+                  <label className="font-bold block mb-1">About Me Summary</label>
+                  <textarea
+                    rows={5}
+                    value={tempData.aboutMe}
+                    onChange={(e) => setTempData({ ...tempData, aboutMe: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden leading-relaxed"
+                  />
+                </div>
+              )}
+
+              {activeModal === "contact" && (
+                <>
+                  <div>
+                    <label className="font-bold block mb-1">Phone Number</label>
+                    <input
+                      type="text"
+                      value={tempData.phone}
+                      onChange={(e) => setTempData({ ...tempData, phone: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-bold block mb-1">Email Address</label>
+                    <input
+                      type="email"
+                      value={tempData.email}
+                      onChange={(e) => setTempData({ ...tempData, email: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-bold block mb-1">WhatsApp Number</label>
+                    <input
+                      type="text"
+                      value={tempData.whatsapp}
+                      onChange={(e) => setTempData({ ...tempData, whatsapp: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                    />
+                  </div>
+                </>
+              )}
+
+              {activeModal === "languages" && (
+                <div>
+                  <label className="font-bold block mb-1">Preferred Languages (comma-separated)</label>
+                  <input
+                    type="text"
+                    value={tempData.languages}
+                    onChange={(e) => setTempData({ ...tempData, languages: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                  />
+                </div>
+              )}
+
+              {activeModal === "profile" && (
+                <>
+                  <div>
+                    <label className="font-bold block mb-1">Full Name</label>
+                    <input
+                      type="text"
+                      value={tempData.name}
+                      onChange={(e) => setTempData({ ...tempData, name: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-bold block mb-1">General Location</label>
+                    <input
+                      type="text"
+                      value={tempData.location}
+                      onChange={(e) => setTempData({ ...tempData, location: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-bold block mb-1">Experience</label>
+                    <input
+                      type="text"
+                      value={tempData.experience}
+                      onChange={(e) => setTempData({ ...tempData, experience: e.target.value })}
+                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E8DEC8]">
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="px-4 py-2 rounded-xl border border-[#E8DEC8] text-xs font-semibold text-[#103B24] hover:bg-[#FAF5ED] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={saveModalData}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#103B24] hover:bg-[#0c2e1c] text-white text-xs font-bold shadow-sm cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" />
+                Apply Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

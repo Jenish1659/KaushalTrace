@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { 
-  LayoutDashboard, 
+  Home, 
   Mic, 
   Layers, 
   Hammer, 
@@ -24,7 +24,7 @@ export function WorkerSidebar() {
   const pathname = usePathname();
 
   const navItems = [
-    { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+    { label: "Dashboard", href: "/dashboard", icon: Home },
     { label: "Add Work", href: "/voice", icon: Mic },
     { label: "My Work", href: "/records", icon: Layers },
     { label: "My Skills", href: "/skills", icon: Hammer },
@@ -41,9 +41,7 @@ export function WorkerSidebar() {
       <div className="space-y-6">
         {/* Brand Logo */}
         <div className="px-3 py-2">
-          <Link href="/dashboard" className="block">
-            <Logo variant="light" />
-          </Link>
+          <Logo variant="light" />
         </div>
 
         {/* Navigation Items */}
@@ -89,10 +87,10 @@ export function WorkerSidebar() {
           </p>
           <Link
             href="/voice"
-            className="w-full py-2 px-3 rounded-lg bg-[#C56317] hover:bg-[#d86d1b] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs"
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#E06714] to-[#C5530E] hover:from-[#eb701b] hover:to-[#d45c15] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-md active:scale-98 cursor-pointer"
           >
-            Add Work Now
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>Add Work Now</span>
+            <ArrowRight className="w-4 h-4 text-white" />
           </Link>
         </div>
 

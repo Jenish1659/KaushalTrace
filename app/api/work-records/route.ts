@@ -19,3 +19,34 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: false, error: err.message }, { status: 400 });
   }
 }
+
+export async function PATCH(req: Request) {
+  try {
+    const body = await req.json();
+    const { id, ...updates } = body;
+    if (!id) {
+      return NextResponse.json({ success: false, error: 'Missing record id' }, { status: 400 });
+    }
+    const updated = await WorkRecordService.updateRecord(id, updates);
+    if (!updated) {
+      return NextResponse.json({ success: false, error: 'Record not found' }, { status: 404 });
+    }
+    return NextResponse.json({ success: true, data: updated });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 400 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+    if (!id) {
+      return NextResponse.json({ success: false, error: 'Missing record id' }, { status: 400 });
+    }
+    const deleted = await WorkRecordService.deleteRecord(id);
+    return NextResponse.json({ success: deleted });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 400 });
+  }
+}

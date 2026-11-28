@@ -10,9 +10,9 @@ import { PasswordField } from "./password-field";
 
 export function LoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("ramesh.kumar@example.com");
-  const [password, setPassword] = useState("••••••••");
-  const [rememberMe, setRememberMe] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {

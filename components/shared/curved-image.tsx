@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 
 const photos = {
   marking: { alt: "Carpenter using a yellow pencil to mark a plank", path: "/images/home/hero-carpenter.webp", width: 1536, height: 1024 },
@@ -27,17 +28,14 @@ export function WorkshopPhoto({
   const photo = photos[name];
 
   return (
-    <img
+    <Image
       className={`workshop-photo workshop-photo--${name} ${className}`}
       src={photo.path}
-      srcSet={`${photo.path.replace(".webp", "-small.webp")} 768w, ${photo.path} ${photo.width}w`}
       sizes={sizes}
       width={photo.width}
       height={photo.height}
       alt={decorative ? "" : photo.alt}
-      loading={priority ? "eager" : "lazy"}
-      fetchPriority={priority ? "high" : undefined}
-      decoding="async"
+      priority={priority}
     />
   );
 }
@@ -85,12 +83,13 @@ export function PhotoFrame({
   if (src) {
     return (
       <div className={`photo-frame photo-frame--${variant} ${className}`}>
-        <img
+        <Image
           src={src}
           alt={alt}
+          width={1200}
+          height={1400}
           className="workshop-photo"
-          loading="eager"
-          decoding="async"
+          priority
         />
       </div>
     );

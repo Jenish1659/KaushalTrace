@@ -37,9 +37,7 @@ export function AdminSidebar() {
       <div className="space-y-6">
         {/* Brand Logo */}
         <div className="px-3 py-2">
-          <Link href="/admin" className="block">
-            <Logo variant="dark" />
-          </Link>
+          <Logo variant="dark" />
         </div>
 
         {/* Navigation Items */}
@@ -64,7 +62,9 @@ export function AdminSidebar() {
                     isActive ? "text-[#CDE447]" : "text-[#103B24]/60"
                   }`}
                 />
-                <span>{item.label}</span>
+                <span className={isActive ? "text-white font-bold" : "text-[#103B24]/80 font-medium"}>
+                  {item.label}
+                </span>
               </Link>
             );
           })}

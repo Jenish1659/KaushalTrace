@@ -15,19 +15,40 @@ export function SignupForm() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirmPassword) {
       toast.error("The passwords must match.");
       return;
     }
     setLoading(true);
-    toast.success("Account created successfully!", {
-      description: "Welcome to KaushalTrace. Setting up your profile...",
-    });
-    setTimeout(() => {
-      router.push("/onboarding/language");
-    }, 800);
+
+    try {
+      // Register carpenter in the real backend system
+      await fetch("/api/admin/workers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          display_name: fullName,
+          occupation: "Carpenter",
+          general_location: "Jaipur, Rajasthan",
+          experience_years: "3",
+          contact_phone: "+91 98290 00000",
+          introduction: `Carpenter profile registered by ${fullName}. Specializing in furniture fabrication and wood assembly.`,
+        }),
+      });
+
+      toast.success("Account created successfully!", {
+        description: "Welcome to KaushalTrace. Setting up your profile...",
+      });
+      setTimeout(() => {
+        router.push("/onboarding/language");
+      }, 700);
+    } catch (err) {
+      toast.error("Could not register profile. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
 import { 
   ArrowLeft, 
   Edit3, 
@@ -18,113 +19,239 @@ import {
   ShieldCheck, 
   Network, 
   Check, 
-  FileText 
+  FileText, 
+  UploadCloud, 
+  Sparkles, 
+  Layers, 
+  Camera, 
+  X, 
+  Save 
 } from "lucide-react";
-import { ImagePlaceholder } from "@/components/shared/image-placeholder";
 import { toast } from "sonner";
+import { WorkRecord } from "@/types/database";
 
 export default function WorkRecordDetailsPage() {
+  const params = useParams();
+  const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [record, setRecord] = useState<any>({
+    id: "WR-0017",
+    work_title: "Dining Table Assembly",
+    description: "Assembly and final setup of a 4-seater wooden dining table with chairs at customer's home.",
+    customer_name: "Mr. Suresh Khanna",
+    location: "Jaipur, Rajasthan",
+    work_date: "2025-06-27",
+    duration_text: "2 hours 30 minutes",
+    work_type: "Assembly",
+    record_status: "verified",
+    tools: ["Cordless Drill", "Screwdriver", "Hammer", "Measuring Tape", "Allen Key"],
+    materials: ["Dining Table Set (Table + 4 Chairs)", "Screws", "Allen Bolts", "Wood Glue"],
+    notes: "Assembled the 4-seater dining table set as per instructions. All fittings are secure, table and chairs are stable, and customer is satisfied with the work.",
+    linked_skills: ["Table Assembly", "Installation", "Finishing"],
+    evidence: [
+      { id: "ev-1", label: "1. Parts & Materials", image: "/images/carpenter/ev_parts_materials.png" },
+      { id: "ev-2", label: "2. Table Assembly", image: "/images/carpenter/ev_table_assembly.png" },
+      { id: "ev-3", label: "3. Chair Assembly", image: "/images/carpenter/ev_chair_assembly.png" },
+      { id: "ev-4", label: "4. Final Setup", image: "/images/carpenter/ev_final_setup.png" },
+    ]
+  });
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState({ ...record });
+
+  useEffect(() => {
+    async function fetchRecord() {
+      if (!params?.id) return;
+      try {
+        const res = await fetch(`/api/work-records`);
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && Array.isArray(json.data)) {
+            const found = json.data.find((r: any) => r.id === params.id);
+            if (found) {
+              setRecord((prev: any) => ({
+                ...prev,
+                ...found,
+                evidence: prev.evidence,
+              }));
+              setFormData((prev: any) => ({
+                ...prev,
+                ...found,
+              }));
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load dynamic record:", err);
+      }
+    }
+    fetchRecord();
+  }, [params?.id]);
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files && files[0]) {
+      const file = files[0];
+      const newUrl = URL.createObjectURL(file);
+      const newEv = {
+        id: `ev-${Date.now()}`,
+        label: `${record.evidence.length + 1}. ${file.name.slice(0, 18)}`,
+        image: newUrl,
+      };
+      setRecord((prev: any) => ({
+        ...prev,
+        evidence: [...prev.evidence, newEv],
+      }));
+      toast.success(`Uploaded evidence photo: ${file.name}`);
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    try {
+      const res = await fetch("/api/work-records", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: record.id,
+          ...formData,
+        }),
+      });
+      if (res.ok) {
+        setRecord((prev: any) => ({ ...prev, ...formData }));
+        setIsEditing(false);
+        toast.success("Work details updated successfully!");
+      } else {
+        toast.error("Failed to update record.");
+      }
+    } catch {
+      toast.error("Error updating record.");
+    }
+  };
+
+  const handleShare = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+      toast.success("Work record link copied to clipboard!");
+    } else {
+      toast.info(`Share link: ${window.location.href}`);
+    }
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Top Header & Actions */}
+    <div className="space-y-6 max-w-[1520px] mx-auto pb-12">
+      {/* Hidden File Input for Evidence Upload */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*,video/*,application/pdf"
+        className="hidden"
+        onChange={handleFileUpload}
+      />
+
+      {/* Top Header & Action Buttons matching carpernter UI 5.png */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
             href="/records"
-            className="p-2 rounded-xl bg-white border border-[#E4D5BC] text-[#103B24] hover:bg-[#FAF5ED] transition-colors"
+            className="p-2.5 rounded-full bg-white border border-[#E8DEC8] text-[#103B24] hover:bg-[#FAF5ED] transition-colors shadow-2xs cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24]">
+            <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24] tracking-tight">
               Work Details
             </h1>
-            <p className="text-xs text-[#103B24]/60">Record ID: #WR-0017 • Verified Project</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => toast.info("Opening edit form...")}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E4D5BC] hover:bg-[#FAF5ED] text-xs font-semibold text-[#103B24] transition-colors cursor-pointer"
+            onClick={() => setIsEditing(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#103B24]/30 hover:bg-[#FAF5ED] text-xs font-semibold text-[#103B24] transition-colors cursor-pointer shadow-2xs active:scale-98"
           >
-            <Edit3 className="w-3.5 h-3.5" />
-            Edit Record
+            <Edit3 className="w-3.5 h-3.5 text-[#103B24]" />
+            <span>Edit Record</span>
           </button>
           <button
             type="button"
-            onClick={() => toast.info("Opening evidence uploader...")}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#103B24] text-white hover:bg-[#103B24]/90 text-xs font-semibold transition-colors cursor-pointer"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#103B24] text-white hover:bg-[#0c2e1c] text-xs font-bold transition-colors cursor-pointer shadow-sm active:scale-98"
           >
             <Plus className="w-3.5 h-3.5 text-[#CDE447]" />
-            Add Evidence
+            <span>Add Evidence</span>
           </button>
-          <Link
-            href="/share"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E4D5BC] hover:bg-[#FAF5ED] text-xs font-semibold text-[#103B24] transition-colors"
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#103B24]/30 hover:bg-[#FAF5ED] text-xs font-semibold text-[#103B24] transition-colors cursor-pointer shadow-2xs active:scale-98"
           >
-            <Share2 className="w-3.5 h-3.5" />
-            Share Record
-          </Link>
+            <Share2 className="w-3.5 h-3.5 text-[#103B24]" />
+            <span>Share Record</span>
+          </button>
         </div>
       </div>
 
-      {/* Top Hero Card & Verified Status Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left Hero Card */}
-        <div className="lg:col-span-8 p-6 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs flex flex-col md:flex-row gap-6">
-          <div className="w-full md:w-64 h-56 rounded-2xl overflow-hidden border border-[#E4D5BC] shrink-0">
-            <ImagePlaceholder
-              label="Dining Table & Chairs Showcase"
-              aspectRatio="video"
-              className="w-full h-full"
+      {/* Top Hero Card & Verified Status Card matching carpernter UI 5.png */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Left Hero Card with large Showcase Photo */}
+        <div className="lg:col-span-8 p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col md:flex-row gap-5">
+          <div className="w-full md:w-72 h-64 rounded-2xl overflow-hidden border border-[#E8DEC8] shrink-0 bg-[#FAF5ED] shadow-2xs relative">
+            <Image
+              src="/images/carpenter/dt_hero_large.png"
+              alt="Dining Table Assembly Final Showcase"
+              fill
+              className="object-cover"
+              priority
             />
           </div>
 
-          <div className="space-y-4 grow">
-            <div className="space-y-1">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-                <Check className="w-3 h-3 stroke-3" /> Completed
+          <div className="space-y-4 grow min-w-0">
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#103B24] text-white text-[11px] font-bold shadow-2xs">
+                <Check className="w-3 h-3 text-[#CDE447] stroke-3" /> Completed
               </span>
-              <h2 className="text-xl sm:text-2xl font-serif text-[#103B24]">
-                Dining Table Assembly
+              <h2 className="text-xl sm:text-2xl font-serif text-[#103B24] tracking-tight">
+                {record.work_title}
               </h2>
-              <p className="text-xs text-[#103B24]/70 leading-relaxed">
-                Assembly and final setup of a 4-seater wooden dining table with chairs at customer's home.
+              <p className="text-xs text-[#103B24]/80 leading-relaxed">
+                {record.description}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs border-t border-[#E4D5BC] pt-3">
+            <div className="grid grid-cols-2 gap-3 text-xs border-t border-[#E8DEC8]/80 pt-3">
               <div>
-                <span className="text-[#103B24]/60 block text-[11px]">Customer</span>
-                <span className="font-bold text-[#103B24]">Mr. Suresh Khanna</span>
+                <span className="text-[#103B24]/60 block text-[11px] font-medium">Customer</span>
+                <span className="font-bold text-[#103B24]">{record.customer_name}</span>
               </div>
               <div>
-                <span className="text-[#103B24]/60 block text-[11px]">Location</span>
-                <span className="font-bold text-[#103B24]">Jaipur, Rajasthan</span>
+                <span className="text-[#103B24]/60 block text-[11px] font-medium">Location</span>
+                <span className="font-bold text-[#103B24]">{record.location}</span>
               </div>
               <div>
-                <span className="text-[#103B24]/60 block text-[11px]">Date</span>
-                <span className="font-bold text-[#103B24]">Jun 27, 2025</span>
-              </div>
-              <div>
-                <span className="text-[#103B24]/60 block text-[11px]">Duration</span>
-                <span className="font-bold text-[#103B24]">2 hours 30 minutes</span>
-              </div>
-            </div>
-
-            <div className="border-t border-[#E4D5BC] pt-3 space-y-1 text-xs">
-              <div>
-                <span className="text-[#103B24]/60 text-[11px]">Tools Used: </span>
-                <span className="font-medium text-[#103B24]">
-                  Cordless Drill, Screwdriver, Hammer, Measuring Tape, Allen Key
+                <span className="text-[#103B24]/60 block text-[11px] font-medium">Date</span>
+                <span className="font-bold text-[#103B24]">
+                  {new Date(record.work_date).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
                 </span>
               </div>
               <div>
-                <span className="text-[#103B24]/60 text-[11px]">Materials Used: </span>
+                <span className="text-[#103B24]/60 block text-[11px] font-medium">Duration</span>
+                <span className="font-bold text-[#103B24]">{record.duration_text}</span>
+              </div>
+            </div>
+
+            <div className="border-t border-[#E8DEC8]/80 pt-3 space-y-1.5 text-xs">
+              <div>
+                <span className="text-[#103B24]/60 text-[11px] font-bold">Tools Used: </span>
                 <span className="font-medium text-[#103B24]">
-                  Dining Table Set (Table + 4 Chairs), Screws, Allen Bolts, Wood Glue
+                  {Array.isArray(record.tools) ? record.tools.join(", ") : record.tools}
+                </span>
+              </div>
+              <div>
+                <span className="text-[#103B24]/60 text-[11px] font-bold">Materials Used: </span>
+                <span className="font-medium text-[#103B24]">
+                  {Array.isArray(record.materials) ? record.materials.join(", ") : record.materials}
                 </span>
               </div>
             </div>
@@ -132,35 +259,37 @@ export default function WorkRecordDetailsPage() {
         </div>
 
         {/* Right Verified Seal Card */}
-        <div className="lg:col-span-4 p-6 rounded-2xl bg-linear-to-br from-emerald-50 via-white to-[#FAF5ED] border border-emerald-200 shadow-xs flex flex-col justify-between space-y-4">
-          <div className="space-y-3">
+        <div className="lg:col-span-4 p-5 sm:p-6 rounded-3xl bg-linear-to-br from-[#FAF5ED] via-[#F8F1E7] to-[#E9DCB8] border border-[#E8DEC8] shadow-xs flex flex-col justify-between space-y-4">
+          <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
+              <div className="w-13 h-13 rounded-2xl bg-[#103B24] text-[#CDE447] flex items-center justify-center shadow-md shrink-0">
                 <ShieldCheck className="w-7 h-7" />
               </div>
               <div>
-                <h3 className="text-xl font-serif text-[#103B24]">Verified</h3>
-                <span className="text-[11px] text-emerald-800 font-semibold">
+                <h3 className="text-xl font-serif text-[#103B24] font-bold">Verified</h3>
+                <span className="text-[11px] text-[#103B24]/70 font-semibold block">
                   Official Verification Seal
                 </span>
               </div>
             </div>
 
-            <div className="space-y-2 pt-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#103B24]">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Work record verified
+            <div className="space-y-2.5 pt-1">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#103B24]">
+                <CheckCircle2 className="w-4 h-4 text-[#166534]" />
+                <span>Work record verified</span>
               </div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#103B24]">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Evidence reviewed
+              <div className="flex items-center gap-2 text-xs font-bold text-[#103B24]">
+                <CheckCircle2 className="w-4 h-4 text-[#166534]" />
+                <span>Evidence reviewed</span>
               </div>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-white border border-[#E4D5BC] flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Network className="w-5 h-5 text-[#103B24]" />
+          <div className="p-4 rounded-2xl bg-white border border-[#E8DEC8] flex items-center justify-between shadow-2xs">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#EBF3D3] text-[#103B24] flex items-center justify-center shrink-0">
+                <Network className="w-5 h-5 text-[#103B24]" />
+              </div>
               <div>
                 <div className="text-xs font-bold text-[#103B24]">Added to SkillTrace</div>
                 <div className="text-[10px] text-[#103B24]/60">Permanent living network</div>
@@ -176,46 +305,45 @@ export default function WorkRecordDetailsPage() {
         </div>
       </div>
 
-      {/* 3 Columns: Work Timeline, Checklist & Notes, Linked Skills & Evidence */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Timeline */}
-        <div className="lg:col-span-4 p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-4">
+      {/* Bottom Grid: Work Timeline, Checklist, Notes, Linked Skills & Evidence matching carpernter UI 5.png */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Column 1: Work Timeline */}
+        <div className="lg:col-span-4 p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-4">
           <div className="flex items-center gap-2 text-xs font-bold text-[#103B24]">
             <Clock className="w-4 h-4 text-[#C56317]" />
-            Work Timeline
+            <span>Work Timeline</span>
           </div>
 
-          <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E4D5BC]">
+          <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#E8DEC8]">
             {[
-              { title: "Work Assigned", desc: "Received work request from customer.", time: "09:30 AM" },
-              { title: "Materials Prepared", desc: "Checked all parts, screws and fittings.", time: "09:45 AM" },
-              { title: "Table Assembled", desc: "Assembled table frame and top.", time: "10:30 AM" },
-              { title: "Chairs Assembled", desc: "Assembled 4 chairs and checked stability.", time: "11:30 AM" },
-              { title: "Final Setup & Handover", desc: "Placed, aligned and handed over to customer.", time: "12:00 PM" },
-            ].map((step, idx) => (
+              { title: "Work Assigned", desc: "Received work request from customer.", date: "Jun 27", time: "09:30 AM" },
+              { title: "Materials Prepared", desc: "Checked all parts, screws and fittings.", date: "Jun 27", time: "09:45 AM" },
+              { title: "Table Assembled", desc: "Assembled table frame and top.", date: "Jun 27", time: "10:30 AM" },
+              { title: "Chairs Assembled", desc: "Assembled 4 chairs and checked stability.", date: "Jun 27", time: "11:30 AM" },
+              { title: "Final Setup & Handover", desc: "Placed, aligned and handed over to customer.", date: "Jun 27", time: "12:00 PM" },
+            ].map((step) => (
               <div key={step.title} className="relative">
                 <div className="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-[#103B24] text-white flex items-center justify-center text-[9px] font-bold">
                   ✓
                 </div>
                 <div className="flex items-center justify-between">
-                  <h5 className="font-bold text-xs text-[#103B24]">{step.title}</h5>
-                  <span className="text-[10px] text-[#103B24]/50">{step.time}</span>
+                  <h4 className="font-bold text-xs text-[#103B24]">{step.title}</h4>
+                  <span className="text-[10px] text-[#103B24]/60 font-medium">{step.date} {step.time}</span>
                 </div>
-                <p className="text-[11px] text-[#103B24]/70 mt-0.5">{step.desc}</p>
+                <p className="text-[11px] text-[#103B24]/70 pt-0.5">{step.desc}</p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Checklist & Notes */}
+        {/* Column 2: Checklist & Notes */}
         <div className="lg:col-span-4 space-y-5">
           {/* Checklist */}
-          <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-3">
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold text-[#103B24]">
-              <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-              Checklist
+              <CheckCircle2 className="w-4 h-4 text-[#166534]" />
+              <span>Checklist</span>
             </div>
-
             <div className="space-y-2">
               {[
                 "All parts and materials checked",
@@ -224,10 +352,10 @@ export default function WorkRecordDetailsPage() {
                 "Stability and alignment verified",
                 "Area cleaned after work",
                 "Customer confirmation received",
-              ].map((item) => (
-                <div key={item} className="flex items-center gap-2.5 text-xs text-[#103B24]/85">
-                  <div className="w-4 h-4 rounded-md bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-                    <Check className="w-3 h-3 stroke-3" />
+              ].map((item, idx) => (
+                <div key={idx} className="flex items-center gap-2 text-xs text-[#103B24] font-medium">
+                  <div className="w-4 h-4 rounded-md bg-[#E8F5D8] text-[#166534] flex items-center justify-center text-[10px] font-bold shrink-0">
+                    ✓
                   </div>
                   <span>{item}</span>
                 </div>
@@ -235,96 +363,187 @@ export default function WorkRecordDetailsPage() {
             </div>
           </div>
 
-          {/* Notes Card */}
-          <div className="p-4 rounded-2xl bg-[#FAF5ED] border border-[#E4D5BC] space-y-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#103B24]">
-              <FileText className="w-3.5 h-3.5 text-[#C56317]" />
-              Notes
+          {/* Notes */}
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#103B24]">
+              <FileText className="w-4 h-4 text-[#C56317]" />
+              <span>Notes</span>
             </div>
-            <p className="text-xs text-[#103B24]/80 leading-relaxed italic">
-              "Assembled the 4-seater dining table set as per instructions. All fittings are secure, table and chairs are stable, and customer is satisfied with the work."
+            <p className="text-xs text-[#103B24]/80 leading-relaxed bg-[#FAF5ED] p-3 rounded-2xl border border-[#E8DEC8]">
+              {record.notes}
             </p>
           </div>
         </div>
 
-        {/* Linked Skills & Uploaded Evidence */}
+        {/* Column 3: Linked Skills & Uploaded Photos */}
         <div className="lg:col-span-4 space-y-5">
           {/* Linked Skills */}
-          <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-3">
-            <div className="text-xs font-bold text-[#103B24]">Linked Skills</div>
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-[#103B24]">
+              <Hammer className="w-4 h-4 text-[#103B24]" />
+              <span>Linked Skills</span>
+            </div>
             <div className="flex flex-wrap gap-2">
-              <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-semibold flex items-center gap-1.5">
-                <Hammer className="w-3.5 h-3.5 text-emerald-700" />
-                Table Assembly
-              </span>
-              <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-semibold flex items-center gap-1.5">
-                <Wrench className="w-3.5 h-3.5 text-[#C56317]" />
-                Installation
-              </span>
-              <span className="px-3 py-1 rounded-full bg-teal-50 text-teal-900 border border-teal-200 text-xs font-semibold flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-teal-700" />
-                Finishing
-              </span>
+              {(record.linked_skills || ["Table Assembly", "Installation", "Finishing"]).map((sk: string) => (
+                <span
+                  key={sk}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF3D3] text-[#103B24] font-bold text-xs"
+                >
+                  <Wrench className="w-3.5 h-3.5 text-[#103B24]" />
+                  <span>{sk}</span>
+                </span>
+              ))}
             </div>
           </div>
 
-          {/* Uploaded Evidence Gallery */}
-          <div className="p-5 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-3">
+          {/* Uploaded Photos / Evidence (4) matching carpernter UI 5.png */}
+          <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-bold text-[#103B24]">
-                Uploaded Photos / Evidence (4)
+              <div className="flex items-center gap-2 text-xs font-bold text-[#103B24]">
+                <Camera className="w-4 h-4 text-[#C56317]" />
+                <span>Uploaded Photos / Evidence ({record.evidence.length})</span>
               </div>
-              <Link href="/evidence" className="text-[11px] font-bold text-[#C56317] hover:underline">
+              <Link href="/evidence" className="text-xs font-bold text-[#103B24] hover:underline">
                 View All →
               </Link>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="space-y-1">
-                <div className="h-20 rounded-xl overflow-hidden border border-[#E4D5BC]">
-                  <ImagePlaceholder label="Parts & Materials" className="w-full h-full text-[8px]" />
+              {record.evidence.map((ev: any) => (
+                <div
+                  key={ev.id}
+                  className="rounded-2xl overflow-hidden border border-[#E8DEC8] bg-[#FAF5ED] group relative shadow-2xs"
+                >
+                  <div className="h-28 w-full relative">
+                    <Image
+                      src={ev.image}
+                      alt={ev.label}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform"
+                    />
+                  </div>
+                  <div className="p-2 bg-white text-[10px] font-bold text-[#103B24] truncate">
+                    {ev.label}
+                  </div>
                 </div>
-                <span className="block text-[10px] text-[#103B24]/70 text-center">
-                  1. Parts & Materials
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <div className="h-20 rounded-xl overflow-hidden border border-[#E4D5BC]">
-                  <ImagePlaceholder label="Table Assembly" className="w-full h-full text-[8px]" />
-                </div>
-                <span className="block text-[10px] text-[#103B24]/70 text-center">
-                  2. Table Assembly
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <div className="h-20 rounded-xl overflow-hidden border border-[#E4D5BC] bg-white">
-                  <Image
-                    src="/images/bottom-chair.png"
-                    alt="Chair Assembly"
-                    width={183}
-                    height={202}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <span className="block text-[10px] text-[#103B24]/70 text-center">
-                  3. Chair Assembly
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <div className="h-20 rounded-xl overflow-hidden border border-[#E4D5BC]">
-                  <ImagePlaceholder label="Final Setup" className="w-full h-full text-[8px]" />
-                </div>
-                <span className="block text-[10px] text-[#103B24]/70 text-center">
-                  4. Final Setup
-                </span>
-              </div>
+              ))}
             </div>
           </div>
         </div>
       </div>
+
+      {/* Edit Record Modal */}
+      {isEditing && (
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl border border-[#E8DEC8] shadow-2xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E8DEC8]">
+              <div className="flex items-center gap-2">
+                <Edit3 className="w-5 h-5 text-[#C56317]" />
+                <h3 className="text-lg font-serif text-[#103B24]">Edit Work Details</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="p-1 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3.5 text-xs text-[#103B24]">
+              <div>
+                <label className="font-bold block mb-1">Work Title</label>
+                <input
+                  type="text"
+                  value={formData.work_title}
+                  onChange={(e) => setFormData({ ...formData, work_title: e.target.value })}
+                  className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold block mb-1">Description</label>
+                <textarea
+                  rows={3}
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold block mb-1">Customer Name</label>
+                  <input
+                    type="text"
+                    value={formData.customer_name}
+                    onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold block mb-1">Location</label>
+                  <input
+                    type="text"
+                    value={formData.location}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold block mb-1">Duration</label>
+                  <input
+                    type="text"
+                    value={formData.duration_text}
+                    onChange={(e) => setFormData({ ...formData, duration_text: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold block mb-1">Work Date</label>
+                  <input
+                    type="date"
+                    value={formData.work_date}
+                    onChange={(e) => setFormData({ ...formData, work_date: e.target.value })}
+                    className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold block mb-1">Notes</label>
+                <textarea
+                  rows={2}
+                  value={formData.notes}
+                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                  className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E8DEC8]">
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="px-4 py-2 rounded-xl border border-[#E8DEC8] text-xs font-semibold text-[#103B24] hover:bg-[#FAF5ED] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveEdit}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-[#103B24] hover:bg-[#0c2e1c] text-white text-xs font-bold shadow-sm cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" />
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -13,8 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className="min-h-screen bg-[#F8F1E7] text-[#172D20] antialiased selection:bg-[#CDE447] selection:text-[#103B24]">
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+      <body className="min-h-screen bg-[#F8F1E7] text-[#172D20] antialiased selection:bg-[#CDE447] selection:text-[#103B24]" suppressHydrationWarning>
         {children}
         <Toaster position="top-right" richColors />
       </body>
