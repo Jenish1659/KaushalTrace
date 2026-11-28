@@ -1,252 +1,128 @@
-import React from "react";
-import Link from "next/link";
-import Image from "next/image";
+import type { Metadata } from "next";
 import { 
-  Sparkles, 
-  ShieldCheck, 
-  Layers, 
-  HardHat, 
-  TrendingUp, 
+  Armchair, 
   Hammer, 
-  Wrench, 
-  ArrowRight, 
-  Play, 
-  Plus 
+  HardHat, 
+  Layers, 
+  PaintRoller, 
+  ShieldCheck, 
+  Sprout, 
+  Wrench 
 } from "lucide-react";
-import { PhotoFrame, WorkshopPhoto } from "@/components/shared/curved-image";
-import { ImagePlaceholder } from "@/components/shared/image-placeholder";
+import { 
+  CallToAction, 
+  IconTile, 
+  MarketingHero, 
+  MarketingPage, 
+  TileGrid, 
+  type TileContent 
+} from "@/components/public/marketing";
+import { WorkshopPhoto } from "@/components/shared/curved-image";
 
-export const metadata = {
-  title: "About Us | KaushalTrace",
-  description: "Our mission is to turn real work into a verified, shareable skill profile — so skilled workers get the recognition, trust, and opportunities they deserve.",
+export const metadata: Metadata = { 
+  title: "About | KaushalTrace",
+  description: "Our mission is to turn real work into a shareable skill profile so skilled workers get the recognition, trust, and opportunities they deserve.",
 };
+
+const values: TileContent[] = [
+  { title: "Trust", description: "Build reliable skill profiles based on real work.", icon: ShieldCheck },
+  { title: "Simplicity", description: "Make it easy to record, show, and share skills.", icon: Layers, tone: "amber" },
+  { title: "Dignity of Work", description: "Recognize the value of hands-on, skilled work.", icon: HardHat, tone: "clay" },
+  { title: "Opportunity", description: "Help skilled workers show what they can do.", icon: Sprout },
+];
+
+const focus = [
+  { label: "Furniture Repair", icon: Wrench }, 
+  { label: "Table Assembly", icon: Armchair },
+  { label: "Wood Cutting", icon: Hammer }, 
+  { label: "Interior Woodwork", icon: PaintRoller },
+];
 
 export default function AboutPage() {
   return (
-    <div className="space-y-20 pb-20">
-      {/* Hero Section with Organic SVG PhotoFrame */}
-      <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#F5EADB] via-[#F8F1E7] to-[#E9DCB8] p-8 md:p-14 border border-[#E4D5BC]/60 shadow-sm hero--compact">
-        <PhotoFrame variant="compact" src="/images/about-hero.png" alt="Traditional hand carving and wood joinery" />
+    <MarketingPage active="/about">
+      {/* 1. COMPACT HERO SECTION */}
+      <MarketingHero
+        photo="planing"
+        eyebrow="About KaushalTrace"
+        title={<>About <em>KaushalTrace</em>.</>}
+        description={<>Our mission is to turn real work into a shareable skill profile so skilled workers get the recognition, trust, and opportunities they deserve.</>}
+        secondary={{ label: "Watch Our Story", href: "#our-story" }}
+      />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#103B24]/10 text-[#103B24] text-xs font-semibold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5 text-[#C56317]" />
-              About KaushalTrace
-            </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif text-[#103B24] tracking-tight leading-[1.15]">
-              About <span className="text-[#C56317]">KaushalTrace.</span>
-            </h1>
-            <p className="text-base md:text-lg text-[#103B24]/80 leading-relaxed max-w-xl">
-              Our mission is to turn real work into a verified, shareable skill profile — so skilled workers get the recognition, trust, and opportunities they deserve.
+      {/* 2. SECTION SURFACE WITH STRICT .page-width CONTAINMENT */}
+      <div className="section-surface compact-content about-content">
+        {/* Our Story Split Section */}
+        <div className="page-width split-sections about-story" id="our-story">
+          <section>
+            <h2>Our Story: <em>Turning Real Work into Visible Skills.</em></h2>
+            <span className="gold-rule" aria-hidden="true" />
+            <p>
+              KaushalTrace was built on a simple idea: skills gained through real work deserve recognition. 
+              Talented workers need a way to show what they can do. KaushalTrace brings their work and skills 
+              together in a profile they can share.
             </p>
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#103B24] hover:bg-[#103B24]/90 text-white font-medium text-sm transition-all shadow-md hover:shadow-lg"
-              >
-                Create Your Skill Profile
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="#story"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/70 hover:bg-white text-[#103B24] border border-[#103B24]/20 font-medium text-sm transition-all"
-              >
-                <Play className="w-4 h-4 fill-current text-[#C56317]" />
-                Watch Our Story
-              </Link>
-            </div>
-          </div>
+          </section>
 
-          <div className="lg:col-span-5 relative min-h-[220px]" />
-        </div>
-      </section>
-
-      {/* Our Story & Core Values */}
-      <section id="story" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        {/* Story */}
-        <div className="lg:col-span-5 p-8 rounded-3xl bg-white border border-[#E4D5BC] shadow-xs flex flex-col justify-between space-y-6">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#C56317]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C56317]" />
-              Origin & Mission
-            </div>
-            <h2 className="text-2xl md:text-3xl font-serif text-[#103B24]">
-              Our Story: Turning Real Work into Visible Skills.
-            </h2>
-            <p className="text-sm text-[#103B24]/75 leading-relaxed">
-              KaushalTrace was built on a simple belief — skills gained through real work have real value. We saw how talented, hardworking people often lack a trusted way to show what they can do.
-            </p>
-            <p className="text-sm text-[#103B24]/75 leading-relaxed">
-              So, we created KaushalTrace: a platform that makes work visible, verifiable, and open to new opportunities.
-            </p>
-          </div>
-          <div className="pt-4 border-t border-[#E4D5BC]">
-            <div className="relative rounded-xl overflow-hidden border border-[#E4D5BC]/60 bg-[#FAF5ED]">
-              <Image
-                src="/images/about-workbench.png"
-                alt="Artisan Woodworking Workbench with Chisels and Hand Tools"
-                width={697}
-                height={174}
-                className="w-full h-auto object-contain"
-              />
-            </div>
-          </div>
+          <section>
+            <h2>Our Core Values</h2>
+            <p>The principles that guide KaushalTrace.</p>
+            <TileGrid items={values} variant="vertical" />
+          </section>
         </div>
 
-        {/* Core Values */}
-        <div className="lg:col-span-7 p-8 rounded-3xl bg-linear-to-br from-[#103B24]/5 via-[#F8F1E7] to-transparent border border-[#E4D5BC] space-y-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#C56317]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C56317]" />
-              Guiding Principles
-            </div>
-            <h2 className="text-2xl md:text-3xl font-serif text-[#103B24]">
-              Our Core Values
-            </h2>
-            <p className="text-xs md:text-sm text-[#103B24]/75">
-              The principles that guide everything we build at KaushalTrace.
-            </p>
+        {/* Carpenters Focus Section with Photo Spotlight */}
+        <section className="about-focus">
+          <div className="about-focus__photo">
+            <WorkshopPhoto name="bench-strip" decorative sizes="(max-width: 700px) 94vw, 32vw" />
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {[
-              {
-                title: "Trust",
-                desc: "Build verifiable, reliable skill profiles based on real work.",
-                icon: ShieldCheck,
-                color: "text-emerald-700 bg-emerald-50",
-              },
-              {
-                title: "Simplicity",
-                desc: "Make it easy for everyone to record, prove, and share skills.",
-                icon: Layers,
-                color: "text-amber-700 bg-amber-50",
-              },
-              {
-                title: "Dignity of Work",
-                desc: "Recognize and celebrate the value of hands-on, skilled work.",
-                icon: HardHat,
-                color: "text-rose-700 bg-rose-50",
-              },
-              {
-                title: "Opportunity",
-                desc: "Create more pathways to better work, income, and growth.",
-                icon: TrendingUp,
-                color: "text-blue-700 bg-blue-50",
-              },
-            ].map((val) => (
-              <div
-                key={val.title}
-                className="p-5 rounded-2xl bg-white border border-[#E4D5BC] space-y-2"
-              >
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${val.color}`}>
-                  <val.icon className="w-5 h-5" />
-                </div>
-                <h3 className="font-semibold text-sm text-[#103B24]">{val.title}</h3>
-                <p className="text-xs text-[#103B24]/70 leading-relaxed">{val.desc}</p>
+          <div className="page-width about-focus__inner">
+            <div>
+              <h2>Our Focus: Starting with <em>Carpenters.</em></h2>
+              <p>
+                We are beginning with carpenters. From furniture making to cutting and assembly, 
+                KaushalTrace helps carpenters document the work they do and share the skills behind it.
+              </p>
+            </div>
+            <aside>
+              <IconTile icon={Hammer} />
+              <div>
+                <h3>Carpenters First</h3>
+                <p>Starting with practical needs in the carpenter community.</p>
               </div>
-            ))}
+            </aside>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Our Focus: Starting with Carpenters */}
-      <section className="p-8 md:p-12 rounded-3xl bg-white border border-[#E4D5BC] shadow-xs space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-8 space-y-4">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#C56317]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C56317]" />
-              Phase 1 Focus
-            </div>
-            <h2 className="text-2xl md:text-3xl font-serif text-[#103B24]">
-              Our Focus: Starting with <span className="text-[#C56317]">Carpenters.</span>
-            </h2>
-            <p className="text-sm text-[#103B24]/80 leading-relaxed">
-              We are beginning with carpenters, a vital and highly skilled community, to build a strong, real-world foundation. From furniture making to wood cutting and assembly, KaushalTrace helps carpenters turn their everyday work into a verified, shareable skill profile.
+        {/* Vision Split Section with Expansion Trade List */}
+        <div className="page-width split-sections about-vision">
+          <section>
+            <h2>Our Vision: <em>A Platform for All Skilled Trades.</em></h2>
+            <span className="gold-rule" aria-hidden="true" />
+            <p>
+              Carpenters are the beginning. We want more skilled workers across different trades 
+              to make their work visible and create new opportunities.
             </p>
-          </div>
-          <div className="lg:col-span-4 p-6 rounded-2xl bg-[#103B24]/5 border border-[#103B24]/10 text-center space-y-2">
-            <div className="w-12 h-12 rounded-full bg-[#103B24] text-[#CDE447] flex items-center justify-center mx-auto">
-              <Hammer className="w-6 h-6" />
-            </div>
-            <h3 className="font-bold text-sm text-[#103B24]">Carpenters First</h3>
-            <p className="text-xs text-[#103B24]/70">
-              A focused start with real impact for the carpenter community.
-            </p>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      {/* Our Vision: A Platform for All Skilled Trades */}
-      <section className="p-8 md:p-12 rounded-3xl bg-linear-to-br from-[#FAF5ED] to-[#F1E4D0] border border-[#E4D5BC] space-y-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-3">
-            <h2 className="text-2xl md:text-3xl font-serif text-[#103B24]">
-              Our Vision: A Platform for All Skilled Trades.
-            </h2>
-            <p className="text-sm text-[#103B24]/80 leading-relaxed">
-              Carpenters are just the beginning. Our vision is to grow KaushalTrace into a trusted skill platform for many trades — helping more skilled workers across different occupations make their work visible and create better opportunities for the future.
-            </p>
-          </div>
-
-          <div className="lg:col-span-6 space-y-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#103B24]/70 block">
-              Future Trades on KaushalTrace
-            </span>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {[
-                "Furniture Repair",
-                "Table Assembly",
-                "Wood Cutting",
-                "Interior Woodwork",
-                "Joinery & Carving",
-              ].map((trade) => (
-                <div
-                  key={trade}
-                  className="px-3 py-2.5 rounded-xl bg-white border border-[#E4D5BC] text-center text-xs font-medium text-[#103B24] shadow-2xs"
-                >
-                  {trade}
-                </div>
+          <section>
+            <h2>Skills You Can Showcase</h2>
+            <p>We plan to expand to more skilled trades over time.</p>
+            <ul className="trade-list">
+              {focus.map(({ label, icon: Icon }) => (
+                <li key={label}>
+                  <Icon aria-hidden="true" />
+                  <strong>{label}</strong>
+                </li>
               ))}
-              <div className="px-3 py-2.5 rounded-xl bg-[#103B24] text-[#CDE447] text-center text-xs font-semibold flex items-center justify-center gap-1">
-                <Plus className="w-3.5 h-3.5" />
-                Many More Trades
-              </div>
-            </div>
-          </div>
+              <li className="trade-list__more">+ More Skills</li>
+            </ul>
+          </section>
         </div>
-      </section>
+      </div>
 
-      {/* Bottom CTA Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#103B24] p-8 md:p-12 text-white shadow-xl">
-        <div className="absolute left-0 bottom-0 pointer-events-none opacity-40 hidden sm:block">
-          <Image
-            src="/images/about-footer-workshop.png"
-            alt="Artisan carpentry workshop tools"
-            width={470}
-            height={84}
-            className="h-20 w-auto object-contain"
-          />
-        </div>
-        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-2 text-center md:text-left">
-            <h2 className="text-2xl md:text-3xl font-serif">
-              Be a Part of a More Visible, Respected Skilled Workforce.
-            </h2>
-            <p className="text-sm text-white/80">
-              Join the movement that gives voice and verification to hands-on craftsmanship.
-            </p>
-          </div>
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#CDE447] text-[#103B24] font-semibold text-sm hover:bg-[#d8ec5a] transition-colors shrink-0 shadow-md"
-          >
-            Create Your Skill Profile
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </section>
-    </div>
+      {/* 3. SIGNATURE CLOSING CTA */}
+      <CallToAction>Be a Part of a More Visible, Respected Skilled Workforce.</CallToAction>
+    </MarketingPage>
   );
 }
