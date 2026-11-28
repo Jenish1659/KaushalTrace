@@ -2,10 +2,11 @@ import React from "react";
 import Link from "next/link";
 import { MailCheck, ArrowRight } from "lucide-react";
 import { ImagePlaceholder } from "@/components/shared/image-placeholder";
+import { SecondaryAuthWrapper } from "@/components/auth/secondary-auth-wrapper";
 
 export default function VerifyEmailPage() {
   return (
-    <>
+    <SecondaryAuthWrapper>
       <div className="lg:col-span-6 p-8 md:p-12 flex flex-col justify-center space-y-6">
         <div className="w-14 h-14 rounded-2xl bg-[#103B24]/10 text-[#103B24] flex items-center justify-center">
           <MailCheck className="w-8 h-8 text-[#C56317]" />
@@ -51,6 +52,6 @@ export default function VerifyEmailPage() {
           </p>
         </div>
       </div>
-    </>
+    </SecondaryAuthWrapper>
   );
 }

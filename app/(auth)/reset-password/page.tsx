@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { ImagePlaceholder } from "@/components/shared/image-placeholder";
+import { SecondaryAuthWrapper } from "@/components/auth/secondary-auth-wrapper";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -26,7 +27,7 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <>
+    <SecondaryAuthWrapper>
       <div className="lg:col-span-6 p-8 md:p-12 flex flex-col justify-center space-y-6">
         <div className="space-y-2">
           <h1 className="text-3xl font-serif text-[#103B24]">Set New Password</h1>
@@ -98,6 +99,6 @@ export default function ResetPasswordPage() {
           </p>
         </div>
       </div>
-    </>
+    </SecondaryAuthWrapper>
   );
 }

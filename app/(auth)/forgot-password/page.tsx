@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Mail, ArrowRight, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { ImagePlaceholder } from "@/components/shared/image-placeholder";
+import { SecondaryAuthWrapper } from "@/components/auth/secondary-auth-wrapper";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -19,7 +20,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <>
+    <SecondaryAuthWrapper>
       <div className="lg:col-span-6 p-8 md:p-12 flex flex-col justify-center space-y-6">
         <Link
           href="/login"
@@ -92,6 +93,6 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
       </div>
-    </>
+    </SecondaryAuthWrapper>
   );
 }

@@ -104,14 +104,15 @@ export default function WorkerDashboardPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-4">
-            <div className="rounded-2xl overflow-hidden border-2 border-white shadow-md bg-[#103B24]">
+          <div className="lg:col-span-4 flex justify-end">
+            <div className="relative w-full max-w-sm h-32 sm:h-36 rounded-2xl overflow-hidden border-2 border-white shadow-md bg-[#103B24]">
               <Image
                 src="/images/carpenter-hero.png"
                 alt="Master Carpenter Measuring Wood Joint"
                 width={806}
                 height={259}
-                className="w-full h-32 object-cover object-right"
+                className="w-full h-full object-cover object-right"
+                priority
               />
             </div>
           </div>
@@ -358,35 +359,38 @@ export default function WorkerDashboardPage() {
         </div>
 
         {/* Your SkillTrace Widget */}
-        <div className="lg:col-span-3 p-6 rounded-2xl bg-linear-to-br from-[#103B24] to-[#17482f] text-white shadow-md flex flex-col justify-between space-y-4">
-          <div className="space-y-2">
+        <div className="lg:col-span-3 relative overflow-hidden p-6 rounded-2xl bg-linear-to-br from-[#103B24] via-[#124229] to-[#17482f] text-white shadow-md flex flex-col justify-between min-h-[220px]">
+          <div className="relative z-10 space-y-2 max-w-[62%]">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[#CDE447] text-[10px] font-bold">
               <Network className="w-3.5 h-3.5" />
               Living Network
             </div>
-            <h3 className="text-xl font-serif">Your SkillTrace</h3>
-            <p className="text-xs text-white/70 leading-relaxed">
+            <h3 className="text-xl font-serif text-white">Your SkillTrace</h3>
+            <p className="text-xs text-white/75 leading-relaxed">
               See how your work connects to your verified skills and builds a strong, shareable portfolio.
             </p>
           </div>
 
-          <div className="rounded-xl overflow-hidden border border-white/20 h-24 bg-white/10 flex items-center justify-center p-1">
-            <Image
-              src="/images/carpenter-skilltrace-card.png"
-              alt="Carpenter SkillTrace Network Graph"
-              width={503}
-              height={230}
-              className="w-full h-full object-contain"
-            />
+          <div className="relative z-10 pt-4">
+            <Link
+              href="/skilltrace"
+              className="inline-flex items-center gap-2 py-2 px-4 rounded-full bg-[#CDE447] hover:bg-[#d9ed5c] text-[#103B24] font-bold text-xs transition-colors shadow-sm"
+            >
+              View SkillTrace
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
-          <Link
-            href="/skilltrace"
-            className="w-full py-2.5 px-4 rounded-xl bg-[#CDE447] text-[#103B24] font-bold text-xs hover:bg-[#d9ed5c] transition-colors flex items-center justify-center gap-2"
-          >
-            View SkillTrace
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          {/* Right-aligned Handcrafted Wooden Chair Image from carpernter UI 1.png */}
+          <div className="absolute right-0 bottom-0 top-0 w-36 pointer-events-none flex items-end justify-end">
+            <Image
+              src="/images/bottom-chair.png"
+              alt="Handcrafted Wooden Chair"
+              width={183}
+              height={202}
+              className="w-full h-full object-contain object-bottom-right"
+            />
+          </div>
         </div>
       </section>
     </div>

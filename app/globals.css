@@ -3,6 +3,7 @@
 @import "../styles/public.css";
 @import "../styles/responsive.css";
 @import "../styles/photo-frame.css";
+@import "../styles/auth.css";
 
 @layer base {
   :root {
