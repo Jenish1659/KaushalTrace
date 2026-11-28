@@ -8,7 +8,7 @@
   .hero__actions { gap: 12px; }
   .hero__actions .button { padding-inline: 1.2em; }
   .hero--home .hero__actions .button { padding-inline: 1.3em; }
-  .tile-grid--horizontal .tile, .tile-grid--detail .tile { padding-inline: 9px; gap: 8px; }
+  .tile-grid--horizontal .tile, .tile-grid--detail .tile { padding-inline: clamp(14px, 1.4vw, 18px); gap: 12px; }
   .tile-grid--horizontal .icon-tile, .tile-grid--detail .icon-tile { --tile-icon: 42px; }
   .worker-intro .tile .icon-tile { margin-inline: 0; }
   .about-story .tile { min-height: 131px; }
@@ -33,7 +33,7 @@
   .mobile-menu nav .mobile-menu__start { color: white; background: #963515; }
   .mobile-menu nav .mobile-menu__start:hover { color: white; background: #a83d18; }
   .tile-grid--horizontal.tile-grid--5, .tile-grid--detail.tile-grid--5 { --grid-columns: 3; }
-  .tile-grid--detail .tile { min-height: 74px; }
+  .tile-grid--detail .tile { min-height: 90px; padding: 14px 16px; }
   .how-split > section:first-child { padding-left: 0; }
   .how-split, .feature-split { grid-template-columns: 1fr; }
   .split-sections.how-split > section + section::before, .split-sections.feature-split > section + section::before { display: none; }
@@ -70,10 +70,10 @@
   .home-highlights li + li { padding-left: 10px; margin-left: 10px; }
   .home-highlights strong { font-size: 13px; }
   .home-highlights span { font-size: 11px; }
-  .home-process { padding-top: 13px; min-height: auto; }
+  .home-process { padding-top: clamp(28px, 3.8vw, 44px); min-height: auto; }
   .home-process::after { display: none; }
-  .compact-content { padding-top: 5px; }
-  .compact-section, .split-sections { margin-top: 20px; }
+  .compact-content { padding-top: clamp(20px, 2.5vw, 36px); }
+  .compact-section, .split-sections { margin-top: clamp(32px, 3.8vw, 52px); }
   .worker-split { grid-template-columns: .83fr 1.17fr; }
   .showcase-grid { grid-template-columns: 1fr; }
   .showcase-grid article > div { width: 84px; height: 51px; }
@@ -115,7 +115,7 @@
   .home-highlights li > svg { width: 22px; }
   .home-highlights strong { font-size: 11px; }
   .home-highlights span { display: none; }
-  .home-process { padding-top: 10px; }
+  .home-process { padding-top: clamp(22px, 3.5vw, 36px); }
   .home-process h2 { font-size: clamp(27px, 6.3vw, 39px); }
   .home-process .section-heading > p { font-size: 15px; }
   .home-process .tile-grid { margin-inline: 0; }
@@ -128,15 +128,15 @@
   .tile-grid .tile__connector { display: none; }
   .compact-process .tile-grid, .worker-steps .tile-grid, .worker-intro .tile-grid, .worker-benefits .tile-grid { width: 100%; }
   .compact-process .tile { min-height: 103px; }
-  .compact-content { padding-bottom: 22px; }
+  .compact-content { padding-bottom: clamp(32px, 5vw, 48px); }
   .section-heading > p, .compact-section .section-heading > p { font-size: 14px; }
-  .split-sections { grid-template-columns: 1fr; gap: 18px; }
+  .split-sections { grid-template-columns: 1fr; gap: clamp(24px, 4vw, 36px); }
   .split-sections > section + section::before { display: none; }
   .showcase-grid { grid-template-columns: 1fr 1fr; }
-  .showcase-grid article { gap: 8px; padding: 7px; }
+  .showcase-grid article { gap: 12px; padding: 12px 14px; }
   .showcase-grid article > div { width: 53px; height: 59px; }
-  .showcase-grid p { font-size: 12px; }
-  .feature-comparison th, .feature-comparison td { padding: 5px 6px; }
+  .showcase-grid p { font-size: 13px; line-height: 1.35; }
+  .feature-comparison th, .feature-comparison td { padding: 9px 12px; }
   .about-focus { display: grid; }
   .about-focus__photo { position: relative; width: 94%; min-height: 118px; height: clamp(118px, 26vw, 170px); }
   .about-focus__inner { padding: 12px 0 0; }

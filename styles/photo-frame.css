@@ -50,11 +50,11 @@
 
 .photo-frame--compact {
   width: 55.1%;
-  height: clamp(248px, 17.2vw, 310px);
+  height: clamp(280px, 19.5vw, 360px);
 }
 
 .hero--carpenter .photo-frame--compact {
-  height: clamp(235px, 16.03vw, 286px);
+  height: clamp(275px, 19vw, 350px);
 }
 
 .photo-frame--compact .workshop-photo {
