@@ -167,33 +167,37 @@ export function SignupForm() {
       const defaultBio = bio.trim() || `Professional ${occupation} based in ${location} with ${experience}. Specializing in ${selectedSkills.slice(0, 3).join(", ")}.`;
 
       const payload = {
-        display_name: fullName.trim(),
-        contact_phone: phone.trim(),
-        whatsapp: phone.trim(),
-        contact_email: email.trim(),
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        password,
         occupation,
-        general_location: location,
-        experience_years: experience,
-        service_skills: selectedSkills,
-        services_offered: selectedSkills,
-        preferred_language: language,
-        introduction: defaultBio,
-        about_me: defaultBio,
-        is_verified: false,
+        city: city.trim(),
+        state: stateName.trim(),
+        experience,
+        skills: selectedSkills,
+        bio: defaultBio,
       };
 
-      const res = await fetch("/api/admin/workers", {
+      const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
-        throw new Error("Registration failed on server.");
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Registration failed on server.");
       }
 
-      toast.success("Account created successfully!", {
-        description: "Your verification request was dispatched to Admin. Opening your dashboard...",
+      if (typeof window !== "undefined") {
+        localStorage.setItem("kt_user_session", JSON.stringify(data.user));
+      }
+
+      const assignedId = data.user?.artisanId || "KT-ART-0000001";
+      toast.success("Artisan Account Created!", {
+        description: `Your unique Artisan ID is ${assignedId}. Opening your dashboard...`,
       });
 
       setTimeout(() => {
@@ -201,7 +205,7 @@ export function SignupForm() {
       }, 800);
     } catch (err: any) {
       console.error(err);
-      toast.error("Could not complete registration. Please try again.");
+      toast.error(err.message || "Could not complete registration. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -255,7 +259,7 @@ export function SignupForm() {
               <UserRound aria-hidden="true" className="w-5 h-5 text-[#103B24]" />
               <input 
                 id="full-name" 
-                placeholder="Full Name (e.g. Ramesh Kumar)" 
+                placeholder="Your Full Name (e.g. Mohan Lal, Rajesh Sharma)" 
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required 

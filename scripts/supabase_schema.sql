@@ -7,7 +7,33 @@
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
--- 1. Users Table (Core Auth & Roles)
+-- 1. Users & Artisan Accounts Table (Authentication & Sequential ID Verification)
+CREATE SEQUENCE IF NOT EXISTS artisan_id_seq START WITH 1 INCREMENT BY 1;
+
+CREATE TABLE IF NOT EXISTS public.artisan_accounts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    artisan_id VARCHAR(50) UNIQUE NOT NULL DEFAULT ('KT-ART-' || LPAD(nextval('artisan_id_seq')::text, 7, '0')),
+    artisan_num_id VARCHAR(50) UNIQUE NOT NULL DEFAULT LPAD(currval('artisan_id_seq')::text, 7, '0'),
+    full_name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    phone VARCHAR(50) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    occupation VARCHAR(100) NOT NULL DEFAULT 'Carpenter',
+    experience_years VARCHAR(50) DEFAULT '3 Years',
+    city VARCHAR(100) DEFAULT 'Jaipur',
+    state VARCHAR(100) DEFAULT 'Rajasthan',
+    service_skills TEXT[] DEFAULT '{}',
+    bio TEXT,
+    role VARCHAR(20) DEFAULT 'worker',
+    is_verified BOOLEAN DEFAULT false,
+    profile_status VARCHAR(20) DEFAULT 'Private',
+    avatar_url VARCHAR(500),
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_artisan_lookup ON public.artisan_accounts(email, artisan_id, artisan_num_id);
+
 CREATE TABLE IF NOT EXISTS public.users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email VARCHAR(255) UNIQUE NOT NULL,

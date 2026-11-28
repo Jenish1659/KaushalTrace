@@ -138,10 +138,14 @@ export class WorkRecordService {
     // Two-way synchronization with Admin Service
     if (global.__ADMIN_STORE__) {
       const adminStore = global.__ADMIN_STORE__;
+      const activeWorker = global.__SHARED_CARPENTERS__?.[0];
+      const artisanName = activeWorker?.display_name || data.customer_name || 'Artisan Craftsman';
+      const artisanAvatar = activeWorker?.avatar_url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(artisanName)}`;
+
       adminStore.records.unshift({
         id: newRecord.id,
-        workerName: data.customer_name ? 'Artisan Craftsman' : 'Ramesh Kumar',
-        workerAvatar: '/images/dashboard/ramesh-avatar.png',
+        workerName: artisanName,
+        workerAvatar: artisanAvatar,
         skillCategory: newRecord.occupation || 'Carpentry',
         submittedOn: 'Just now',
         evidenceCount: 1,

@@ -35,54 +35,35 @@ export default function WorkerProfilePage() {
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const portfolioInputRef = useRef<HTMLInputElement>(null);
 
-  // Real Carpenter Profile matching carpernter UI 9.png
+  // Real Artisan Profile State
   const [profile, setProfile] = useState({
-    name: "Ramesh Kumar",
+    name: "Artisan Craftsman",
+    artisanId: "KT-ART-0000001",
     occupation: "Carpenter",
-    location: "Jaipur, Rajasthan",
-    experience: "8+ Years Experience",
-    avatar: "/images/dashboard/ramesh-avatar.png",
-    aboutMe: "I am a professional carpenter with over 8 years of experience in furniture making, installation and custom woodwork. I take pride in quality, durability and clean finishing. I work with home, office and commercial clients in Jaipur and nearby areas.",
-    phone: "+91 98765 43210",
-    email: "ramesh.kumar@kaushaltrace.in",
-    whatsapp: "+91 98765 43210",
+    location: "Rajasthan, India",
+    experience: "3 Years Experience",
+    avatar: "https://api.dicebear.com/7.x/initials/svg?seed=Artisan",
+    aboutMe: "Craftsman practicing woodworking trade with pride in quality, durability, and clean finishing.",
+    phone: "",
+    email: "",
+    whatsapp: "",
     languages: "English, Hindi",
     services: [
       { name: "Furniture Repair", icon: Armchair },
       { name: "Table Assembly", icon: Hammer },
       { name: "Wood Cutting", icon: Scissors },
       { name: "Installation", icon: Wrench },
-      { name: "Custom Furniture", icon: Box },
     ],
     skills: [
       "Furniture Repair",
       "Table Assembly",
       "Wood Cutting",
       "Installation",
-      "Wood Finishing",
-      "Wardrobe Installation",
-      "Custom Furniture",
     ],
-    portfolio: [
-      {
-        id: "p-1",
-        title: "Dining Table & Chairs Set",
-        image: "/images/carpenter/dt_hero_large.png",
-      },
-      {
-        id: "p-2",
-        title: "Wooden Wardrobe",
-        image: "/images/carpenter/thumb_wardrobe.png",
-      },
-      {
-        id: "p-3",
-        title: "Wall Shelf Installation",
-        image: "/images/carpenter/thumb_wall_shelf.png",
-      },
-    ],
+    portfolio: [] as Array<{ id: string; title: string; image: string }>,
     visibility: true,
-    completion: 100,
-    strength: "Strong",
+    completion: 85,
+    strength: "Under Review",
   });
 
   // Modal edit states
@@ -90,6 +71,30 @@ export default function WorkerProfilePage() {
   const [tempData, setTempData] = useState<any>({});
 
   useEffect(() => {
+    // 1. Try local session first for instant responsiveness
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("kt_user_session");
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          setProfile((prev) => ({
+            ...prev,
+            name: parsed.fullName || parsed.display_name || prev.name,
+            artisanId: parsed.artisanId || prev.artisanId,
+            occupation: parsed.occupation || prev.occupation,
+            phone: parsed.phone || prev.phone,
+            email: parsed.email || prev.email,
+            location: parsed.location || prev.location,
+            experience: parsed.experience || prev.experience,
+            aboutMe: parsed.bio || prev.aboutMe,
+            avatar: parsed.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(parsed.fullName || "Artisan")}`,
+            skills: parsed.skills && parsed.skills.length > 0 ? parsed.skills : prev.skills,
+          }));
+        } catch {}
+      }
+    }
+
+    // 2. Fetch live profile and authentic portfolio from API
     async function loadProfile() {
       try {
         const res = await fetch("/api/profile");
@@ -99,12 +104,15 @@ export default function WorkerProfilePage() {
             setProfile((prev) => ({
               ...prev,
               name: json.data.display_name || prev.name,
+              artisanId: json.data.worker_id || json.data.id || prev.artisanId,
               aboutMe: json.data.about_me || json.data.introduction || prev.aboutMe,
               phone: json.data.contact_phone || prev.phone,
               email: json.data.contact_email || prev.email,
               location: json.data.general_location || prev.location,
               experience: json.data.experience_years || prev.experience,
               avatar: json.data.avatar_url || prev.avatar,
+              skills: json.data.service_skills && json.data.service_skills.length > 0 ? json.data.service_skills : prev.skills,
+              portfolio: json.data.recent_portfolio || [],
             }));
           }
         }
@@ -250,7 +258,7 @@ export default function WorkerProfilePage() {
           {/* Avatar with Camera Button */}
           <div className="relative shrink-0">
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-white shadow-md relative bg-[#FAF5ED]">
-              <Image src={profile.avatar} alt={profile.name} fill className="object-cover" priority />
+              <Image src={profile.avatar} alt={profile.name} fill className="object-cover" priority unoptimized />
             </div>
             <button
               type="button"

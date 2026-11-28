@@ -21,7 +21,7 @@ export class SharingService {
 
     const share: ProfileShare = {
       id: `share-${Date.now()}`,
-      worker_profile_id: 'w-ramesh-kumar',
+      worker_profile_id: global.__SHARED_CARPENTERS__?.[0]?.id || 'artisan-primary',
       token_hash: tokenHash,
       token_last4: rawToken.slice(-4),
       raw_token: rawToken,
@@ -49,7 +49,7 @@ export class SharingService {
     const share = this.shares.get(tokenHash) || this.shares.get(token) || {
       // Default fallback share for demo links
       id: 'demo-share',
-      worker_profile_id: 'w-ramesh-kumar',
+      worker_profile_id: global.__SHARED_CARPENTERS__?.[0]?.id || 'artisan-primary',
       token_hash: tokenHash,
       is_active: true,
       include_introduction: true,

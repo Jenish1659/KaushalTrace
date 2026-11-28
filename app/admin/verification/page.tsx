@@ -269,6 +269,7 @@ export default function AdminVerificationCenterPage() {
                             alt={req.workerName}
                             fill
                             className="object-cover"
+                            unoptimized
                           />
                         </div>
                         <div>
@@ -339,6 +340,7 @@ export default function AdminVerificationCenterPage() {
                     alt={selectedRequest.workerName}
                     fill
                     className="object-cover"
+                    unoptimized
                   />
                 </div>
                 <div>

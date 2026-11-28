@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { 
@@ -20,81 +20,107 @@ import {
   Armchair, 
   Scissors, 
   Wrench, 
-  Paintbrush 
+  Paintbrush,
+  Sparkles,
+  PlusCircle,
+  FileCheck2
 } from "lucide-react";
 import { toast } from "sonner";
 
+interface WorkNode {
+  id: string;
+  title: string;
+  date: string;
+  thumb: string;
+  verified: boolean;
+  skills: string[];
+}
+
 export default function SkillTracePage() {
-  const [selectedSkill, setSelectedSkill] = useState({
-    name: "Table Assembly",
-    badge: "Verified Skill",
-    desc: "Ability to assemble wooden furniture (tables, chairs, etc.) with proper fit, strength, and finishing.",
-    linkedRecordsCount: 4,
-    evidenceCount: 12,
-    level: "Level 2",
-    icon: Hammer,
-  });
-
   const [activeTab, setActiveTab] = useState<"map" | "insights">("map");
+  const [loading, setLoading] = useState(true);
+  const [skillsList, setSkillsList] = useState<string[]>([]);
+  const [workRecords, setWorkRecords] = useState<WorkNode[]>([]);
+  const [selectedSkillName, setSelectedSkillName] = useState<string>("");
+  const [artisanName, setArtisanName] = useState<string>("Artisan Craftsman");
 
-  const workRecordNodes = [
-    {
-      id: "wr-1",
-      title: "Dining Table & Chairs Set",
-      date: "Jun 27",
-      thumb: "/images/carpenter/thumb_dining_table.png",
-      verified: true,
-    },
-    {
-      id: "wr-2",
-      title: "Wardrobe Installation",
-      date: "Jun 29",
-      thumb: "/images/carpenter/thumb_wardrobe.png",
-      verified: true,
-    },
-    {
-      id: "wr-3",
-      title: "Chair Repair (2 Nos.)",
-      date: "Jul 02",
-      thumb: "/images/carpenter/thumb_chair_repair.png",
-      verified: true,
-    },
-    {
-      id: "wr-4",
-      title: "Wooden Wardrobe",
-      date: "May 18",
-      thumb: "/images/carpenter/thumb_wardrobe.png",
-      verified: true,
-    },
-  ];
+  useEffect(() => {
+    async function loadData() {
+      try {
+        // 1. Fetch current profile & claimed skills
+        const profRes = await fetch("/api/profile");
+        const profData = await profRes.json();
+        let loadedSkills: string[] = [];
+        if (profData.success && profData.data) {
+          if (profData.data.display_name) setArtisanName(profData.data.display_name);
+          if (profData.data.service_skills && profData.data.service_skills.length > 0) {
+            loadedSkills = profData.data.service_skills;
+          }
+        }
 
-  const skillNodes = [
-    { name: "Furniture Repair", icon: Armchair, pct: 78 },
-    { name: "Table Assembly", icon: Hammer, pct: 100, active: true },
-    { name: "Wood Cutting", icon: Scissors, pct: 67 },
-    { name: "Installation", icon: Wrench, pct: 56 },
-    { name: "Finishing", icon: Paintbrush, pct: 48 },
-  ];
+        if (loadedSkills.length === 0) {
+          loadedSkills = ["Table Assembly", "Furniture Repair", "Wood Cutting", "Installation"];
+        }
+        setSkillsList(loadedSkills);
+        setSelectedSkillName(loadedSkills[0]);
+
+        // 2. Fetch real work records
+        const recRes = await fetch("/api/work-records");
+        const recData = await recRes.json();
+        if (recData.success && Array.isArray(recData.data)) {
+          const mapped: WorkNode[] = recData.data.map((r: any) => ({
+            id: r.id,
+            title: r.work_title || r.title || "Carpentry Work",
+            date: r.created_at ? new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Recent",
+            thumb: r.thumbnail || "/images/carpenter/thumb_dining_table.png",
+            verified: r.record_status === "verified",
+            skills: r.tasks || [loadedSkills[0]],
+          }));
+          setWorkRecords(mapped);
+        }
+      } catch (err) {
+        console.error("Failed to load SkillTrace data:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadData();
+  }, []);
 
   const handleShare = () => {
-    if (navigator.clipboard) {
+    if (typeof window !== "undefined") {
       navigator.clipboard.writeText(window.location.href);
       toast.success("SkillTrace link copied to clipboard!");
-    } else {
-      toast.info(`Share: ${window.location.href}`);
     }
   };
 
+  const selectedSkillRecords = workRecords.filter((r) =>
+    r.skills.some((s) => s.toLowerCase().includes(selectedSkillName.toLowerCase())) ||
+    workRecords.length === 1 // If only 1 record, show linkage
+  );
+
+  const getSkillIcon = (name: string) => {
+    const n = name.toLowerCase();
+    if (n.includes("repair") || n.includes("chair")) return Armchair;
+    if (n.includes("cut") || n.includes("saw")) return Scissors;
+    if (n.includes("install") || n.includes("cabinet")) return Wrench;
+    if (n.includes("finish") || n.includes("polish")) return Paintbrush;
+    return Hammer;
+  };
+
+  const SelectedIcon = getSkillIcon(selectedSkillName);
+
   return (
     <div className="space-y-6 max-w-[1520px] mx-auto pb-12">
-      {/* 1. Header Banner matching carpernter UI 7.png */}
+      {/* 1. Header Banner */}
       <section className="relative overflow-hidden rounded-3xl bg-linear-to-r from-[#FAF5ED] via-[#F8F1E7] to-[#E9DCB8] border border-[#E8DEC8] shadow-xs min-h-[145px] p-6 sm:p-7 flex flex-col justify-center">
         <div className="relative z-10 max-w-[500px] space-y-2">
           <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24] tracking-tight">
             Skill<span className="text-[#103B24]">Trace</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#103B24]/80 font-normal leading-relaxed">
-            See how your real work builds, proves, and grows your skills.
+            See how your real work builds, proves, and grows your verified craft skills.
           </p>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <button
@@ -124,7 +150,7 @@ export default function SkillTracePage() {
           </div>
         </div>
 
-        {/* Right Curved Carpenter Photo with Green Swoop */}
+        {/* Right Curved Carpenter Graphic */}
         <div className="absolute right-0 top-0 bottom-0 pointer-events-none hidden md:flex items-center justify-end overflow-hidden">
           <Image
             src="/images/dashboard/carpenter-banner-transparent.png"
@@ -137,365 +163,279 @@ export default function SkillTracePage() {
         </div>
       </section>
 
-      {/* 2. Main Work–Skill Network & Selected Detail Card matching carpernter UI 7.png */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left Network Graph (8 cols) */}
-        <div className="lg:col-span-8 p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col justify-between space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
-                <Network className="w-4 h-4 text-[#103B24]" />
-                <h3 className="font-bold text-sm text-[#103B24]">Work–Skill Network</h3>
+      {/* 2. Main Work–Skill Network & Selected Detail Card */}
+      {activeTab === "map" ? (
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* Left Network Graph (8 cols) */}
+          <div className="lg:col-span-8 p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col justify-between space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <Network className="w-4 h-4 text-[#103B24]" />
+                  <h3 className="font-bold text-sm text-[#103B24]">Work–Skill Network</h3>
+                </div>
+                <p className="text-[11px] text-[#103B24]/70">
+                  Visual map of how your real work records connect with and verify your skills.
+                </p>
               </div>
-              <p className="text-[11px] text-[#103B24]/70">
-                A visual map of how your work records build and verify your skills.
-              </p>
-            </div>
 
-            {/* Legend */}
-            <div className="flex items-center gap-3 text-[11px] text-[#103B24]/80">
-              <span className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#166534]" />
-                Work Record
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#C56317]" />
-                Skill
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="w-4 h-0.5 bg-[#C56317]/60" />
-                Connection
-              </span>
-            </div>
-          </div>
-
-          {/* Interactive Network Diagram */}
-          <div className="relative py-4 px-2 sm:px-6 bg-[#FAF5ED]/50 rounded-2xl border border-[#E8DEC8]/60 flex items-center justify-between gap-4 overflow-x-auto min-h-[340px]">
-            {/* Left Work Records Nodes Column */}
-            <div className="space-y-3 shrink-0 z-10">
-              {workRecordNodes.map((node) => (
-                <div
-                  key={node.id}
-                  className="p-2 sm:p-2.5 rounded-xl bg-white border border-[#E8DEC8] shadow-2xs flex items-center gap-2.5 w-48 sm:w-56 hover:border-[#103B24] transition-all cursor-pointer group"
-                  onClick={() => toast.info(`Viewing linkages for: ${node.title}`)}
+              {/* Legend */}
+              <div className="flex items-center gap-3 text-[11px] text-[#103B24]/80">
+                <span className="flex items-center gap-1">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#166534]" />
+                  Work Records ({workRecords.length})
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#C56317]" />
+                  Skills ({skillsList.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#103B24] hover:underline cursor-pointer"
                 >
-                  <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#E8DEC8] relative shrink-0 bg-[#FAF5ED]">
-                    <Image src={node.thumb} alt={node.title} fill className="object-cover" />
-                  </div>
-                  <div className="grow min-w-0">
-                    <h4 className="font-bold text-[11px] text-[#103B24] truncate group-hover:text-[#C56317] transition-colors">
-                      {node.title}
-                    </h4>
-                  </div>
-                  <div className="w-4 h-4 rounded-full bg-[#E8F5D8] text-[#166534] flex items-center justify-center text-[9px] font-bold shrink-0">
-                    ✓
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* SVG Dynamic Connectors (Left to Center Hub, and Center Hub to Right Skills) */}
-            <div className="grow relative h-80 hidden md:block">
-              <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 200 300">
-                {/* Left lines */}
-                <path d="M 0 35 C 70 35, 70 150, 100 150" fill="transparent" stroke="#7FA628" strokeWidth="2" strokeDasharray="3 3" />
-                <path d="M 0 105 C 70 105, 70 150, 100 150" fill="transparent" stroke="#7FA628" strokeWidth="2.5" />
-                <path d="M 0 175 C 70 175, 70 150, 100 150" fill="transparent" stroke="#7FA628" strokeWidth="2.5" />
-                <path d="M 0 245 C 70 245, 70 150, 100 150" fill="transparent" stroke="#7FA628" strokeWidth="2" strokeDasharray="3 3" />
-
-                {/* Right lines */}
-                <path d="M 100 150 C 130 150, 130 35, 200 35" fill="transparent" stroke="#C56317" strokeWidth="2" />
-                <path d="M 100 150 C 130 150, 130 105, 200 105" fill="transparent" stroke="#C56317" strokeWidth="3" />
-                <path d="M 100 150 C 130 150, 130 175, 200 175" fill="transparent" stroke="#C56317" strokeWidth="2" />
-                <path d="M 100 150 C 130 150, 130 245, 200 245" fill="transparent" stroke="#C56317" strokeWidth="2" />
-              </svg>
-
-              {/* Center Hub: Table Assembly */}
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
-                <div className="w-24 h-24 rounded-full bg-linear-to-br from-[#FAF5ED] to-[#FDEBD9] border-4 border-[#C56317] shadow-lg flex flex-col items-center justify-center p-2 text-center transform hover:scale-105 transition-transform cursor-pointer">
-                  <Hammer className="w-6 h-6 text-[#C56317] mb-1" />
-                  <span className="text-[10px] font-bold text-[#103B24] leading-tight">
-                    Table Assembly
-                  </span>
-                </div>
+                  <Share2 className="w-3 h-3" /> Share
+                </button>
               </div>
             </div>
 
-            {/* Right Skills Nodes Column */}
-            <div className="space-y-3 shrink-0 z-10">
-              {skillNodes.map((s) => (
-                <div
-                  key={s.name}
-                  onClick={() => setSelectedSkill({
-                    ...selectedSkill,
-                    name: s.name,
-                    icon: s.icon,
+            {/* Interactive Network Diagram */}
+            {workRecords.length === 0 ? (
+              /* Zero-Baseline Empty Graph State */
+              <div className="py-12 px-6 bg-[#FAF5ED]/50 rounded-2xl border border-[#E8DEC8]/60 flex flex-col items-center justify-center text-center space-y-4 min-h-[360px]">
+                <div className="relative">
+                  <div className="w-16 h-16 rounded-full bg-white border-2 border-[#103B24] shadow-xs flex items-center justify-center text-[#103B24]">
+                    <Network className="w-8 h-8 text-[#103B24]" />
+                  </div>
+                  <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-[#CDE447] text-[#103B24] flex items-center justify-center text-xs font-bold shadow-xs">
+                    <Sparkles className="w-3.5 h-3.5" />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 max-w-md">
+                  <h4 className="font-bold text-base text-[#103B24]">
+                    SkillTrace Network Ready for Your Work
+                  </h4>
+                  <p className="text-xs text-[#103B24]/70 leading-relaxed">
+                    You have claimed <span className="font-bold text-[#103B24]">{skillsList.length} craft skills</span>. When you record your daily carpentry projects via voice or manual entry, work nodes and connection lines will automatically generate here.
+                  </p>
+                </div>
+
+                {/* Skill Nodes Preview */}
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-2 max-w-lg">
+                  {skillsList.map((skill) => {
+                    const Icon = getSkillIcon(skill);
+                    return (
+                      <span
+                        key={skill}
+                        onClick={() => setSelectedSkillName(skill)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer transition-all ${
+                          selectedSkillName === skill
+                            ? "bg-[#103B24] text-white border-[#103B24]"
+                            : "bg-white text-[#103B24] border-[#E8DEC8] hover:border-[#103B24]"
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                        <span>{skill}</span>
+                      </span>
+                    );
                   })}
-                  className={`p-2.5 rounded-xl border shadow-2xs flex items-center gap-2.5 w-44 sm:w-48 transition-all cursor-pointer ${
-                    s.name === selectedSkill.name
-                      ? "bg-[#FAF5ED] border-[#C56317] shadow-sm ring-2 ring-[#C56317]/20"
-                      : "bg-white border-[#E8DEC8] hover:border-[#103B24]"
-                  }`}
+                </div>
+
+                <Link
+                  href="/voice"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#103B24] hover:bg-[#154E30] text-white text-xs font-bold shadow-sm transition-colors mt-2"
                 >
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                    s.name === selectedSkill.name ? "bg-[#C56317] text-white" : "bg-[#FAF5ED] text-[#C56317]"
-                  }`}>
-                    <s.icon className="w-4 h-4" />
-                  </div>
-                  <span className="font-bold text-xs text-[#103B24] truncate">{s.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Detail Card for Selected Skill (4 cols) matching carpernter UI 7.png */}
-        <div className="lg:col-span-4 p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col justify-between space-y-4">
-          <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-[#FDEBD9] text-[#C56317] flex items-center justify-center shrink-0">
-                  <selectedSkill.icon className="w-5 h-5 stroke-[1.75]" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base text-[#103B24]">{selectedSkill.name}</h3>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-[#166534] font-bold">
-                    {selectedSkill.badge} <Check className="w-3 h-3 stroke-3" />
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <p className="text-xs text-[#103B24]/80 leading-relaxed bg-[#FAF5ED] p-3 rounded-2xl border border-[#E8DEC8]/80">
-              {selectedSkill.desc}
-            </p>
-
-            {/* 3 Metric Stats */}
-            <div className="grid grid-cols-3 gap-2 text-center border-y border-[#E8DEC8]/80 py-3">
-              <div>
-                <span className="text-xl font-bold text-[#103B24] block">{selectedSkill.linkedRecordsCount}</span>
-                <span className="text-[10px] text-[#103B24]/60 font-medium">Linked Work Records</span>
-              </div>
-              <div>
-                <span className="text-xl font-bold text-[#103B24] block">{selectedSkill.evidenceCount}</span>
-                <span className="text-[10px] text-[#103B24]/60 font-medium">Evidence Items</span>
-              </div>
-              <div>
-                <span className="text-xl font-bold text-[#166534] block">Level 2</span>
-                <span className="text-[10px] text-[#103B24]/60 font-medium">Verified Level</span>
-              </div>
-            </div>
-
-            {/* Linked Work Records List */}
-            <div className="space-y-2 pt-1">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-xs text-[#103B24]">Linked Work Records</span>
-                <Link href="/records" className="text-xs font-bold text-[#103B24] hover:underline">
-                  View All →
+                  <PlusCircle className="w-4 h-4 text-[#CDE447]" />
+                  <span>Record First Job to Generate Graph</span>
                 </Link>
               </div>
-
-              <div className="space-y-2">
-                {workRecordNodes.map((rec) => (
-                  <div
-                    key={rec.id}
-                    className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 flex items-center justify-between gap-3 group hover:bg-[#f5ede0] transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-lg overflow-hidden border border-[#E8DEC8] relative shrink-0 bg-white">
-                        <Image src={rec.thumb} alt={rec.title} fill className="object-cover" />
+            ) : (
+              /* Populated Live Graph */
+              <div className="relative py-4 px-2 sm:px-6 bg-[#FAF5ED]/50 rounded-2xl border border-[#E8DEC8]/60 flex items-center justify-between gap-4 overflow-x-auto min-h-[340px]">
+                {/* Left Work Records Nodes Column */}
+                <div className="space-y-3 shrink-0 z-10">
+                  {workRecords.slice(0, 5).map((node) => (
+                    <div
+                      key={node.id}
+                      className="p-2 sm:p-2.5 rounded-xl bg-white border border-[#E8DEC8] shadow-2xs flex items-center gap-2.5 w-48 sm:w-56 hover:border-[#103B24] transition-all cursor-pointer group"
+                      onClick={() => toast.info(`Viewing linkages for: ${node.title}`)}
+                    >
+                      <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#E8DEC8] relative shrink-0 bg-[#FAF5ED]">
+                        <Image src={node.thumb} alt={node.title} fill className="object-cover" />
                       </div>
-                      <span className="font-bold text-xs text-[#103B24] truncate">{rec.title}</span>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] text-[#103B24]/60 font-medium">{rec.date}</span>
-                      <div className="w-4 h-4 rounded-full bg-[#E8F5D8] text-[#166534] flex items-center justify-center text-[9px] font-bold">
+                      <div className="grow min-w-0">
+                        <h4 className="font-bold text-[11px] text-[#103B24] truncate group-hover:text-[#C56317] transition-colors">
+                          {node.title}
+                        </h4>
+                        <div className="text-[10px] text-[#103B24]/60">{node.date}</div>
+                      </div>
+                      <div className="w-4 h-4 rounded-full bg-[#E8F5D8] text-[#166534] flex items-center justify-center text-[9px] font-bold shrink-0">
                         ✓
                       </div>
                     </div>
+                  ))}
+                </div>
+
+                {/* SVG Dynamic Connectors */}
+                <div className="grow relative h-80 hidden md:block">
+                  <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 200 300">
+                    <path d="M 0 60 C 70 60, 70 150, 100 150" fill="transparent" stroke="#7FA628" strokeWidth="2.5" />
+                    <path d="M 0 150 C 70 150, 70 150, 100 150" fill="transparent" stroke="#7FA628" strokeWidth="2.5" />
+                    <path d="M 0 240 C 70 240, 70 150, 100 150" fill="transparent" stroke="#7FA628" strokeWidth="2.5" />
+
+                    <path d="M 100 150 C 130 150, 130 60, 200 60" fill="transparent" stroke="#C56317" strokeWidth="2.5" />
+                    <path d="M 100 150 C 130 150, 130 150, 200 150" fill="transparent" stroke="#C56317" strokeWidth="3" />
+                    <path d="M 100 150 C 130 150, 130 240, 200 240" fill="transparent" stroke="#C56317" strokeWidth="2.5" />
+                  </svg>
+
+                  {/* Center Hub */}
+                  <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+                    <div className="w-24 h-24 rounded-full bg-linear-to-br from-[#FAF5ED] to-[#FDEBD9] border-4 border-[#C56317] shadow-lg flex flex-col items-center justify-center p-2 text-center transform hover:scale-105 transition-transform cursor-pointer">
+                      <SelectedIcon className="w-6 h-6 text-[#C56317] mb-1" />
+                      <span className="text-[10px] font-bold text-[#103B24] leading-tight line-clamp-2">
+                        {selectedSkillName}
+                      </span>
+                    </div>
                   </div>
-                ))}
+                </div>
+
+                {/* Right Skills Nodes Column */}
+                <div className="space-y-3 shrink-0 z-10">
+                  {skillsList.slice(0, 5).map((skill) => {
+                    const Icon = getSkillIcon(skill);
+                    const isSelected = skill === selectedSkillName;
+                    return (
+                      <div
+                        key={skill}
+                        onClick={() => setSelectedSkillName(skill)}
+                        className={`p-2.5 rounded-xl border shadow-2xs flex items-center gap-2.5 w-44 sm:w-48 transition-all cursor-pointer ${
+                          isSelected
+                            ? "bg-[#FAF5ED] border-[#C56317] shadow-sm ring-2 ring-[#C56317]/20"
+                            : "bg-white border-[#E8DEC8] hover:border-[#103B24]"
+                        }`}
+                      >
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                          isSelected ? "bg-[#C56317] text-white" : "bg-[#FAF5ED] text-[#C56317]"
+                        }`}>
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <span className="font-bold text-xs text-[#103B24] truncate">{skill}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right Detail Card for Selected Skill (4 cols) */}
+          <div className="lg:col-span-4 p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col justify-between space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#FDEBD9] text-[#C56317] flex items-center justify-center shrink-0">
+                    <SelectedIcon className="w-5 h-5 stroke-[1.75]" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-base text-[#103B24]">{selectedSkillName || "Craft Skill"}</h3>
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#166534] font-bold">
+                      {workRecords.length > 0 ? "Evidence Verified" : "Claimed Skill"} <Check className="w-3 h-3 stroke-3" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#103B24]/80 leading-relaxed bg-[#FAF5ED] p-3 rounded-2xl border border-[#E8DEC8]/80">
+                Proficiency in {selectedSkillName.toLowerCase()} demonstrated through authentic woodworking projects, joinery, and tool mastery.
+              </p>
+
+              {/* 3 Metric Stats */}
+              <div className="grid grid-cols-3 gap-2 text-center border-y border-[#E8DEC8]/80 py-3">
+                <div>
+                  <span className="text-xl font-bold text-[#103B24] block">{selectedSkillRecords.length}</span>
+                  <span className="text-[10px] text-[#103B24]/60 font-medium">Linked Records</span>
+                </div>
+                <div>
+                  <span className="text-xl font-bold text-[#103B24] block">{selectedSkillRecords.length}</span>
+                  <span className="text-[10px] text-[#103B24]/60 font-medium">Evidence Photos</span>
+                </div>
+                <div>
+                  <span className="text-xl font-bold text-[#166534] block">
+                    {selectedSkillRecords.length > 0 ? "Active" : "Level 1"}
+                  </span>
+                  <span className="text-[10px] text-[#103B24]/60 font-medium">Verified Level</span>
+                </div>
+              </div>
+
+              {/* Linked Work Records List */}
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-xs text-[#103B24]">Linked Work Records</span>
+                  <Link href="/records" className="text-xs font-bold text-[#103B24] hover:underline">
+                    View All →
+                  </Link>
+                </div>
+
+                {selectedSkillRecords.length === 0 ? (
+                  <div className="p-4 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8] text-center space-y-2">
+                    <p className="text-xs text-[#103B24]/70">No jobs recorded for {selectedSkillName} yet.</p>
+                    <Link
+                      href="/voice"
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#103B24] hover:underline"
+                    >
+                      <PlusCircle className="w-3.5 h-3.5 text-[#103B24]" /> Record work with this skill
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {selectedSkillRecords.map((rec) => (
+                      <div
+                        key={rec.id}
+                        className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 flex items-center justify-between gap-3 group hover:bg-[#f5ede0] transition-colors"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-8 h-8 rounded-lg overflow-hidden border border-[#E8DEC8] relative shrink-0 bg-white">
+                            <Image src={rec.thumb} alt={rec.title} fill className="object-cover" />
+                          </div>
+                          <span className="font-bold text-xs text-[#103B24] truncate">{rec.title}</span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-[10px] text-[#103B24]/60 font-medium">{rec.date}</span>
+                          <div className="w-4 h-4 rounded-full bg-[#E8F5D8] text-[#166534] flex items-center justify-center text-[9px] font-bold">
+                            ✓
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 3. Bottom Row: Top Connected Skills, Most Valuable Records, Skill Growth Timeline matching carpernter UI 7.png */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Top Connected Skills (4 cols) */}
-        <div className="lg:col-span-4 p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-sm text-[#103B24]">Top Connected Skills</h3>
-            <span
-              onClick={() => toast.info("Viewing all connected trade skills")}
-              className="text-xs font-bold text-[#103B24] hover:underline cursor-pointer"
-            >
-              View All →
-            </span>
+        </section>
+      ) : (
+        /* Skill Insights Tab */
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-2">
+            <span className="text-xs font-semibold text-[#103B24]/70">Total Documented Work</span>
+            <div className="text-3xl font-extrabold text-[#103B24]">{workRecords.length} Projects</div>
+            <p className="text-[11px] text-[#103B24]/60">Authentic completed jobs backed by evidence files.</p>
           </div>
-
-          <div className="space-y-3">
-            {[
-              { name: "Table Assembly", pct: 100, icon: Hammer },
-              { name: "Furniture Repair", pct: 78, icon: Armchair },
-              { name: "Wood Cutting", pct: 67, icon: Scissors },
-              { name: "Installation", pct: 56, icon: Wrench },
-              { name: "Finishing", pct: 48, icon: Paintbrush },
-            ].map((s) => (
-              <div key={s.name} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-2 text-[#103B24] font-medium">
-                    <s.icon className="w-3.5 h-3.5 text-[#C56317]" />
-                    <span>{s.name}</span>
-                  </div>
-                  <span className="font-bold text-[#103B24]">{s.pct}%</span>
-                </div>
-                <div className="w-full h-1.5 rounded-full bg-[#FAF5ED] overflow-hidden border border-[#E8DEC8]">
-                  <div className="h-full bg-[#7FA628] rounded-full" style={{ width: `${s.pct}%` }} />
-                </div>
-              </div>
-            ))}
+          <div className="p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-2">
+            <span className="text-xs font-semibold text-[#103B24]/70">Active Skill Network</span>
+            <div className="text-3xl font-extrabold text-[#C56317]">{skillsList.length} Craft Skills</div>
+            <p className="text-[11px] text-[#103B24]/60">Skills selected and verified across your profile.</p>
           </div>
-        </div>
-
-        {/* Most Valuable Work Records (4 cols) */}
-        <div className="lg:col-span-4 p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-sm text-[#103B24]">Most Valuable Work Records</h3>
-            <Link href="/records" className="text-xs font-bold text-[#103B24] hover:underline">
-              View All →
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {[
-              {
-                title: "Dining Table & Chairs Set",
-                desc: "Connects to 3 skills",
-                tag: "High",
-                thumb: "/images/carpenter/thumb_dining_table.png",
-              },
-              {
-                title: "Wardrobe Installation",
-                desc: "Connects to 3 skills",
-                tag: "High",
-                thumb: "/images/carpenter/thumb_wardrobe.png",
-              },
-              {
-                title: "Wooden Wardrobe",
-                desc: "Connects to 2 skills",
-                tag: "Medium",
-                thumb: "/images/carpenter/thumb_wardrobe.png",
-              },
-            ].map((r) => (
-              <div
-                key={r.title}
-                className="p-3 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 flex items-center justify-between gap-3 group hover:bg-[#f5ede0] transition-colors"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-lg overflow-hidden border border-[#E8DEC8] relative shrink-0 bg-white">
-                    <Image src={r.thumb} alt={r.title} fill className="object-cover" />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="font-bold text-xs text-[#103B24] truncate">{r.title}</h4>
-                    <span className="text-[10px] text-[#103B24]/60 font-medium">{r.desc}</span>
-                  </div>
-                </div>
-
-                <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                    r.tag === "High"
-                      ? "bg-[#FDEBD9] text-[#C56317]"
-                      : "bg-[#EBF3D3] text-[#103B24]"
-                  }`}
-                >
-                  <Star className="w-2.5 h-2.5 fill-current" /> {r.tag}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Skill Growth Timeline (4 cols) */}
-        <div className="lg:col-span-4 p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col justify-between space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-sm text-[#103B24]">Skill Growth Timeline</h3>
-            <span className="text-[11px] font-bold text-[#103B24]/70 bg-[#FAF5ED] px-2.5 py-1 rounded-full border border-[#E8DEC8]">
-              Last 6 Months ∨
-            </span>
-          </div>
-
-          {/* SVG Growth Chart */}
-          <div className="relative h-36 w-full pt-4">
-            <svg className="w-full h-full overflow-visible" viewBox="0 0 280 100">
-              <defs>
-                <linearGradient id="growthGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#7FA628" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#7FA628" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-
-              {/* Area */}
-              <path
-                d="M 20 80 L 70 70 L 120 60 L 170 50 L 220 35 L 260 22 L 260 95 L 20 95 Z"
-                fill="url(#growthGrad)"
-              />
-              {/* Line */}
-              <path
-                d="M 20 80 L 70 70 L 120 60 L 170 50 L 220 35 L 260 22"
-                fill="none"
-                stroke="#7FA628"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-
-              {/* Points */}
-              <circle cx="20" cy="80" r="3" fill="#103B24" />
-              <text x="20" y="73" fontSize="8" fill="#103B24" textAnchor="middle" fontWeight="bold">32%</text>
-
-              <circle cx="70" cy="70" r="3" fill="#103B24" />
-              <text x="70" y="63" fontSize="8" fill="#103B24" textAnchor="middle" fontWeight="bold">40%</text>
-
-              <circle cx="120" cy="60" r="3" fill="#103B24" />
-              <text x="120" y="53" fontSize="8" fill="#103B24" textAnchor="middle" fontWeight="bold">48%</text>
-
-              <circle cx="170" cy="50" r="3" fill="#103B24" />
-              <text x="170" y="43" fontSize="8" fill="#103B24" textAnchor="middle" fontWeight="bold">55%</text>
-
-              <circle cx="220" cy="35" r="3" fill="#103B24" />
-              <text x="220" y="28" fontSize="8" fill="#103B24" textAnchor="middle" fontWeight="bold">67%</text>
-
-              <circle cx="260" cy="22" r="4" fill="#C56317" />
-            </svg>
-
-            {/* 78% Callout Badge on Jun */}
-            <div className="absolute right-0 top-1 bg-[#C56317] text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm">
-              78%
+          <div className="p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs space-y-2">
+            <span className="text-xs font-semibold text-[#103B24]/70">Skill Evidence Density</span>
+            <div className="text-3xl font-extrabold text-[#166534]">
+              {workRecords.length > 0 ? "100%" : "0%"}
             </div>
+            <p className="text-[11px] text-[#103B24]/60">Verified proof coverage for active skills.</p>
           </div>
-
-          {/* Month labels */}
-          <div className="flex justify-between text-[10px] text-[#103B24]/60 font-medium px-2">
-            <span>Jan</span>
-            <span>Feb</span>
-            <span>Mar</span>
-            <span>Apr</span>
-            <span>May</span>
-            <span>Jun</span>
-          </div>
-
-          {/* Share SkillTrace Button */}
-          <button
-            type="button"
-            onClick={handleShare}
-            className="w-full py-2.5 px-4 rounded-full bg-[#103B24] hover:bg-[#0c2e1c] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm active:scale-98 cursor-pointer mt-1"
-          >
-            <Share2 className="w-3.5 h-3.5 text-[#CDE447]" />
-            <span>Share SkillTrace →</span>
-          </button>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

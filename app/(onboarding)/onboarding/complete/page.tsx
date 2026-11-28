@@ -1,12 +1,29 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, ArrowRight, ShieldCheck, Sparkles, QrCode } from "lucide-react";
 import { ImagePlaceholder } from "@/components/shared/image-placeholder";
 
 export default function OnboardingCompletePage() {
   const router = useRouter();
+  const [artisanName, setArtisanName] = useState("Artisan Craftsman");
+  const [artisanId, setArtisanId] = useState("KT-ART-0000001");
+  const [occupation, setOccupation] = useState("Carpenter");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("kt_user_session");
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          if (parsed.fullName) setArtisanName(parsed.fullName);
+          if (parsed.artisanId) setArtisanId(parsed.artisanId);
+          if (parsed.occupation) setOccupation(parsed.occupation);
+        } catch {}
+      }
+    }
+  }, []);
 
   return (
     <div className="space-y-8 text-center sm:text-left">
@@ -16,37 +33,29 @@ export default function OnboardingCompletePage() {
           Profile Ready!
         </div>
         <h1 className="text-3xl font-serif text-[#103B24]">
-          Welcome to KaushalTrace, Ramesh!
+          Welcome to KaushalTrace, {artisanName}!
         </h1>
         <p className="text-sm text-[#103B24]/75">
-          Your carpenter skill account is now initialized. You can now record daily projects, build your SkillTrace network, and share your verified portfolio.
+          Your artisan skill account ({artisanId}) is now initialized. You can now record daily projects, build your SkillTrace network, and share your verified portfolio.
         </p>
       </div>
 
       {/* Summary Profile Preview Card */}
       <div className="p-6 rounded-2xl bg-[#FAF5ED] border border-[#E4D5BC] space-y-4">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
-          <div className="w-16 h-16 rounded-2xl overflow-hidden shrink-0 border-2 border-white shadow-xs">
-            <ImagePlaceholder label="Worker Avatar" className="w-full h-full text-[9px]" />
+          <div className="w-16 h-16 rounded-2xl overflow-hidden shrink-0 border-2 border-white shadow-xs bg-[#103B24] text-white flex items-center justify-center font-bold text-lg">
+            {artisanName.slice(0, 2).toUpperCase()}
           </div>
           <div className="space-y-1 text-center sm:text-left grow">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
-              <h3 className="font-bold text-base text-[#103B24]">Ramesh Kumar</h3>
+              <h3 className="font-bold text-base text-[#103B24]">{artisanName}</h3>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#103B24] text-[#CDE447] text-xs font-semibold">
-                <ShieldCheck className="w-3.5 h-3.5" /> Verified Craftsman
+                <ShieldCheck className="w-3.5 h-3.5" /> Artisan Account: {artisanId}
               </span>
             </div>
             <p className="text-xs text-[#103B24]/70">
-              Master Carpenter • Rajkot, Gujarat • 8 Years Experience
+              {occupation} • Registered on KaushalTrace Platform
             </p>
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-1">
-              <span className="px-2 py-0.5 rounded-md bg-white border border-[#E4D5BC] text-[10px] text-[#103B24] font-medium">
-                Primary: Hindi & Gujarati
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-white border border-[#E4D5BC] text-[10px] text-[#103B24] font-medium">
-                Specialty: Solid Teak & Modular Cabinets
-              </span>
-            </div>
           </div>
         </div>
 

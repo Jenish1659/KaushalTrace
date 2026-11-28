@@ -369,6 +369,7 @@ export default function AdminWorkersPage() {
                                 alt={w.name}
                                 fill
                                 className="object-cover"
+                                unoptimized
                               />
                             </div>
                             <div>
@@ -470,6 +471,7 @@ export default function AdminWorkersPage() {
                   alt={selectedWorker.name}
                   fill
                   className="object-cover"
+                  unoptimized
                 />
                 <span className="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-[#103B24] border-2 border-white flex items-center justify-center text-white text-[9px]">
                   ✓
