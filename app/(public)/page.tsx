@@ -39,55 +39,55 @@ export default function HomePage() {
         <div className="page-width hero__inner">
           <div className="hero__copy">
             {/* AI-Powered Skill Platform Eyebrow */}
-            <div className="hero__eyebrow">
-              <Sparkles aria-hidden="true" className="w-4 h-4 text-[#C56317]" />
+            <div className="hero__eyebrow animate-kt-fade-in-down">
+              <Sparkles aria-hidden="true" className="w-4 h-4 text-[#C56317] animate-kt-badge-ping" />
               <span>{translateText("AI-Powered Skill Platform")}</span>
             </div>
 
             {/* Main Headline */}
-            <h1>
+            <h1 className="animate-kt-fade-in-up">
               {translateText("Your Work Speaks.")}<br />
-              <em>{translateText("Your Skills Become Visible.")}</em>
+              <em className="animate-kt-text-gradient">{translateText("Your Skills Become Visible.")}</em>
             </h1>
 
             {/* Gold artisan rule */}
-            <span className="gold-rule" aria-hidden="true" />
+            <span className="gold-rule animate-kt-border-shimmer" aria-hidden="true" />
 
             {/* Description */}
-            <p>
+            <p className="animate-kt-fade-in-up">
               {translateText("Turn your real-world work into a verifiable, shareable skill profile with the help of AI — starting with Carpenter services.")}
             </p>
 
             {/* Action Buttons */}
-            <div className="hero__actions">
-              <Link className="button button--green profile-button" href="/register">
-                <Mic aria-hidden="true" />
+            <div className="hero__actions animate-kt-fade-in-up">
+              <Link className="button button--green profile-button hover-kt-card-lift active-kt-scale-press" href="/register">
+                <Mic aria-hidden="true" className="animate-kt-pulse-glow" />
                 <span>{translateText("Create Your Skill Profile")}</span>
                 <ArrowRight aria-hidden="true" />
               </Link>
-              <a className="button button--outline" href="#how-it-works">
+              <a className="button button--outline hover-kt-card-lift active-kt-scale-press" href="#how-it-works">
                 <CirclePlay aria-hidden="true" />
                 <span>{translateText("Watch Demo")}</span>
               </a>
             </div>
 
             {/* 3 Core Value Pillars with vertical dividers */}
-            <ul className="home-highlights">
-              <li>
+            <ul className="home-highlights animate-kt-fade-in-up">
+              <li className="hover-kt-card-lift">
                 <Layers aria-hidden="true" />
                 <div>
                   <strong>{translateText("Work Records")}</strong>
                   <span>{translateText("Keep your work history")}</span>
                 </div>
               </li>
-              <li>
+              <li className="hover-kt-card-lift">
                 <Network aria-hidden="true" />
                 <div>
                   <strong>{translateText("Skill Mapping")}</strong>
                   <span>{translateText("Turn work into skills")}</span>
                 </div>
               </li>
-              <li>
+              <li className="hover-kt-card-lift">
                 <ShieldCheck aria-hidden="true" />
                 <div>
                   <strong>{translateText("Share Profile")}</strong>
@@ -98,7 +98,7 @@ export default function HomePage() {
           </div>
 
           {/* Floating Carpenter Profile Card overlapping organic frame curve */}
-          <aside className="profile-illustration" aria-label="Carpenter profile illustration">
+          <aside className="profile-illustration animate-kt-float-slow hover-kt-card-lift" aria-label="Carpenter profile illustration">
             <div className="profile-illustration__title">
               <div className="flex items-center gap-2.5">
                 <span className="icon-tile icon-tile--amber">
@@ -169,8 +169,8 @@ export default function HomePage() {
 
         <div className="page-width relative z-10">
           {/* Section Heading with 3 sparks */}
-          <div className="section-heading">
-            <span className="heading-spark" aria-hidden="true">
+          <div className="section-heading animate-kt-fade-in-up">
+            <span className="heading-spark animate-kt-pulse-glow" aria-hidden="true">
               <i /><i /><i />
             </span>
             <h2>{translateText("How KaushalTrace Works?")}</h2>
@@ -180,7 +180,7 @@ export default function HomePage() {
           {/* 5 Connected Process Step Cards */}
           <ul className="tile-grid tile-grid--5 tile-grid--vertical tile-grid--connected">
             {/* Step 1 */}
-            <li className="tile tile--sage">
+            <li className="tile tile--sage hover-kt-card-lift hover-kt-icon-wiggle animate-kt-fade-in-up">
               <span className="icon-tile icon-tile--sage">
                 <Mic aria-hidden="true" strokeWidth={1.8} />
               </span>
@@ -188,13 +188,13 @@ export default function HomePage() {
                 <h3>{translateText("Speak Your Work")}</h3>
                 <p>{translateText("Tell what you did in your own language.")}</p>
               </div>
-              <span className="tile__connector" aria-hidden="true">
+              <span className="tile__connector animate-kt-bounce-subtle" aria-hidden="true">
                 <ArrowRight />
               </span>
             </li>
 
             {/* Step 2 */}
-            <li className="tile tile--amber">
+            <li className="tile tile--amber hover-kt-card-lift hover-kt-icon-wiggle animate-kt-fade-in-up" style={{ animationDelay: '100ms' }}>
               <span className="icon-tile icon-tile--amber">
                 <Sparkles aria-hidden="true" strokeWidth={1.8} />
               </span>
@@ -202,13 +202,13 @@ export default function HomePage() {
                 <h3>{translateText("AI Understands")}</h3>
                 <p>{translateText("Extracts the work details, tools, and skills.")}</p>
               </div>
-              <span className="tile__connector" aria-hidden="true">
+              <span className="tile__connector animate-kt-bounce-subtle" aria-hidden="true">
                 <ArrowRight />
               </span>
             </li>
 
             {/* Step 3 */}
-            <li className="tile tile--forest">
+            <li className="tile tile--forest hover-kt-card-lift hover-kt-icon-wiggle animate-kt-fade-in-up" style={{ animationDelay: '200ms' }}>
               <span className="icon-tile icon-tile--forest">
                 <Layers aria-hidden="true" strokeWidth={1.8} />
               </span>
@@ -216,13 +216,13 @@ export default function HomePage() {
                 <h3>{translateText("Review & Confirm")}</h3>
                 <p>{translateText("Check, edit, and save your work record.")}</p>
               </div>
-              <span className="tile__connector" aria-hidden="true">
+              <span className="tile__connector animate-kt-bounce-subtle" aria-hidden="true">
                 <ArrowRight />
               </span>
             </li>
 
             {/* Step 4 */}
-            <li className="tile tile--clay">
+            <li className="tile tile--clay hover-kt-card-lift hover-kt-icon-wiggle animate-kt-fade-in-up" style={{ animationDelay: '300ms' }}>
               <span className="icon-tile icon-tile--clay">
                 <Network aria-hidden="true" strokeWidth={1.8} />
               </span>
@@ -230,13 +230,13 @@ export default function HomePage() {
                 <h3>{translateText("See Your SkillTrace")}</h3>
                 <p>{translateText("View your skills connected with real work.")}</p>
               </div>
-              <span className="tile__connector" aria-hidden="true">
+              <span className="tile__connector animate-kt-bounce-subtle" aria-hidden="true">
                 <ArrowRight />
               </span>
             </li>
 
             {/* Step 5 */}
-            <li className="tile tile--sage">
+            <li className="tile tile--sage hover-kt-card-lift hover-kt-icon-wiggle animate-kt-fade-in-up" style={{ animationDelay: '400ms' }}>
               <span className="icon-tile icon-tile--sage">
                 <QrCode aria-hidden="true" strokeWidth={1.8} />
               </span>

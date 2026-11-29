@@ -46,10 +46,8 @@ export default function AdminVerificationCenterPage() {
           const json = await res.json();
           if (json.success && Array.isArray(json.data)) {
             setRequests(json.data);
-            if (json.data.length > 0 && !selectedReqId) {
-              const firstPending = json.data.find((d: any) => d.status === "Pending Review");
-              setSelectedReqId(firstPending ? firstPending.id : json.data[0].id);
-            }
+            const firstPending = json.data.find((d: any) => d.status === "Pending Review");
+            setSelectedReqId(firstPending ? firstPending.id : "");
           }
         }
       } catch (err) {
@@ -77,7 +75,8 @@ export default function AdminVerificationCenterPage() {
     );
   });
 
-  const selectedRequest = requests.find((r) => r.id === selectedReqId) || filteredRequests[0] || null;
+  // Selected request must strictly come from the active tab list (pending or history)
+  const selectedRequest = currentTabList.find((r) => r.id === selectedReqId) || filteredRequests[0] || null;
 
   const pendingCount = pendingRequests.length;
   const approvedCount = requests.filter((r) => r.status === "Approved").length;
@@ -548,44 +547,68 @@ export default function AdminVerificationCenterPage() {
             </div>
 
             {/* Bottom Action Decision Buttons */}
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E8DEC8]/80">
-              <button
-                type="button"
-                onClick={() => handleAction("Approved")}
-                className="py-2.5 px-2 rounded-xl bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
-              >
-                <Check className="w-3.5 h-3.5 text-[#CDE447]" />
-                <span>Approve Verification</span>
-              </button>
+            {selectedRequest.status === "Pending Review" ? (
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E8DEC8]/80">
+                <button
+                  type="button"
+                  onClick={() => handleAction("Approved")}
+                  className="py-2.5 px-2 rounded-xl bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+                >
+                  <Check className="w-3.5 h-3.5 text-[#CDE447]" />
+                  <span>Approve Verification</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handleAction("Pending Review")}
-                className="py-2.5 px-2 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#112419] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <MessageSquare className="w-3.5 h-3.5 text-[#D45B28]" />
-                <span>Ask for More Proof</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handleAction("Pending Review")}
+                  className="py-2.5 px-2 rounded-xl bg-white border border-[#E8DEC8] hover:bg-[#FAF7F2] text-[#112419] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-[#D45B28]" />
+                  <span>Ask for More Proof</span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handleAction("Rejected")}
-                className="py-2.5 px-2 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5 text-rose-600" />
-                <span>Reject</span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => handleAction("Rejected")}
+                  className="py-2.5 px-2 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5 text-rose-600" />
+                  <span>Reject</span>
+                </button>
+              </div>
+            ) : (
+              <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DEC8] flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className={`w-4 h-4 ${selectedRequest.status === "Approved" ? "text-emerald-600" : "text-rose-600"}`} />
+                  <span className="text-xs font-bold text-[#112419]">
+                    Decision Completed: <span className={selectedRequest.status === "Approved" ? "text-emerald-700 font-extrabold" : "text-rose-700 font-extrabold"}>{selectedRequest.status}</span>
+                  </span>
+                </div>
+                <span className="text-[11px] text-[#4D6354] font-medium">
+                  Archived in Review History
+                </span>
+              </div>
+            )}
           </div>
         ) : (
           <div className="lg:col-span-5 p-8 rounded-2xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col items-center justify-center text-center space-y-3 min-h-[400px]">
-            <div className="w-14 h-14 rounded-2xl bg-[#FAF7F2] text-[#103B24] flex items-center justify-center border border-[#E8DEC8]">
-              <ShieldCheck className="w-7 h-7 opacity-60" />
+            <div className={`w-14 h-14 rounded-2xl flex items-center justify-center border border-[#E8DEC8] ${
+              activeTab === "pending" ? "bg-[#E8F2EC] text-[#103B24]" : "bg-[#FAF7F2] text-[#4D6354]"
+            }`}>
+              {activeTab === "pending" ? (
+                <CheckCircle2 className="w-7 h-7 text-[#103B24]" />
+              ) : (
+                <ShieldCheck className="w-7 h-7 opacity-60" />
+              )}
             </div>
             <div className="space-y-1 max-w-sm">
-              <h4 className="font-bold text-base text-[#112419]">No Request Selected</h4>
-              <p className="text-xs text-[#4D6354]">
-                Select a verification request from the queue to inspect artisan evidence, review credentials, and make approval decisions.
+              <h4 className="font-bold text-base text-[#112419]">
+                {activeTab === "pending" ? "Pending Review Queue Clear" : "No Review History Found"}
+              </h4>
+              <p className="text-xs text-[#4D6354] leading-relaxed">
+                {activeTab === "pending"
+                  ? "All artisan verification requests have been processed. When a new carpenter registers, their verification request will appear here automatically."
+                  : "Processed verification records will appear here for audit and tracking."}
               </p>
             </div>
           </div>

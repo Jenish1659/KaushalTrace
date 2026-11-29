@@ -36,18 +36,14 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 2. Redirect logged-in users visiting auth pages (/login, /signup) to dashboard
-  const artisanCookie = request.cookies.get('kt_artisan_session');
-  const hasArtisanSession = Boolean(artisanCookie?.value && artisanCookie.value.trim().length > 0);
-
-  if (pathname === '/login' || pathname === '/signup') {
-    if (hasArtisanSession) {
-      return NextResponse.redirect(new URL('/dashboard', request.url));
-    }
+  // 2. Allow direct access to /login and /signup without forced redirects
+  if (pathname === '/login' || pathname === '/signup' || pathname === '/register') {
     return NextResponse.next();
   }
 
   // 3. Protect all worker dashboard & artisan features
+  const artisanCookie = request.cookies.get('kt_artisan_session');
+  const hasArtisanSession = Boolean(artisanCookie?.value && artisanCookie.value.trim().length > 0);
   const isWorkerRoute = WORKER_PROTECTED_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );

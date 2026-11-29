@@ -63,21 +63,21 @@ export async function MarketingHero({
   const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
 
   return (
-    <section className={`hero ${home ? "hero--home" : "hero--compact"} hero--${photo}`}>
+    <section className={`hero ${home ? "hero--home" : "hero--compact"} hero--${photo} animate-kt-fade-blur`}>
       <div className="hero__left-curve" aria-hidden="true" />
       <PhotoFrame variant={home ? "home" : "compact"} photo={photo} />
       <div className="page-width hero__inner">
         <div className="hero__copy">
-          <div className="hero__eyebrow">
-            <Icon aria-hidden="true" />
+          <div className="hero__eyebrow animate-kt-fade-in-down">
+            <Icon aria-hidden="true" className="animate-kt-badge-ping" />
             <span>{typeof eyebrow === "string" ? lookupPhrase(eyebrow, lang) : eyebrow}</span>
           </div>
-          <h1>{typeof title === "string" ? lookupPhrase(title, lang) : title}</h1>
-          <span className="gold-rule" aria-hidden="true" />
-          <p>{typeof description === "string" ? lookupPhrase(description, lang) : description}</p>
-          <div className="hero__actions">
+          <h1 className="animate-kt-fade-in-up">{typeof title === "string" ? lookupPhrase(title, lang) : title}</h1>
+          <span className="gold-rule animate-kt-border-shimmer" aria-hidden="true" />
+          <p className="animate-kt-fade-in-up">{typeof description === "string" ? lookupPhrase(description, lang) : description}</p>
+          <div className="hero__actions animate-kt-fade-in-up">
             <CreateProfile />
-            <a className="button button--outline" href={secondary.href}>
+            <a className="button button--outline hover-kt-card-lift active-kt-scale-press" href={secondary.href}>
               <CirclePlay aria-hidden="true" />
               <span>{lookupPhrase(secondary.label, lang)}</span>
             </a>
@@ -131,7 +131,11 @@ export async function TileGrid({
   return (
     <ul className={`tile-grid ${columns} tile-grid--${variant}${connect ? " tile-grid--connected" : ""}`}>
       {items.map(({ title, description, icon, tone = "sage" }, index) => (
-        <li key={title} className={`tile tile--${tone}`}>
+        <li 
+          key={title} 
+          className={`tile tile--${tone} hover-kt-card-lift animate-kt-fade-in-up hover-kt-icon-wiggle`}
+          style={{ animationDelay: `${index * 90}ms` }}
+        >
           <IconTile icon={icon} tone={tone} />
           <div className="tile__copy">
             <h3>
@@ -141,7 +145,7 @@ export async function TileGrid({
             <p>{lookupPhrase(description, lang)}</p>
           </div>
           {connect && index < items.length - 1 && (
-            <span className="tile__connector" aria-hidden="true">
+            <span className="tile__connector animate-kt-bounce-subtle" aria-hidden="true">
               <ArrowRight />
             </span>
           )}
@@ -164,9 +168,9 @@ export async function SectionHeading({
   const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
 
   return (
-    <div className="section-heading">
+    <div className="section-heading animate-kt-fade-in-up">
       {spark && (
-        <span className="heading-spark" aria-hidden="true">
+        <span className="heading-spark animate-kt-pulse-glow" aria-hidden="true">
           <i /><i /><i />
         </span>
       )}
@@ -181,7 +185,7 @@ export async function CallToAction({ children }: { children: ReactNode }) {
   const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
 
   return (
-    <section className="closing-cta">
+    <section className="closing-cta hover-kt-card-lift animate-kt-fade-in-up">
       <div className="closing-cta__photo">
         <WorkshopPhoto name="bench-strip" decorative sizes="(max-width: 700px) 100vw, 29vw" />
       </div>
