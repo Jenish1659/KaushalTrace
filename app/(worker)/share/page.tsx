@@ -21,7 +21,7 @@ import { ImagePlaceholder } from "@/components/shared/image-placeholder";
 import { toast } from "sonner";
 
 export default function ShareProfilePage() {
-  const [profileUrl, setProfileUrl] = useState("https://kaushaltrace.vercel.app/p/craftsman");
+  const [profileUrl, setProfileUrl] = useState("");
   const [profileName, setProfileName] = useState("Craftsman");
   const [recordsCount, setRecordsCount] = useState(0);
   const [skillsCount, setSkillsCount] = useState(0);
@@ -33,14 +33,16 @@ export default function ShareProfilePage() {
   useEffect(() => {
     async function loadData() {
       try {
+        const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
         const res = await fetch("/api/worker/stats");
         if (res.ok) {
           const json = await res.json();
           if (json.success && json.data) {
+            const artisanId = json.data.artisanId || "KT-ART-0000001";
             setProfileName(json.data.profileName || "Craftsman");
             setRecordsCount(json.data.recordsCount || 0);
             setSkillsCount(json.data.verifiedSkillsCount || 0);
-            setProfileUrl(`https://kaushaltrace.vercel.app/p/${json.data.workerId || 'wp-primary'}`);
+            setProfileUrl(`${origin}/p/${artisanId}`);
           }
         }
       } catch (err) {

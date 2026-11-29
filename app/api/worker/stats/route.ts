@@ -1,10 +1,19 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { WorkRecordService } from '@/lib/services/work-record.service';
 import { ProfileService } from '@/lib/services/profile.service';
 
-export async function GET() {
-  const records = await WorkRecordService.getAll();
-  const profile = await ProfileService.getProfile();
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const cookieStore = await cookies();
+  const workerId = 
+    searchParams.get('artisanId') || 
+    cookieStore.get('kt_artisan_session')?.value || 
+    cookieStore.get('kt_user_id')?.value || 
+    undefined;
+
+  const records = await WorkRecordService.getAll(undefined, undefined, workerId);
+  const profile = await ProfileService.getProfile(workerId);
 
   // Dynamic calculations from authentic database records
   const recordsCount = records.length;
@@ -66,8 +75,12 @@ export async function GET() {
     data: {
       profileName: profile.display_name?.split(' ')[0] || 'Artisan',
       fullName: profile.display_name,
-      avatarUrl: profile.profile_photo_path || '/images/dashboard/ramesh-avatar.png',
+      avatarUrl: profile.avatar_url || profile.profile_photo_path || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(profile.display_name || 'Artisan')}`,
       occupation: profile.occupation || 'Carpenter',
+      isVerified: !!profile.is_verified,
+      artisanId: profile.id,
+      email: profile.contact_email,
+      phone: profile.contact_phone,
       totalEarnings,
       recordsCount,
       verifiedSkillsCount,

@@ -75,22 +75,20 @@ export function SignupForm() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [age, setAge] = useState("");
+  const [ageError, setAgeError] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  // Step 2: Trade & Location
-  const [occupation, setOccupation] = useState("Master Carpenter");
-  const [city, setCity] = useState("Jaipur");
-  const [stateName, setStateName] = useState("Rajasthan");
-  const [experience, setExperience] = useState("3-5 Years (Practicing Artisan)");
+  // Step 2: Trade & Location (Starts empty, no pre-filled fake data)
+  const [occupation, setOccupation] = useState("");
+  const [city, setCity] = useState("");
+  const [stateName, setStateName] = useState("");
+  const [experience, setExperience] = useState("");
 
-  // Step 3: Skills
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([
-    "Table Assembly",
-    "Furniture Repair",
-    "Wood Cutting",
-    "Installation",
-  ]);
+  // Step 3: Skills (Starts empty, no pre-filled selections)
+  const [skillsList, setSkillsList] = useState<string[]>(MASTER_SKILLS);
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [customSkill, setCustomSkill] = useState("");
 
   // Step 4: Language & Bio
@@ -103,49 +101,56 @@ export function SignupForm() {
   const signupVoiceSteps: FormFieldStep[] = [
     {
       id: "full-name",
-      label: t("lblFullName"),
+      label: t("lblFullName") + " *",
       question: questions.fullName,
       value: fullName,
       onValueRecorded: (val) => setFullName(val),
     },
     {
       id: "phone-number",
-      label: t("lblPhone"),
+      label: t("lblPhone") + " *",
       question: questions.phone,
       value: phone,
       onValueRecorded: (val) => setPhone(val.replace(/\D/g, "")),
     },
     {
       id: "signup-email",
-      label: t("lblEmail"),
+      label: t("lblEmail") + " *",
       question: questions.email,
       value: email,
       onValueRecorded: (val) => setEmail(val.toLowerCase().replace(/\s/g, "")),
     },
     {
+      id: "age-input",
+      label: translateText("Age (Above 18)") + " *",
+      question: translateText("Please tell us your age. You must be older than 18 years to register."),
+      value: age,
+      onValueRecorded: (val) => setAge(val.replace(/\D/g, "")),
+    },
+    {
       id: "new-password",
-      label: t("lblPassword"),
+      label: t("lblPassword") + " *",
       question: questions.passwordNotice,
       isPassword: true,
       onValueRecorded: () => {},
     },
     {
       id: "city-input",
-      label: t("lblCity"),
+      label: t("lblCity") + " *",
       question: questions.city,
       value: city,
       onValueRecorded: (val) => setCity(val),
     },
     {
       id: "state-input",
-      label: t("lblState"),
+      label: t("lblState") + " *",
       question: questions.state,
       value: stateName,
       onValueRecorded: (val) => setStateName(val),
     },
     {
       id: "bio-input",
-      label: t("lblBio"),
+      label: translateText("Craft Bio") + " *",
       question: questions.bio,
       value: bio,
       onValueRecorded: (val) => setBio(val),
@@ -154,10 +159,6 @@ export function SignupForm() {
 
   const toggleSkill = (skill: string) => {
     if (selectedSkills.includes(skill)) {
-      if (selectedSkills.length === 1) {
-        toast.info("Please keep at least 1 primary skill.");
-        return;
-      }
       setSelectedSkills(selectedSkills.filter((s) => s !== skill));
     } else {
       setSelectedSkills([...selectedSkills, skill]);
@@ -168,34 +169,56 @@ export function SignupForm() {
     e.preventDefault();
     const trimmed = customSkill.trim();
     if (!trimmed) return;
-    if (selectedSkills.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
-      toast.info("Skill already added.");
-      return;
+    
+    // Add to selectable skills list if not already there
+    if (!skillsList.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+      setSkillsList((prev) => [trimmed, ...prev]);
     }
-    setSelectedSkills([...selectedSkills, trimmed]);
+    
+    // Auto-select the newly added skill
+    if (!selectedSkills.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+      setSelectedSkills((prev) => [...prev, trimmed]);
+      toast.success(translateText(`Skill "${trimmed}" added and selected!`));
+    } else {
+      toast.info(translateText("Skill already selected."));
+    }
     setCustomSkill("");
   };
 
   const handleStep1Next = (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim()) {
-      toast.error("Please enter your full name.");
+      toast.error(translateText("Please enter your full name. *"));
       return;
     }
     if (!phone.trim()) {
-      toast.error("Please enter your mobile/WhatsApp number.");
+      toast.error(translateText("Please enter your mobile/WhatsApp number. *"));
       return;
     }
     if (!email.trim()) {
-      toast.error("Please enter your email address.");
+      toast.error(translateText("Please enter your email address. *"));
       return;
     }
+
+    const parsedAge = parseInt(age, 10);
+    if (!age.trim() || isNaN(parsedAge)) {
+      toast.error(translateText("Please enter your age. *"));
+      setAgeError(translateText("Age is mandatory. *"));
+      return;
+    }
+    if (parsedAge <= 18) {
+      toast.error(translateText("Age Restriction: You must be strictly above 18 years old to register as an artisan."));
+      setAgeError(translateText("Age restriction: You must be strictly above 18 years old."));
+      return;
+    }
+    setAgeError("");
+
     if (password.length < 6) {
-      toast.error("Password must be at least 6 characters.");
+      toast.error(translateText("Password must be at least 6 characters. *"));
       return;
     }
     if (password !== confirmPassword) {
-      toast.error("Passwords do not match.");
+      toast.error(translateText("Passwords do not match. *"));
       return;
     }
     setStep(2);
@@ -203,8 +226,16 @@ export function SignupForm() {
 
   const handleStep2Next = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!occupation.trim()) {
+      toast.error(translateText("Please select your primary occupation. *"));
+      return;
+    }
     if (!city.trim() || !stateName.trim()) {
-      toast.error("Please enter your city and state.");
+      toast.error(translateText("Please enter your city and state. *"));
+      return;
+    }
+    if (!experience.trim()) {
+      toast.error(translateText("Please select your woodworking experience. *"));
       return;
     }
     setStep(3);
@@ -212,7 +243,7 @@ export function SignupForm() {
 
   const handleStep3Next = () => {
     if (selectedSkills.length === 0) {
-      toast.error("Please select at least 1 craft skill.");
+      toast.error(translateText("Please select or add at least 1 craft skill. *"));
       return;
     }
     setStep(4);
@@ -220,23 +251,26 @@ export function SignupForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!bio.trim()) {
+      toast.error(translateText("Please enter your craft bio or introduction. *"));
+      return;
+    }
     setLoading(true);
 
     try {
       const location = `${city.trim()}, ${stateName.trim()}`;
-      const defaultBio = bio.trim() || `Professional ${occupation} based in ${location} with ${experience}. Specializing in ${selectedSkills.slice(0, 3).join(", ")}.`;
-
       const payload = {
         fullName: fullName.trim(),
         phone: phone.trim(),
         email: email.trim(),
+        age: parseInt(age, 10),
         password,
         occupation,
         city: city.trim(),
         state: stateName.trim(),
         experience,
         skills: selectedSkills,
-        bio: defaultBio,
+        bio: bio.trim(),
       };
 
       const res = await fetch("/api/auth/register", {
@@ -252,12 +286,13 @@ export function SignupForm() {
       }
 
       if (typeof window !== "undefined") {
-        localStorage.setItem("kt_user_session", JSON.stringify(data.user));
+        sessionStorage.setItem("kt_user_session", JSON.stringify(data.user));
+        localStorage.removeItem("kt_user_session");
       }
 
       const assignedId = data.user?.artisanId || "KT-ART-0000001";
-      toast.success("Artisan Account Created!", {
-        description: `Your unique Artisan ID is ${assignedId}. Opening your dashboard...`,
+      toast.success(translateText("Artisan Account Created!"), {
+        description: translateText(`Your unique Artisan ID is ${assignedId}. Opening your dashboard...`),
       });
 
       setTimeout(() => {
@@ -336,11 +371,11 @@ export function SignupForm() {
         <form className="auth-form mt-4 space-y-3.5" onSubmit={handleStep1Next}>
           <div className="auth-fields space-y-2.5">
             <div className="auth-field relative">
-              <label className="sr-only" htmlFor="full-name">{translateText("Full Name")}</label>
+              <label className="sr-only" htmlFor="full-name">{translateText("Full Name")} *</label>
               <UserRound aria-hidden="true" className="w-5 h-5 text-[#103B24]" />
               <input 
                 id="full-name" 
-                placeholder={translateText("Your Full Name (e.g. Mohan Lal, Rajesh Sharma)")} 
+                placeholder={translateText("Your Full Name (e.g. Mohan Lal, Rajesh Sharma)") + " *"} 
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required 
@@ -352,12 +387,12 @@ export function SignupForm() {
             </div>
 
             <div className="auth-field relative">
-              <label className="sr-only" htmlFor="phone-number">{translateText("Mobile / WhatsApp Number")}</label>
+              <label className="sr-only" htmlFor="phone-number">{translateText("Mobile / WhatsApp Number")} *</label>
               <Phone aria-hidden="true" className="w-5 h-5 text-[#103B24]" />
               <input 
                 id="phone-number" 
                 type="tel"
-                placeholder={translateText("Mobile / WhatsApp (+91 98765 43210)")} 
+                placeholder={translateText("Mobile / WhatsApp (+91 98765 43210)") + " *"} 
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 required 
@@ -369,12 +404,12 @@ export function SignupForm() {
             </div>
 
             <div className="auth-field relative">
-              <label className="sr-only" htmlFor="signup-email">{translateText("Email Address")}</label>
+              <label className="sr-only" htmlFor="signup-email">{translateText("Email Address")} *</label>
               <Mail aria-hidden="true" className="w-5 h-5 text-[#103B24]" />
               <input 
                 id="signup-email" 
                 type="email" 
-                placeholder={translateText("Email Address")} 
+                placeholder={translateText("Email Address") + " *"} 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required 
@@ -385,21 +420,69 @@ export function SignupForm() {
               </div>
             </div>
 
-            <PasswordField 
-              id="new-password" 
-              label="New password" 
-              placeholder="Create Password (min 6 chars)" 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            {/* Age Input with Strict 18+ Gate */}
+            <div className="space-y-1">
+              <div className="auth-field relative">
+                <label className="sr-only" htmlFor="artisan-age">{translateText("Age (Must be above 18 years)")} *</label>
+                <Award aria-hidden="true" className="w-5 h-5 text-[#103B24]" />
+                <input 
+                  id="artisan-age" 
+                  type="number"
+                  min="1"
+                  max="120"
+                  placeholder={translateText("Age (Must be above 18 years)") + " *"} 
+                  value={age}
+                  onChange={(e) => {
+                    setAge(e.target.value);
+                    if (ageError) setAgeError("");
+                  }}
+                  required 
+                  className="pr-10"
+                />
+                <div className="absolute right-2 inset-y-0 flex items-center">
+                  <VoiceInputButton onTranscript={(txt) => {
+                    const cleanNum = txt.replace(/\D/g, "");
+                    setAge(cleanNum);
+                    if (ageError) setAgeError("");
+                  }} size="sm" />
+                </div>
+              </div>
+              {ageError && (
+                <p className="text-[11px] font-bold text-red-600 px-1 animate-kt-danger-shake flex items-center gap-1">
+                  <span>⚠️</span> {ageError}
+                </p>
+              )}
+            </div>
 
-            <PasswordField 
-              id="confirm-password" 
-              label="Password confirmation" 
-              placeholder="Confirm Password" 
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-            />
+            <div className="space-y-1">
+              <PasswordField 
+                id="new-password" 
+                label={translateText("New password") + " *"} 
+                placeholder={translateText("Create Password (min 6 chars)") + " *"} 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <PasswordField 
+                id="confirm-password" 
+                label={translateText("Password confirmation") + " *"} 
+                placeholder={translateText("Confirm Password") + " *"} 
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+              {confirmPassword.length > 0 && password !== confirmPassword && (
+                <p className="text-[11px] font-bold text-red-600 px-1 animate-kt-danger-shake flex items-center gap-1">
+                  <span>⚠️</span> {translateText("Passwords do not match! Please enter the exact same password. *")}
+                </p>
+              )}
+              {confirmPassword.length > 0 && password === confirmPassword && password.length >= 6 && (
+                <p className="text-[11px] font-semibold text-emerald-700 px-1 flex items-center gap-1">
+                  <span>✓</span> {translateText("Passwords match perfectly.")}
+                </p>
+              )}
+            </div>
           </div>
 
           <button 
@@ -419,13 +502,15 @@ export function SignupForm() {
             <div>
               <label className="text-xs font-bold text-[#112419] mb-1.5 flex items-center gap-1.5">
                 <Briefcase className="w-4 h-4 text-[#C56317]" />
-                <span>{translateText("Primary Occupation / Trade")}</span>
+                <span>{translateText("Primary Occupation / Trade")} *</span>
               </label>
               <select
                 value={occupation}
                 onChange={(e) => setOccupation(e.target.value)}
+                required
                 className="w-full px-4 py-3 rounded-2xl bg-white border border-[#E8DEC8] text-xs font-bold text-[#112419] focus:outline-hidden focus:border-[#103B24] shadow-2xs cursor-pointer"
               >
+                <option value="" disabled>{translateText("Select your trade / occupation")} *</option>
                 {OCCUPATIONS.map((occ) => (
                   <option key={occ} value={occ}>{translateText(occ)}</option>
                 ))}
@@ -437,14 +522,14 @@ export function SignupForm() {
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-bold text-[#112419] flex items-center gap-1.5" htmlFor="city-input">
                     <MapPin className="w-4 h-4 text-[#103B24]" />
-                    <span>{translateText("City")}</span>
+                    <span>{translateText("City")} *</span>
                   </label>
                   <VoiceInputButton onTranscript={(txt) => setCity(txt)} size="sm" />
                 </div>
                 <input
                   id="city-input"
                   type="text"
-                  placeholder={translateText("e.g. Jaipur")}
+                  placeholder={translateText("Enter city (e.g. Surat, Jaipur)") + " *"}
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#E8DEC8] text-xs font-bold text-[#112419] focus:outline-hidden focus:border-[#103B24]"
@@ -456,14 +541,14 @@ export function SignupForm() {
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-bold text-[#112419] flex items-center gap-1.5" htmlFor="state-input">
                     <Globe2 className="w-4 h-4 text-[#103B24]" />
-                    <span>{translateText("State")}</span>
+                    <span>{translateText("State")} *</span>
                   </label>
                   <VoiceInputButton onTranscript={(txt) => setStateName(txt)} size="sm" />
                 </div>
                 <input
                   id="state-input"
                   type="text"
-                  placeholder={translateText("e.g. Rajasthan")}
+                  placeholder={translateText("Enter state (e.g. Gujarat, Rajasthan)") + " *"}
                   value={stateName}
                   onChange={(e) => setStateName(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#E8DEC8] text-xs font-bold text-[#112419] focus:outline-hidden focus:border-[#103B24]"
@@ -475,13 +560,15 @@ export function SignupForm() {
             <div>
               <label className="text-xs font-bold text-[#112419] mb-1.5 flex items-center gap-1.5">
                 <Award className="w-4 h-4 text-[#7FA628]" />
-                <span>{translateText("Years of Woodworking Experience")}</span>
+                <span>{translateText("Years of Woodworking Experience")} *</span>
               </label>
               <select
                 value={experience}
                 onChange={(e) => setExperience(e.target.value)}
+                required
                 className="w-full px-4 py-3 rounded-2xl bg-white border border-[#E8DEC8] text-xs font-bold text-[#112419] focus:outline-hidden focus:border-[#103B24] shadow-2xs cursor-pointer"
               >
+                <option value="" disabled>{translateText("Select years of experience")} *</option>
                 {EXPERIENCE_OPTIONS.map((exp) => (
                   <option key={exp} value={exp}>{translateText(exp)}</option>
                 ))}
@@ -515,14 +602,14 @@ export function SignupForm() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#112419]">
-                {translateText("Select Skills You Practice")} ({selectedSkills.length} {translateText("selected")}):
+                {translateText("Select Skills You Practice")} * ({selectedSkills.length} {translateText("selected")}):
               </span>
               <span className="text-[11px] text-[#4D6354]">{translateText("Tap to toggle")}</span>
             </div>
 
             {/* Interactive Skill Chips */}
             <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto pr-1">
-              {MASTER_SKILLS.map((skill) => {
+              {skillsList.map((skill) => {
                 const isSelected = selectedSkills.includes(skill);
                 return (
                   <button
@@ -551,7 +638,7 @@ export function SignupForm() {
               <input
                 id="custom-skill-input"
                 type="text"
-                placeholder={translateText("Add other woodworking skill...")}
+                placeholder={translateText("Add custom woodworking skill (e.g. CNC Carving)...")}
                 value={customSkill}
                 onChange={(e) => setCustomSkill(e.target.value)}
                 className="grow pl-3.5 pr-10 py-2 rounded-xl bg-white border border-[#E8DEC8] text-xs text-[#112419] placeholder:text-[#4D6354]/60 focus:outline-hidden focus:border-[#103B24]"
@@ -596,11 +683,12 @@ export function SignupForm() {
             <div>
               <label className="text-xs font-bold text-[#112419] mb-1.5 flex items-center gap-1.5">
                 <Globe2 className="w-4 h-4 text-[#103B24]" />
-                <span>{translateText("Preferred Working Language")}</span>
+                <span>{translateText("Preferred Working Language")} *</span>
               </label>
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
+                required
                 className="w-full px-4 py-3 rounded-2xl bg-white border border-[#E8DEC8] text-xs font-bold text-[#112419] focus:outline-hidden focus:border-[#103B24] shadow-2xs cursor-pointer"
               >
                 {LANGUAGES.map((lang) => (
@@ -613,16 +701,17 @@ export function SignupForm() {
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold text-[#112419] flex items-center gap-1.5" htmlFor="bio-input">
                   <Sparkles className="w-4 h-4 text-[#C56317]" />
-                  <span>{translateText("Craft Bio / Introduction (Optional)")}</span>
+                  <span>{translateText("Craft Bio / Introduction")} *</span>
                 </label>
                 <VoiceInputButton onTranscript={(txt) => setBio(bio ? `${bio} ${txt}` : txt)} size="sm" />
               </div>
               <textarea
                 id="bio-input"
                 rows={3}
-                placeholder={translateText("Tell clients about your craft (e.g. Master carpenter with 8+ years making custom teak tables, modular wardrobes, and traditional joinery).")}
+                placeholder={translateText("Tell clients about your craft (e.g. Master carpenter with 8+ years making custom teak tables, modular wardrobes, and traditional joinery).") + " *"}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
+                required
                 className="w-full p-3.5 rounded-2xl bg-white border border-[#E8DEC8] text-xs text-[#112419] focus:outline-hidden focus:border-[#103B24] leading-relaxed resize-none"
               />
             </div>

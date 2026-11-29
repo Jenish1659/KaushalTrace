@@ -76,48 +76,100 @@ export default function MySkillsPage() {
   const verifiedSkills = skills.filter((s) => s.is_verified).length;
   const overallStrength = skills.length > 0 ? Math.round(skills.reduce((acc, s) => acc + (s.strength || 0), 0) / skills.length) : 0;
 
-  const handleAddSkill = () => {
-    if (!newSkillName.trim()) {
+  const handleAddSkill = async () => {
+    const trimmed = newSkillName.trim();
+    if (!trimmed) {
       toast.error("Please enter a skill name.");
       return;
     }
-    const newSkill = {
-      id: `sk-${Date.now()}`,
-      slug: newSkillName.toLowerCase().replace(/\s+/g, "-"),
-      skill_name: newSkillName,
-      strength: 70,
-      records_count: 1,
-      is_verified: false,
-      last_updated: "Just now",
-      color: "#103B24",
-      icon: "hammer",
-      evidence: ["/images/carpenter/thumb_shelf_setup.png", "/images/carpenter/thumb_dining_table.png"],
-    };
-    setSkills([...skills, newSkill]);
-    setShowAddModal(false);
-    setNewSkillName("");
-    toast.success(`Skill "${newSkillName}" added to portfolio!`);
+
+    if (skills.some((s) => s.skill_name.toLowerCase() === trimmed.toLowerCase())) {
+      toast.info(`"${trimmed}" is already in your skills.`);
+      return;
+    }
+
+    const currentNames = skills.map((s) => s.skill_name);
+    const updatedSkills = [...currentNames, trimmed];
+
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service_skills: updatedSkills,
+          services_offered: updatedSkills,
+        }),
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        toast.error(json.error || "Failed to add skill.");
+        return;
+      }
+
+      const newSkill = {
+        id: `sk-${Date.now()}`,
+        slug: trimmed.toLowerCase().replace(/\s+/g, "-"),
+        skill_name: trimmed,
+        strength: 70,
+        records_count: 0,
+        is_verified: false,
+        last_updated: "Just now",
+        color: "#103B24",
+        icon: "hammer",
+        evidence: [],
+      };
+      setSkills([...skills, newSkill]);
+      setShowAddModal(false);
+      setNewSkillName("");
+      toast.success(`Skill "${trimmed}" added and saved successfully!`);
+    } catch {
+      toast.error("Failed to save new skill.");
+    }
   };
 
-  const handleAddRecommended = (name: string) => {
+  const handleAddRecommended = async (name: string) => {
     if (skills.some((s) => s.skill_name.toLowerCase() === name.toLowerCase())) {
       toast.info(`"${name}" is already in your skills.`);
       return;
     }
-    const added = {
-      id: `sk-${Date.now()}`,
-      slug: name.toLowerCase().replace(/\s+/g, "-"),
-      skill_name: name,
-      strength: 75,
-      records_count: 4,
-      is_verified: true,
-      last_updated: "Just now",
-      color: "#7FA628",
-      icon: "hammer",
-      evidence: ["/images/carpenter/dt_hero_large.png", "/images/carpenter/thumb_wardrobe.png"],
-    };
-    setSkills([...skills, added]);
-    toast.success(`Added "${name}" to your verified skills!`);
+
+    const currentNames = skills.map((s) => s.skill_name);
+    const updatedSkills = [...currentNames, name];
+
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          service_skills: updatedSkills,
+          services_offered: updatedSkills,
+        }),
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        toast.error(json.error || "Failed to add recommended skill.");
+        return;
+      }
+
+      const added = {
+        id: `sk-${Date.now()}`,
+        slug: name.toLowerCase().replace(/\s+/g, "-"),
+        skill_name: name,
+        strength: 75,
+        records_count: 0,
+        is_verified: false,
+        last_updated: "Just now",
+        color: "#7FA628",
+        icon: "hammer",
+        evidence: [],
+      };
+      setSkills([...skills, added]);
+      toast.success(`Added "${name}" to your craft skills!`);
+    } catch {
+      toast.error("Failed to add recommended skill.");
+    }
   };
 
   return (

@@ -50,6 +50,8 @@ export interface AdminVerificationRequest {
   workerName: string;
   workerId: string;
   workerAvatar: string;
+  workerEmail?: string;
+  workerPhone?: string;
   location: string;
   memberSince: string;
   skillBeingVerified: string;
@@ -86,11 +88,12 @@ export interface AdminSkill {
   id: string;
   name: string;
   category: string;
-  status: 'Active' | 'Inactive';
+  status: 'Active' | 'Inactive' | 'Banned';
   aiSlug: string;
   usageCount: number;
   description: string;
   keywords: string[];
+  bannedReason?: string;
 }
 
 export interface AdminShareLink {
@@ -171,100 +174,23 @@ class AdminDataStore {
   public verificationRequests: AdminVerificationRequest[] = [];
   public evidenceItems: AdminEvidenceItem[] = [];
   public shareLinks: AdminShareLink[] = [];
+  private nextVerificationSequence: number = 1;
 
-  // 5. Skills Catalogue matching Admin ui 6.png
-  public skills: AdminSkill[] = [
-    {
-      id: "sk-1",
-      name: "Repair wooden chair",
-      category: "Furniture Repair",
-      status: "Active",
-      aiSlug: "repair_wooden_chair",
-      usageCount: 1842,
-      description: "Repair and restore wooden chairs, including fixing loose joints, reinforcing structures, and replacing worn or damaged parts.",
-      keywords: ["chair repair", "wooden chair fix", "chair restoration", "repair chair", "fix chair joint"],
-    },
-    {
-      id: "sk-2",
-      name: "Fix loose joints",
-      category: "Furniture Repair",
-      status: "Active",
-      aiSlug: "fix_loose_joints",
-      usageCount: 1276,
-      description: "Disassembling compromised mortise, tenon, or dowel joints, scraping old glue, and re-gluing with precision clamping.",
-      keywords: ["loose joint", "wobbly chair", "re-glue joint", "dowel repair"],
-    },
-    {
-      id: "sk-3",
-      name: "Replace damaged parts",
-      category: "Furniture Repair",
-      status: "Active",
-      aiSlug: "replace_damaged_parts",
-      usageCount: 689,
-      description: "Sourcing matching wood species, duplicating broken chair rungs or table spindles on a lathe, and installing replacements.",
-      keywords: ["broken leg replacement", "new chair rung", "duplicate wood part"],
-    },
-    {
-      id: "sk-4",
-      name: "Cut wood to size",
-      category: "Wood Cutting",
-      status: "Active",
-      aiSlug: "cut_wood_to_size",
-      usageCount: 2093,
-      description: "Accurately measuring, marking cutting lines with a marking knife, and crosscutting timber to exact project specifications.",
-      keywords: ["wood cutting", "dimensioning lumber", "crosscut timber", "rip cut board"],
-    },
-    {
-      id: "sk-5",
-      name: "Use circular saw",
-      category: "Wood Cutting",
-      status: "Active",
-      aiSlug: "use_circular_saw",
-      usageCount: 1421,
-      description: "Operating handheld circular saws and track saws safely with guide rails for straight, splinter-free panel breakdowns.",
-      keywords: ["circular saw", "track saw", "straight cuts", "plywood breakdown"],
-    },
-    {
-      id: "sk-6",
-      name: "Make accurate cuts",
-      category: "Wood Cutting",
-      status: "Active",
-      aiSlug: "make_accurate_cuts",
-      usageCount: 1096,
-      description: "Precision joinery sawing, dovetail cuts, shoulder trimming, and tenon cheek cuts within sub-millimeter tolerances.",
-      keywords: ["precision cuts", "dovetail saw", "flush trim cut", "fine woodwork"],
-    },
-    {
-      id: "sk-7",
-      name: "Measure and mark dimensions",
-      category: "Measuring",
-      status: "Active",
-      aiSlug: "measure_and_mark",
-      usageCount: 2410,
-      description: "Using tape measures, combination squares, marking gauges, and calipers to verify lengths and angles.",
-      keywords: ["measuring", "marking gauge", "combination square", "layout lines"],
-    },
-    {
-      id: "sk-8",
-      name: "Hang doors and install cabinets",
-      category: "Installation",
-      status: "Active",
-      aiSlug: "hang_doors_install_cabinets",
-      usageCount: 1540,
-      description: "Leveling, shimming, hanging pre-hung door frames, adjusting euro hinges, and mounting overhead storage.",
-      keywords: ["door hanging", "cabinet mounting", "hinge adjustment", "site install"],
-    },
-    {
-      id: "sk-9",
-      name: "Sand and apply polish finish",
-      category: "Finishing",
-      status: "Active",
-      aiSlug: "sand_and_apply_polish",
-      usageCount: 1890,
-      description: "Progressive grit sanding from 80 to 320 grit, grain raising, sealing, and hand-rubbed wax, varnish, or PU coating.",
-      keywords: ["sanding", "wood polish", "lacquer", "stain application", "hand rub"],
-    },
-  ];
+  public getNextVerificationId(): string {
+    const num = this.nextVerificationSequence;
+    this.nextVerificationSequence += 1;
+    const numericId = String(num).padStart(7, '0');
+    return `KT-VR-${numericId}`;
+  }
+
+  // 5. Skills Catalogue (Starts empty with zero mock data. Dynamically populated from registered artisan skills)
+  public skills: AdminSkill[] = [];
+  public hasExplicitlyClearedSkills: boolean = false;
+
+  clearSkills() {
+    this.skills = [];
+    this.hasExplicitlyClearedSkills = true;
+  }
 
   // 7. Settings matching Admin ui 8.png
   public settings: AdminSettingsData = {
@@ -366,6 +292,53 @@ class AdminDataStore {
     return null;
   }
 
+  createVerificationRequest(data: {
+    workerId: string;
+    workerName: string;
+    workerAvatar?: string;
+    workerEmail?: string;
+    workerPhone?: string;
+    location?: string;
+    skillBeingVerified?: string;
+    skillLevel?: string;
+    sourceStatus?: string;
+    sourceDetails?: string;
+    evidencePhotos?: string[];
+    claimedSkills?: string[];
+  }): AdminVerificationRequest {
+    const id = this.getNextVerificationId();
+    const newReq: AdminVerificationRequest = {
+      id,
+      recordId: data.workerId,
+      workerId: data.workerId,
+      workerName: data.workerName,
+      workerAvatar: data.workerAvatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(data.workerName)}`,
+      workerEmail: data.workerEmail || '',
+      workerPhone: data.workerPhone || '',
+      location: data.location || 'India',
+      memberSince: 'Just now',
+      skillBeingVerified: data.skillBeingVerified || 'Carpenter',
+      skillLevel: data.skillLevel || '3 Years',
+      sourceStatus: data.sourceStatus || 'Self-Registered Artisan',
+      sourceDetails: data.sourceDetails || 'Direct self-signup waiting for admin verification approval.',
+      submittedAgo: 'Just now',
+      status: 'Pending Review',
+      evidencePhotos: data.evidencePhotos || [],
+      evidencePdfs: [],
+      checklist: [
+        { id: 'c1', label: 'Artisan Identity & Contact Details Validated', checked: false },
+        { id: 'c2', label: 'Primary Trade Specialization Verified', checked: false },
+        { id: 'c3', label: 'Domestic Location within India Confirmed', checked: true },
+        { id: 'c4', label: 'Welcome Email Clearance (via Brevo)', checked: false },
+      ],
+      reviewerComments: '',
+      claimedSkills: data.claimedSkills || ['Furniture Repair', 'Table Assembly', 'Wood Cutting', 'Installation'],
+    };
+
+    this.verificationRequests.unshift(newReq);
+    return newReq;
+  }
+
   updateVerification(id: string, updates: Partial<AdminVerificationRequest>) {
     const idx = this.verificationRequests.findIndex((v) => v.id === id);
     if (idx !== -1) {
@@ -409,6 +382,40 @@ class AdminDataStore {
             expiresInDays: 60,
           });
         }
+
+        const vReq = this.verificationRequests[idx];
+
+        // 5. Update AuthService account verification state
+        try {
+          const { AuthService } = require('./auth.service');
+          AuthService.verifyAccount(workerId, true);
+        } catch (e) {
+          console.warn('Could not sync AuthService verification:', e);
+        }
+
+        // 6. Dispatch Professional Email via Brevo to registered Gmail
+        let targetEmail = vReq.workerEmail;
+        if (!targetEmail) {
+          try {
+            const { AuthService } = require('./auth.service');
+            targetEmail = AuthService.getAccountById(workerId)?.email;
+          } catch {}
+        }
+
+        if (targetEmail && targetEmail.includes('@')) {
+          try {
+            const { BrevoService } = require('./brevo.service');
+            BrevoService.sendAccountApprovedEmail({
+              toEmail: targetEmail.trim(),
+              toName: vReq.workerName,
+              artisanId: vReq.workerId,
+              occupation: vReq.skillBeingVerified,
+              loginUrl: process.env.NEXT_PUBLIC_APP_URL ? `${process.env.NEXT_PUBLIC_APP_URL}/login` : 'http://localhost:3000/login',
+            }).catch((err: any) => console.error('[Brevo] Dispatch error:', err));
+          } catch (e) {
+            console.warn('Could not dispatch Brevo email:', e);
+          }
+        }
       } else if (updates.status === 'Rejected') {
         if (recordId && recordId !== workerId) {
           this.updateRecord(recordId, { status: 'Rejected' });
@@ -419,6 +426,17 @@ class AdminDataStore {
       return this.verificationRequests[idx];
     }
     return null;
+  }
+
+  deleteVerificationRequestsByWorker(workerId: string): void {
+    if (!workerId) return;
+    const cleanId = workerId.trim().toLowerCase();
+    this.verificationRequests = this.verificationRequests.filter(
+      (vr) =>
+        vr.workerId?.toLowerCase() !== cleanId &&
+        vr.workerEmail?.toLowerCase() !== cleanId &&
+        vr.id?.toLowerCase() !== cleanId
+    );
   }
 
   updateEvidence(id: string, updates: Partial<AdminEvidenceItem>) {
@@ -442,6 +460,77 @@ class AdminDataStore {
       return this.skills[idx];
     }
     return null;
+  }
+
+  banSkill(id: string, reason?: string): AdminSkill | null {
+    const idx = this.skills.findIndex((s) => s.id === id || s.name.toLowerCase() === id.toLowerCase());
+    if (idx !== -1) {
+      this.skills[idx].status = 'Banned';
+      this.skills[idx].bannedReason = reason || 'Unrelated to carpentry trade or prohibited by Administrator';
+      return this.skills[idx];
+    }
+    const newBanned: AdminSkill = {
+      id: `sk-${Date.now()}`,
+      name: id,
+      category: 'Uncategorized',
+      status: 'Banned',
+      aiSlug: id.toLowerCase().replace(/\s+/g, '_'),
+      usageCount: 0,
+      description: 'Prohibited from artisan use.',
+      keywords: [id.toLowerCase()],
+      bannedReason: reason || 'Unrelated to carpentry trade or prohibited by Administrator',
+    };
+    this.skills.push(newBanned);
+    return newBanned;
+  }
+
+  unbanSkill(id: string): AdminSkill | null {
+    const idx = this.skills.findIndex((s) => s.id === id || s.name.toLowerCase() === id.toLowerCase());
+    if (idx !== -1) {
+      this.skills[idx].status = 'Active';
+      this.skills[idx].bannedReason = undefined;
+      return this.skills[idx];
+    }
+    return null;
+  }
+
+  isSkillBanned(skillName: string): boolean {
+    if (!skillName) return false;
+    const clean = skillName.trim().toLowerCase();
+    return this.skills.some((s) => s.status === 'Banned' && (s.name.toLowerCase() === clean || s.keywords.some((k) => k.toLowerCase() === clean)));
+  }
+
+  syncSkillUsage(workersStore: Array<{ service_skills?: string[]; services_offered?: string[] }>) {
+    if (this.hasExplicitlyClearedSkills) {
+      return;
+    }
+    const counts: Record<string, number> = {};
+    workersStore.forEach((w) => {
+      const allSkills = [...(w.service_skills || []), ...(w.services_offered || [])];
+      new Set(allSkills).forEach((sk) => {
+        counts[sk] = (counts[sk] || 0) + 1;
+      });
+    });
+
+    this.skills.forEach((s) => {
+      s.usageCount = counts[s.name] || 0;
+    });
+
+    Object.keys(counts).forEach((skName) => {
+      const exists = this.skills.some((s) => s.name.toLowerCase() === skName.toLowerCase());
+      if (!exists && skName.trim()) {
+        this.skills.push({
+          id: `sk-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          name: skName.trim(),
+          category: 'Carpentry',
+          status: 'Active',
+          aiSlug: skName.toLowerCase().replace(/\s+/g, '_'),
+          usageCount: counts[skName] || 1,
+          description: `Skill registered by artisan on KaushalTrace.`,
+          keywords: [skName.toLowerCase()],
+        });
+      }
+    });
   }
 
   addSkill(skill: AdminSkill) {
@@ -472,6 +561,11 @@ declare global {
 // Initialize global store if not already defined; purge legacy mock records to 0
 if (!global.__ADMIN_STORE__ || global.__ADMIN_STORE__.workers.length > 5 || (global.__ADMIN_STORE__.workers[0] && global.__ADMIN_STORE__.workers[0].id === 'WR-10459')) {
   global.__ADMIN_STORE__ = new AdminDataStore();
+} else if (global.__ADMIN_STORE__) {
+  // Purge any legacy non-sequential mock tickets to enforce strict KT-VR-XXXXXXX sequential tickets
+  global.__ADMIN_STORE__.verificationRequests = global.__ADMIN_STORE__.verificationRequests.filter(
+    (vr) => vr.id && vr.id.startsWith('KT-VR-')
+  );
 }
 
 export const AdminService = global.__ADMIN_STORE__;

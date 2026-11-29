@@ -34,11 +34,28 @@ export default function AddWorkVoicePage() {
   const [isPaused, setIsPaused] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [speechSupported, setSpeechSupported] = useState(true);
-  const { t, questions, speechLang, currentMeta, translateText } = useLanguage();
+  const { t, questions, speechLang, currentMeta, translateText, language } = useLanguage();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  const RECORDING_DIALECTS = [
+    { code: "gu-IN", label: "ગુજરાતી", flag: "🇮🇳" },
+    { code: "hi-IN", label: "हिन्दी", flag: "🇮🇳" },
+    { code: "en-IN", label: "English", flag: "🇬🇧" },
+    { code: "mr-IN", label: "मराठी", flag: "🇮🇳" },
+    { code: "bn-IN", label: "বাংলা", flag: "🇮🇳" },
+  ];
+
+  const [recordingLang, setRecordingLang] = useState<string>(speechLang || "gu-IN");
+
+  useEffect(() => {
+    if (speechLang) {
+      setRecordingLang(speechLang);
+    }
+  }, [speechLang]);
   
   // Clean Slate: Zero initial mock/dummy data
   const [transcription, setTranscription] = useState("");
+  const [translatedPreview, setTranslatedPreview] = useState("");
   const [isEditingTranscript, setIsEditingTranscript] = useState(false);
   const [micPermissionDenied, setMicPermissionDenied] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -243,12 +260,54 @@ export default function AddWorkVoicePage() {
       mediaRecorder.start(250); // Record chunks every 250ms
 
       // Start live Speech Recognition if supported
-      if (recognitionRef.current) {
+      const SpeechRecognition =
+        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
+      if (SpeechRecognition) {
+        if (recognitionRef.current) {
+          try {
+            recognitionRef.current.abort();
+          } catch {}
+        }
+        const rec = new SpeechRecognition();
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.lang = recordingLang;
+
+        rec.onresult = (event: any) => {
+          let currentTranscript = "";
+          for (let i = 0; i < event.results.length; i++) {
+            currentTranscript += event.results[i][0].transcript + " ";
+          }
+          if (currentTranscript.trim()) {
+            setTranscription(currentTranscript.trim());
+            setValidationError(null);
+          }
+        };
+
+        rec.onerror = (event: any) => {
+          console.warn("Speech recognition error:", event.error);
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            setMicPermissionDenied(true);
+            toast.error("Microphone access was denied. Please allow microphone permissions in your browser.");
+            stopRecording();
+          }
+        };
+
+        rec.onend = () => {
+          if (isRecording && !isPaused) {
+            try {
+              rec.start();
+            } catch {}
+          }
+        };
+
+        recognitionRef.current = rec;
         setTranscription("");
+        setTranslatedPreview("");
         setSeconds(0);
-        recognitionRef.current.lang = speechLang;
         try {
-          recognitionRef.current.start();
+          rec.start();
         } catch {}
       }
 
@@ -358,7 +417,9 @@ export default function AddWorkVoicePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
           transcript: descriptionText,
-          location: locText 
+          location: locText,
+          targetLanguage: language,
+          spokenLanguage: recordingLang
         }),
       });
 
@@ -374,6 +435,9 @@ export default function AddWorkVoicePage() {
       }
 
       if (json.data) {
+        if (json.data.translatedTranscript) {
+          setTranslatedPreview(json.data.translatedTranscript);
+        }
         toast.success("Carpentry work verified! Proceeding to review...");
         if (typeof window !== "undefined") {
           const resolvedEarnings = earnings ? Number(earnings) : (json.data.earnings || 0);
@@ -381,6 +445,7 @@ export default function AddWorkVoicePage() {
             "current_voice_work_record",
             JSON.stringify({
               transcript: descriptionText,
+              translatedTranscript: json.data.translatedTranscript || descriptionText,
               location: locText || json.data.location,
               extraction: {
                 ...json.data,
@@ -465,6 +530,40 @@ export default function AddWorkVoicePage() {
                   <Globe className="w-3.5 h-3.5 text-[#C56317]" />
                   <span>{currentMeta.nativeName} ({currentMeta.name})</span>
                 </div>
+              </div>
+            </div>
+
+            {/* On-Card Voice Input Dialect Switcher */}
+            <div className="p-3 rounded-xl bg-[#FAF5ED]/80 border border-[#E4D5BC] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#103B24] flex items-center gap-1.5">
+                  <Mic className="w-3.5 h-3.5 text-[#C56317]" />
+                  <span>{translateText("Voice Input Language")}</span>
+                </span>
+                <span className="text-[10px] text-[#103B24]/70 font-semibold">
+                  NLP translates into {currentMeta.nativeName}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {RECORDING_DIALECTS.map((d) => (
+                  <button
+                    key={d.code}
+                    type="button"
+                    disabled={isRecording}
+                    onClick={() => {
+                      setRecordingLang(d.code);
+                      toast.info(`Voice dialect set to ${d.label} (${d.code})`);
+                    }}
+                    className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      recordingLang === d.code
+                        ? "bg-[#103B24] text-white shadow-xs scale-105 ring-2 ring-[#CDE447]/50"
+                        : "bg-white border border-[#E4D5BC] text-[#103B24] hover:bg-[#FAF7F2]"
+                    } ${isRecording ? "opacity-60 cursor-not-allowed" : ""}`}
+                  >
+                    <span className="mr-1">{d.flag}</span>
+                    {d.label}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -581,9 +680,20 @@ export default function AddWorkVoicePage() {
                   rows={4}
                 />
               ) : (
-                <p className="text-xs text-[#103B24]/90 leading-relaxed font-sans bg-white/60 p-3 rounded-lg border border-[#E4D5BC]/60 min-h-[60px]">
-                  {transcription || "No voice recorded yet. Tap the green microphone above to start speaking, or click the edit icon to type."}
-                </p>
+                <div className="space-y-2">
+                  <p className="text-xs text-[#103B24]/90 leading-relaxed font-sans bg-white/60 p-3 rounded-lg border border-[#E4D5BC]/60 min-h-[60px]">
+                    {transcription || "No voice recorded yet. Tap the green microphone above to start speaking, or click the edit icon to type."}
+                  </p>
+                  {translatedPreview && (
+                    <div className="p-3 rounded-xl bg-emerald-50/80 border border-emerald-300 text-xs text-emerald-950 space-y-1 shadow-xs animate-in fade-in">
+                      <div className="font-bold flex items-center gap-1.5 text-[11px] text-emerald-800">
+                        <Sparkles className="w-3.5 h-3.5 text-[#C56317]" />
+                        <span>NLP Translated to {currentMeta.nativeName} ({currentMeta.name}):</span>
+                      </div>
+                      <p className="leading-relaxed font-medium">{translatedPreview}</p>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 

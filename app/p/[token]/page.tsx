@@ -13,6 +13,7 @@ import {
 import { Logo } from "@/components/branding/logo";
 import { WorkRecordService } from "@/lib/services/work-record.service";
 import { ProfileService } from "@/lib/services/profile.service";
+import { AuthService } from "@/lib/services/auth.service";
 
 export default async function PublicProfilePage({
   params,
@@ -20,8 +21,65 @@ export default async function PublicProfilePage({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
-  const profile = await ProfileService.getProfile();
-  const records = await WorkRecordService.getAll();
+
+  // Resolve artisan by token / artisanId
+  let resolvedId: string | null = null;
+  const acc = AuthService.getAccountById(token);
+  if (acc) {
+    resolvedId = acc.artisanId;
+  } else {
+    const allWorkers = await ProfileService.getAllWorkers();
+    const matched = allWorkers.find(
+      (w) => w.id.toLowerCase() === token.toLowerCase() || w.user_id.toLowerCase() === token.toLowerCase()
+    );
+    if (matched) {
+      resolvedId = matched.id;
+    } else {
+      try {
+        const { AdminService } = require('@/lib/services/admin.service');
+        const share = AdminService.shareLinks.find((s: any) => s.token.toLowerCase() === token.toLowerCase());
+        if (share) {
+          const w = allWorkers.find((wk) => wk.display_name === share.workerName);
+          if (w) resolvedId = w.id;
+        }
+      } catch {}
+    }
+  }
+
+  if (!resolvedId) {
+    return (
+      <div className="min-h-screen bg-[#F8F1E7] text-[#103B24] flex flex-col justify-between">
+        <header className="p-4 px-6 md:px-12 flex items-center justify-between border-b border-[#E4D5BC] bg-white/70 backdrop-blur-md">
+          <Link href="/">
+            <Logo variant="dark" />
+          </Link>
+        </header>
+
+        <main className="max-w-md mx-auto p-6 text-center space-y-4 my-auto">
+          <div className="w-16 h-16 rounded-3xl bg-amber-100 flex items-center justify-center text-2xl mx-auto shadow-xs">
+            🔍
+          </div>
+          <h1 className="text-xl font-bold text-[#103B24]">Artisan Profile Not Found</h1>
+          <p className="text-xs text-[#103B24]/70">
+            The profile link or QR code you followed ({token}) is either invalid or has expired.
+          </p>
+          <Link
+            href="/"
+            className="inline-block px-5 py-2.5 rounded-xl bg-[#103B24] text-white text-xs font-bold shadow-md hover:bg-[#103B24]/90 transition-all"
+          >
+            Return to Homepage
+          </Link>
+        </main>
+
+        <footer className="p-6 text-center text-xs text-[#103B24]/60 border-t border-[#E4D5BC]">
+          Powered by KaushalTrace • Verified Proof of Work Platform
+        </footer>
+      </div>
+    );
+  }
+
+  const profile = await ProfileService.getProfile(resolvedId);
+  const records = await WorkRecordService.getAll(undefined, undefined, resolvedId);
 
   const totalRecords = records.length;
   const verifiedRecords = records.filter((r) => r.record_status === "verified");
@@ -35,7 +93,7 @@ export default async function PublicProfilePage({
         </Link>
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
           <ShieldCheck className="w-4 h-4 text-emerald-700" />
-          Verified Craftsman Profile
+          {profile.is_verified ? "Verified Artisan Profile" : "Under Admin Review"}
         </span>
       </header>
 
@@ -44,16 +102,27 @@ export default async function PublicProfilePage({
         {/* Hero Card */}
         <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E4D5BC] shadow-lg flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
           <div className="w-24 h-24 rounded-3xl overflow-hidden border-4 border-white shadow-md bg-amber-50 shrink-0 flex items-center justify-center">
-            <span className="text-3xl font-serif text-[#103B24]">🔨</span>
+            {profile.avatar_url ? (
+              <Image
+                src={profile.avatar_url}
+                alt={profile.display_name}
+                width={96}
+                height={96}
+                className="w-full h-full object-cover"
+                unoptimized
+              />
+            ) : (
+              <span className="text-3xl font-serif text-[#103B24]">🔨</span>
+            )}
           </div>
 
           <div className="space-y-2 grow">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24]">
-                {profile.display_name || "Verified Carpenter"}
+                {profile.display_name}
               </h1>
               <span className="px-3 py-1 rounded-full bg-[#103B24] text-[#CDE447] text-xs font-bold self-center sm:self-auto">
-                Carpenter
+                {profile.occupation || "Artisan"}
               </span>
             </div>
 
@@ -63,16 +132,16 @@ export default async function PublicProfilePage({
               </span>
               <span>•</span>
               <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-emerald-700" /> {profile.experience_years || "0"} Years Experience
+                <Calendar className="w-3.5 h-3.5 text-emerald-700" /> {profile.experience_years || "0 Years"} Experience
               </span>
               <span>•</span>
               <span className="flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" /> KaushalTrace Traceable
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" /> ID: {profile.id}
               </span>
             </div>
 
             <p className="text-xs text-[#103B24]/80 leading-relaxed pt-1">
-              {profile.introduction || "Professional carpenter specializing in bespoke solid wood works, repairs, and installations."}
+              {profile.about_me || profile.introduction || `Professional ${profile.occupation} registered on KaushalTrace.`}
             </p>
           </div>
         </div>
@@ -84,11 +153,11 @@ export default async function PublicProfilePage({
             <div className="text-xs text-[#103B24]/70">Documented Projects</div>
           </div>
           <div className="p-4 rounded-2xl bg-white border border-[#E4D5BC] text-center shadow-xs">
-            <div className="text-xl sm:text-2xl font-bold text-[#C56317]">{profile.service_skills?.length || verifiedRecords.length}</div>
+            <div className="text-xl sm:text-2xl font-bold text-[#C56317]">{profile.service_skills?.length || 0}</div>
             <div className="text-xs text-[#103B24]/70">Verified Skills</div>
           </div>
           <div className="p-4 rounded-2xl bg-white border border-[#E4D5BC] text-center shadow-xs">
-            <div className="text-xl sm:text-2xl font-bold text-emerald-700">100%</div>
+            <div className="text-xl sm:text-2xl font-bold text-emerald-700">{profile.is_verified ? "100%" : "Pending"}</div>
             <div className="text-xs text-[#103B24]/70">Authentic Proof</div>
           </div>
         </div>
@@ -98,7 +167,7 @@ export default async function PublicProfilePage({
           <div className="p-6 rounded-3xl bg-white border border-[#E4D5BC] shadow-xs space-y-3">
             <h2 className="text-base font-serif text-[#103B24] flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-              <span>Verified Craft Skills & Specialties</span>
+              <span>Registered Craft Skills & Specialties</span>
             </h2>
             <div className="flex flex-wrap gap-2">
               {profile.service_skills.map((skill: string) => (
@@ -121,7 +190,7 @@ export default async function PublicProfilePage({
             <div className="py-8 rounded-2xl bg-[#FAF5ED]/50 border border-dashed border-[#E4D5BC] text-center space-y-1">
               <Inbox className="w-8 h-8 text-[#103B24]/40 mx-auto" />
               <p className="text-xs font-bold text-[#103B24]">No documented projects yet</p>
-              <p className="text-[11px] text-[#103B24]/60">Projects logged by the craftsman will appear here with proof of work.</p>
+              <p className="text-[11px] text-[#103B24]/60">Projects logged by this craftsman will appear here with authentic proof of work.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

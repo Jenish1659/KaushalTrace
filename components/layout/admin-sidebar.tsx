@@ -28,7 +28,6 @@ export function AdminSidebar() {
     { label: "Workers", href: "/admin/workers", icon: Users },
     { label: "Work Records", href: "/admin/records", icon: Layers },
     { label: "Verification", href: "/admin/verification", icon: ShieldCheck },
-    { label: "Evidence", href: "/admin/evidence", icon: ImageIcon },
     { label: "Skill Catalogue", href: "/admin/skills", icon: BookOpen },
     { label: "Shares", href: "/admin/shares", icon: Share2 },
     { label: "Analytics", href: "/admin/analytics", icon: BarChart2 },

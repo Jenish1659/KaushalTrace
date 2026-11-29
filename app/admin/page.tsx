@@ -462,10 +462,11 @@ export default function AdminDashboardPage() {
                           <div className="flex items-center gap-2.5">
                             <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
                               <Image
-                                src={rec.workerAvatar || "/images/admin/workers/ramesh_yadav.png"}
+                                src={rec.workerAvatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(rec.workerName || "Worker")}`}
                                 alt={rec.workerName}
                                 fill
                                 className="object-cover"
+                                unoptimized
                               />
                             </div>
                             <span className="font-semibold text-[#112419]">{rec.workerName}</span>

@@ -41,70 +41,119 @@ export class ProfileService {
     return global.__SHARED_CARPENTERS__;
   }
 
-  static async getProfile(): Promise<CarpenterProfileExtended> {
+  static async getProfile(artisanId?: string): Promise<CarpenterProfileExtended> {
     const store = this.getWorkersStore();
-    if (store.length === 0) {
-      return {
-        id: 'wp-new',
-        user_id: 'usr-new',
-        display_name: 'Artisan Craftsman',
-        occupation: 'Carpenter',
-        introduction: 'Specializing in furniture making, wood carving, and modular installation. Log your daily projects to build your verified skill profile.',
-        about_me: 'Master Craftsman on KaushalTrace. Dedicated to precision woodworking and clean joinery.',
-        general_location: 'Jaipur, Rajasthan',
-        preferred_language: 'hi',
-        languages: ['Hindi', 'English'],
-        contact_phone: '+91 98000 00000',
-        contact_email: 'artisan@kaushaltrace.in',
-        whatsapp: '+91 98000 00000',
-        experience_years: '3 Years Experience',
-        is_verified: false,
-        profile_visibility: true,
-        contact_visibility: true,
-        completion_pct: 80,
-        profile_strength: 'Under Review',
-        avatar_url: '/images/dashboard/ramesh-avatar.png',
-        recordsCount: 0,
-        skillsCount: 0,
-        profileViews: '0',
-        joinedDate: 'Today',
-        services_offered: ['Furniture Repair', 'Table Assembly', 'Wood Cutting', 'Installation'],
-        service_skills: ['Furniture Repair', 'Table Assembly', 'Wood Cutting'],
-        recent_portfolio: [],
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-    }
-    return { ...store[0] };
-  }
+    const { AuthService } = require('./auth.service');
+    const targetId = artisanId?.trim() || AuthService.getCurrentUser()?.artisanId;
 
-  static async updateProfile(data: Partial<CarpenterProfileExtended>): Promise<CarpenterProfileExtended> {
-    const store = this.getWorkersStore();
-    if (store.length === 0) {
-      const defaultProf = await this.getProfile();
-      store.push({ ...defaultProf, ...data });
-    } else {
-      store[0] = {
-        ...store[0],
-        ...data,
-        updated_at: new Date().toISOString(),
-      };
-    }
+    if (targetId) {
+      const existing = store.find((w) => w.id === targetId || w.user_id === targetId);
+      if (existing) return { ...existing };
 
-    // Synchronize updates immediately with Admin store
-    if (global.__ADMIN_STORE__ && store[0]) {
-      const activeWorker = store[0];
-      const adminWorker = global.__ADMIN_STORE__.workers.find((w) => w.id === activeWorker.id || w.id === 'wp-primary');
-      if (adminWorker) {
-        if (data.display_name) adminWorker.name = data.display_name;
-        if (data.occupation) adminWorker.occupation = data.occupation;
-        if (data.general_location) adminWorker.location = data.general_location;
-        if (data.avatar_url) adminWorker.avatar = data.avatar_url;
-        if (data.is_verified !== undefined) adminWorker.verificationStatus = data.is_verified ? 'Verified' : 'Under Review';
-        if (data.profile_visibility !== undefined) adminWorker.profileStatus = data.profile_visibility ? 'Public' : 'Private';
+      const acc = AuthService.getAccountById(targetId);
+      if (acc) {
+        const newWorker: CarpenterProfileExtended = {
+          id: acc.artisanId,
+          user_id: acc.id,
+          display_name: acc.fullName,
+          occupation: acc.occupation,
+          introduction: `Specializing in ${acc.occupation}. Log your daily projects to build your verified skill profile.`,
+          about_me: acc.bio,
+          general_location: acc.location,
+          preferred_language: 'hi',
+          languages: ['Hindi', 'English'],
+          contact_phone: acc.phone,
+          contact_email: acc.email,
+          whatsapp: acc.phone,
+          experience_years: acc.experience,
+          is_verified: acc.isVerified,
+          profile_visibility: true,
+          contact_visibility: true,
+          completion_pct: 75,
+          profile_strength: acc.isVerified ? 'Verified' : 'Under Review',
+          avatar_url: acc.avatarUrl,
+          recordsCount: 0,
+          skillsCount: acc.skills?.length || 0,
+          profileViews: '0',
+          joinedDate: 'Today',
+          services_offered: acc.skills || [],
+          service_skills: acc.skills || [],
+          recent_portfolio: [],
+          created_at: acc.createdAt,
+          updated_at: new Date().toISOString(),
+        };
+        store.push(newWorker);
+        return { ...newWorker };
       }
     }
 
+    if (store.length > 0) {
+      return { ...store[0] };
+    }
+
+    return {
+      id: 'wp-new',
+      user_id: 'usr-new',
+      display_name: 'Artisan Craftsman',
+      occupation: 'Carpenter',
+      introduction: 'Log your daily projects to build your verified skill profile.',
+      about_me: 'Craftsman on KaushalTrace.',
+      general_location: 'India',
+      preferred_language: 'hi',
+      languages: ['Hindi', 'English'],
+      contact_phone: '',
+      contact_email: '',
+      whatsapp: '',
+      experience_years: '0 Years Experience',
+      is_verified: false,
+      profile_visibility: true,
+      contact_visibility: true,
+      completion_pct: 50,
+      profile_strength: 'New',
+      avatar_url: 'https://api.dicebear.com/7.x/initials/svg?seed=Artisan',
+      recordsCount: 0,
+      skillsCount: 0,
+      profileViews: '0',
+      joinedDate: 'Today',
+      services_offered: [],
+      service_skills: [],
+      recent_portfolio: [],
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+  }
+
+  static async updateProfile(data: Partial<CarpenterProfileExtended>, artisanId?: string): Promise<CarpenterProfileExtended> {
+    const store = this.getWorkersStore();
+    const { AuthService } = require('./auth.service');
+    const targetId = artisanId?.trim() || data.id || AuthService.getCurrentUser()?.artisanId;
+
+    let targetIdx = -1;
+    if (targetId) {
+      targetIdx = store.findIndex((w) => w.id === targetId || w.user_id === targetId);
+    }
+
+    if (targetIdx !== -1) {
+      store[targetIdx] = {
+        ...store[targetIdx],
+        ...data,
+        updated_at: new Date().toISOString(),
+      };
+      return { ...store[targetIdx] };
+    }
+
+    if (store.length === 0) {
+      const defaultProf = await this.getProfile(targetId);
+      const created = { ...defaultProf, ...data };
+      store.push(created);
+      return { ...created };
+    }
+
+    store[0] = {
+      ...store[0],
+      ...data,
+      updated_at: new Date().toISOString(),
+    };
     return { ...store[0] };
   }
 
@@ -115,18 +164,18 @@ export class ProfileService {
   static async registerWorker(data: Partial<CarpenterProfileExtended> & { fullName?: string; phone?: string; email?: string; skills?: string[] }): Promise<CarpenterProfileExtended> {
     const store = this.getWorkersStore();
     const rawSkills = data.service_skills || data.skills;
-    const claimedSkills = rawSkills && rawSkills.length > 0
-      ? rawSkills
-      : ['Table Assembly', 'Furniture Repair', 'Wood Cutting', 'Installation'];
+    const claimedSkills = Array.isArray(rawSkills) ? rawSkills : [];
 
     const displayName = data.display_name || data.fullName || 'New Artisan';
     const phone = data.contact_phone || data.phone || '';
     const email = data.contact_email || data.email || '';
-    const loc = data.general_location || (data as any).city ? `${(data as any).city}, ${(data as any).state || 'India'}` : 'Rajasthan, India';
+    const loc = data.general_location
+      ? data.general_location
+      : ((data as any).city ? `${(data as any).city}, ${(data as any).state || 'India'}` : 'India');
 
     const newWorker: CarpenterProfileExtended = {
-      id: `WR-${Math.floor(10000 + Math.random() * 90000)}`,
-      user_id: `usr-${Date.now()}`,
+      id: data.id || `WR-${Math.floor(10000 + Math.random() * 90000)}`,
+      user_id: data.user_id || `usr-${Date.now()}`,
       display_name: displayName,
       occupation: data.occupation || 'Carpenter',
       introduction: data.introduction || (data as any).bio || `Artisan craftsman registered on KaushalTrace. Specializing in ${claimedSkills.join(', ')}.`,
@@ -142,7 +191,7 @@ export class ProfileService {
       contact_visibility: true,
       completion_pct: 85,
       profile_strength: 'Under Review',
-      avatar_url: data.avatar_url || '/images/dashboard/ramesh-avatar.png',
+      avatar_url: data.avatar_url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(data.display_name || 'Artisan')}`,
       recordsCount: 0,
       skillsCount: claimedSkills.length,
       profileViews: '0',
@@ -163,7 +212,7 @@ export class ProfileService {
         id: newWorker.id,
         workerId: newWorker.id,
         name: newWorker.display_name,
-        avatar: newWorker.avatar_url || '/images/dashboard/ramesh-avatar.png',
+        avatar: newWorker.avatar_url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(newWorker.display_name)}`,
         language: newWorker.preferred_language === 'hi' ? 'Hindi' : 'English',
         occupation: newWorker.occupation,
         joinedDate: 'Just now',
@@ -178,32 +227,7 @@ export class ProfileService {
         ],
       });
 
-      // Automatically dispatch real Verification Request to Admin Verification Queue
-      AdminService.verificationRequests.unshift({
-        id: `VR-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`,
-        recordId: newWorker.id,
-        workerName: newWorker.display_name,
-        workerId: newWorker.id,
-        workerAvatar: newWorker.avatar_url || '/images/dashboard/ramesh-avatar.png',
-        location: newWorker.general_location || 'Rajasthan',
-        memberSince: 'Today',
-        skillBeingVerified: claimedSkills[0] || newWorker.occupation || 'Carpentry',
-        claimedSkills: claimedSkills,
-        skillLevel: 'Skilled',
-        sourceStatus: 'Signup Verification',
-        sourceDetails: `Initial artisan registration claiming ${claimedSkills.length} craft skills.`,
-        submittedAgo: 'Just now',
-        status: 'Pending Review',
-        evidencePhotos: [],
-        evidencePdfs: [],
-        checklist: [
-          { id: 'c1', label: 'Artisan identity and phone confirmed', checked: true },
-          { id: 'c2', label: 'Primary trade and craft skills selected', checked: true },
-          { id: 'c3', label: 'Initial profile information complete', checked: true },
-          { id: 'c4', label: 'Ready for admin verification approval', checked: false },
-        ],
-        reviewerComments: '',
-      });
+      // Worker is added to Admin store. Verification Request ticket will be created via AdminService.createVerificationRequest()
     } catch (e) {
       console.error('Failed to sync registered worker with AdminService:', e);
     }
@@ -213,7 +237,7 @@ export class ProfileService {
 
   static async verifyWorker(id: string, isVerified: boolean): Promise<CarpenterProfileExtended | null> {
     const store = this.getWorkersStore();
-    const worker = store.find((w) => w.id === id || (id === 'wp-primary' && w.id === store[0]?.id));
+    const worker = store.find((w) => w.id === id || w.user_id === id || (id === 'wp-primary' && w.id === store[0]?.id)) || store[0];
     if (worker) {
       worker.is_verified = isVerified;
       worker.profile_strength = isVerified ? 'Verified Craftsman' : 'Under Review';
@@ -264,11 +288,20 @@ export class ProfileService {
   }
 
   static async deleteWorker(id: string): Promise<boolean> {
+    if (!id) return false;
+    const cleanId = id.trim().toLowerCase();
     const store = this.getWorkersStore();
     const initialLen = store.length;
-    global.__SHARED_CARPENTERS__ = store.filter((w) => w.id !== id);
+    global.__SHARED_CARPENTERS__ = store.filter(
+      (w) =>
+        w.id?.toLowerCase() !== cleanId &&
+        w.user_id?.toLowerCase() !== cleanId &&
+        w.contact_email?.toLowerCase() !== cleanId
+    );
     if (global.__ADMIN_STORE__) {
-      global.__ADMIN_STORE__.workers = global.__ADMIN_STORE__.workers.filter((w) => w.id !== id);
+      global.__ADMIN_STORE__.workers = global.__ADMIN_STORE__.workers.filter(
+        (w) => w.id?.toLowerCase() !== cleanId && w.workerId?.toLowerCase() !== cleanId
+      );
     }
     return (global.__SHARED_CARPENTERS__?.length ?? 0) < initialLen;
   }

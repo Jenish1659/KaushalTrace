@@ -16,6 +16,7 @@ export interface ArtisanAccount {
   location: string;
   skills: string[];
   bio: string;
+  age?: number;
   role: 'worker' | 'admin';
   isVerified: boolean;
   avatarUrl: string;
@@ -53,6 +54,7 @@ class AuthDataStore {
     city?: string;
     state?: string;
     skills?: string[];
+    age?: number;
     bio?: string;
   }): ArtisanAccount {
     const existing = this.accounts.find(
@@ -66,9 +68,7 @@ class AuthDataStore {
     const city = data.city?.trim() || 'Jaipur';
     const state = data.state?.trim() || 'Rajasthan';
     const location = `${city}, ${state}`;
-    const skills = data.skills && data.skills.length > 0 
-      ? data.skills 
-      : ['Table Assembly', 'Furniture Repair', 'Wood Cutting', 'Installation'];
+    const skills = Array.isArray(data.skills) ? data.skills : [];
 
     const newAccount: ArtisanAccount = {
       id: `usr-${Date.now()}`,
@@ -83,6 +83,7 @@ class AuthDataStore {
       city,
       state,
       location,
+      age: data.age,
       skills,
       bio: data.bio?.trim() || `Professional ${data.occupation || 'Carpenter'} based in ${location}.`,
       role: 'worker',
@@ -134,22 +135,62 @@ class AuthDataStore {
     return found;
   }
 
-  public getCurrentUser(): ArtisanAccount | null {
-    if (!this.currentSessionId) {
-      // If accounts exist, default to the latest registered one
-      if (this.accounts.length > 0) {
-        this.currentSessionId = this.accounts[0].artisanId;
-        return this.accounts[0];
-      }
-      return null;
+  public getCurrentUser(sessionToken?: string): ArtisanAccount | null {
+    const token = sessionToken?.trim() || this.currentSessionId;
+    if (token) {
+      const found = this.accounts.find((a) => a.artisanId === token || a.id === token);
+      if (found) return found;
     }
-    return this.accounts.find((a) => a.artisanId === this.currentSessionId) || null;
+    return null;
+  }
+
+  public getAccountById(id: string): ArtisanAccount | null {
+    if (!id) return null;
+    const cleanId = id.trim().toLowerCase();
+    return (
+      this.accounts.find(
+        (a) =>
+          a.artisanId.toLowerCase() === cleanId ||
+          a.id.toLowerCase() === cleanId ||
+          a.numericId.toLowerCase() === cleanId ||
+          a.email.toLowerCase() === cleanId
+      ) || null
+    );
   }
 
   public setCurrentSession(artisanId: string): boolean {
     const found = this.accounts.find((a) => a.artisanId === artisanId);
     if (found) {
       this.currentSessionId = found.artisanId;
+      return true;
+    }
+    return false;
+  }
+
+  public verifyAccount(artisanId: string, isVerified: boolean = true): ArtisanAccount | null {
+    const acc = this.accounts.find((a) => a.artisanId === artisanId || a.id === artisanId);
+    if (acc) {
+      acc.isVerified = isVerified;
+      return acc;
+    }
+    return null;
+  }
+
+  public deleteAccount(artisanId: string): boolean {
+    if (!artisanId) return false;
+    const cleanId = artisanId.trim().toLowerCase();
+    const idx = this.accounts.findIndex(
+      (a) =>
+        a.artisanId.toLowerCase() === cleanId ||
+        a.id.toLowerCase() === cleanId ||
+        a.numericId.toLowerCase() === cleanId ||
+        a.email.toLowerCase() === cleanId
+    );
+    if (idx !== -1) {
+      const removed = this.accounts.splice(idx, 1)[0];
+      if (this.currentSessionId && (this.currentSessionId.toLowerCase() === cleanId || this.currentSessionId === removed.artisanId)) {
+        this.currentSessionId = null;
+      }
       return true;
     }
     return false;

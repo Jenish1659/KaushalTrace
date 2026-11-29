@@ -229,7 +229,23 @@ export function LanguageProvider({
 export function useLanguage() {
   const context = useContext(LanguageContext);
   if (!context) {
-    throw new Error("useLanguage must be used within a LanguageProvider");
+    return {
+      language: "en" as SupportedLanguage,
+      setLanguage: () => {},
+      speechLang: "en-IN",
+      currentMeta: SUPPORTED_LANGUAGES[0],
+      t: (key: any) => String(key),
+      translateText: (text: string) => lookupPhrase(text, "en"),
+      questions: TRANSLATIONS.en.questions,
+      hasSelectedLanguage: true,
+      setHasSelectedLanguage: () => {},
+    };
   }
-  return context;
+  return {
+    ...context,
+    translateText:
+      typeof context.translateText === "function"
+        ? context.translateText
+        : (text: string) => lookupPhrase(text, context.language || "en"),
+  };
 }

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { 
   Mic, 
   PlusCircle, 
@@ -19,7 +20,18 @@ import {
   BarChart3,
   Target,
   MessageSquare,
-  MoreHorizontal
+  MoreHorizontal,
+  User,
+  ShieldCheck,
+  Trash2,
+  AlertOctagon,
+  X,
+  Loader2,
+  Lock,
+  Unlock,
+  Sparkles,
+  RefreshCw,
+  Mail
 } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -29,6 +41,10 @@ interface WorkerDashboardStats {
   fullName: string;
   avatarUrl: string;
   occupation: string;
+  isVerified?: boolean;
+  artisanId?: string;
+  email?: string;
+  phone?: string;
   totalEarnings: number;
   recordsCount: number;
   verifiedSkillsCount: number;
@@ -40,11 +56,12 @@ interface WorkerDashboardStats {
 }
 
 export default function WorkerDashboardPage() {
+  const router = useRouter();
   const { translateText } = useLanguage();
   const [stats, setStats] = useState<WorkerDashboardStats>({
     profileName: "Artisan",
     fullName: "Artisan Profile",
-    avatarUrl: "/images/dashboard/ramesh-avatar.png",
+    avatarUrl: "https://api.dicebear.com/7.x/initials/svg?seed=Artisan",
     occupation: "Carpenter",
     totalEarnings: 0,
     recordsCount: 0,
@@ -65,31 +82,102 @@ export default function WorkerDashboardPage() {
   const [timeRange, setTimeRange] = useState("Last 6 Months");
   const [showTimeDropdown, setShowTimeDropdown] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [unlockCelebrating, setUnlockCelebrating] = useState(false);
 
-  const loadStats = async () => {
+  const loadStats = async (isManualCheck = false) => {
+    if (isManualCheck) setCheckingStatus(true);
     try {
-      const res = await fetch("/api/worker/stats");
+      let queryParam = "";
+      if (typeof window !== "undefined") {
+        const sessionRaw = sessionStorage.getItem("kt_user_session") || localStorage.getItem("kt_user_session");
+        if (sessionRaw) {
+          try {
+            const parsed = JSON.parse(sessionRaw);
+            if (parsed.artisanId) {
+              queryParam = `?artisanId=${encodeURIComponent(parsed.artisanId)}`;
+            }
+          } catch {}
+        }
+      }
+
+      const res = await fetch(`/api/worker/stats${queryParam}`);
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data) {
-          setStats({
+          const newData = {
             ...json.data,
             activeProjects: json.data.activeProjects || [],
             upcomingAppointments: json.data.upcomingAppointments || [],
             recentMessages: json.data.recentMessages || [],
-          });
+          };
+          setStats(newData);
+
+          if (isManualCheck) {
+            if (newData.isVerified) {
+              toast.success(translateText("Your account has been approved by the higher authority!"));
+            } else {
+              toast.info(translateText("Your account is still under review. We will notify you via email once approved."));
+            }
+          }
         }
       }
     } catch (err) {
       console.warn("Failed to load worker stats:", err);
+      if (isManualCheck) toast.error("Could not refresh status right now.");
     } finally {
       setLoading(false);
+      if (isManualCheck) setCheckingStatus(false);
     }
   };
 
   useEffect(() => {
+    // 1. Check session existence. If browser was closed and session expired, redirect to /login
+    if (typeof window !== "undefined") {
+      const stored = sessionStorage.getItem("kt_user_session") || localStorage.getItem("kt_user_session");
+      const hasCookie = document.cookie.includes("kt_artisan_session=");
+      if (!stored && !hasCookie) {
+        router.replace("/login");
+        return;
+      }
+
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          setStats((prev) => ({
+            ...prev,
+            profileName: parsed.fullName?.split(" ")[0] || parsed.display_name?.split(" ")[0] || prev.profileName,
+            fullName: parsed.fullName || parsed.display_name || prev.fullName,
+            artisanId: parsed.artisanId || prev.artisanId,
+            occupation: parsed.occupation || prev.occupation,
+            email: parsed.email || prev.email,
+            phone: parsed.phone || prev.phone,
+            isVerified: parsed.isVerified !== undefined ? !!parsed.isVerified : prev.isVerified,
+            avatarUrl: parsed.avatarUrl || prev.avatarUrl,
+          }));
+        } catch {}
+      }
+    }
+    // 2. Fetch live database state
     loadStats();
-  }, []);
+  }, [router]);
+
+  useEffect(() => {
+    if (stats.isVerified && stats.artisanId) {
+      const storageKey = `kt_celebrated_${stats.artisanId}`;
+      if (typeof window !== "undefined" && !sessionStorage.getItem(storageKey)) {
+        sessionStorage.setItem(storageKey, "true");
+        setUnlockCelebrating(true);
+        toast.success(translateText("🎉 Congratulations! Your dashboard has been unlocked!"), {
+          duration: 4000,
+        });
+        const timer = setTimeout(() => {
+          setUnlockCelebrating(false);
+        }, 3200);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [stats.isVerified, stats.artisanId]);
 
   const toggleMessageRead = (id: string) => {
     setStats((prev) => ({
@@ -100,9 +188,188 @@ export default function WorkerDashboardPage() {
     }));
   };
 
+  // Delete Account Modal State
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteReason, setDeleteReason] = useState("");
+  const [deleteOtherReason, setDeleteOtherReason] = useState("");
+  const [deleteConfirmationPhrase, setDeleteConfirmationPhrase] = useState("");
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmationPhrase.trim().toLowerCase() !== "delete my account") {
+      toast.error('You must type exactly "delete my account" to confirm.');
+      return;
+    }
+    const finalReason = deleteReason === "Other" ? (deleteOtherReason.trim() || "Other reason") : deleteReason;
+    if (!finalReason) {
+      toast.error("Please select a reason for deleting your account.");
+      return;
+    }
+
+    setIsDeletingAccount(true);
+    toast.loading("Deleting your artisan account and records...", { id: "delete-account" });
+
+    try {
+      const res = await fetch("/api/auth/delete-account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reason: finalReason,
+          confirmationPhrase: deleteConfirmationPhrase.trim(),
+        }),
+      });
+
+      const json = await res.json();
+      toast.dismiss("delete-account");
+
+      if (!res.ok || !json.success) {
+        toast.error(json.error || "Failed to delete account. Please try again.");
+        setIsDeletingAccount(false);
+        return;
+      }
+
+      toast.success("Your account has been deleted permanently.");
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("kt_user_session");
+        sessionStorage.clear();
+        setTimeout(() => {
+          window.location.href = "/signup";
+        }, 800);
+      }
+    } catch (err: any) {
+      toast.dismiss("delete-account");
+      toast.error("Network error while deleting account.");
+      setIsDeletingAccount(false);
+    }
+  };
+
   return (
     <div className="space-y-5 sm:space-y-6 max-w-[1520px] mx-auto pb-8">
-      {/* 1. Hero Welcome Banner */}
+      {/* PURE LOCKED DASHBOARD STATE (Shown ONLY when !stats.isVerified) */}
+      {!stats.isVerified ? (
+        <section className="min-h-[72vh] flex flex-col items-center justify-center py-6 px-2">
+          <div className="w-full max-w-2xl bg-white rounded-3xl border-2 border-[#E8DEC8] shadow-xl overflow-hidden animate-kt-scale-in">
+            {/* Top Amber Lock Header */}
+            <div className="bg-linear-to-r from-[#103B24] via-[#154d2f] to-[#103B24] p-6 sm:p-7 text-center text-white relative overflow-hidden">
+              <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#CDE447_1px,transparent_1px)] [background-size:16px_16px]" />
+              <div className="relative z-10 flex flex-col items-center space-y-3">
+                <div className="w-16 h-16 rounded-2xl bg-[#C56317]/25 border-2 border-[#C56317] flex items-center justify-center text-[#CDE447] shadow-lg animate-kt-lock-shake">
+                  <Lock className="w-8 h-8 text-[#CDE447]" />
+                </div>
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                  <span>{translateText("Status: Under Review")}</span>
+                </div>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white max-w-lg">
+                  {translateText("Your account is under review of higher authority")}
+                </h1>
+              </div>
+            </div>
+
+            {/* Core Message Body */}
+            <div className="p-6 sm:p-8 space-y-6">
+              <div className="p-5 rounded-2xl bg-[#FAF5ED] border border-[#E8DEC8] space-y-2.5 text-center sm:text-left">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-[#103B24]/10 text-[#103B24] flex items-center justify-center shrink-0 mt-0.5">
+                    <Clock className="w-5 h-5 text-[#C56317]" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <h3 className="text-sm font-bold text-[#103B24]">
+                      {translateText("Account Verification in Progress")}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#103B24]/90 leading-relaxed font-semibold">
+                      {translateText("your account is under reviewe of higher autority and it will be opens within 24 hours and we will send u email when your account will be unloacked the email is sended at the registed account")}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Artisan Registration Details Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="p-3.5 rounded-2xl bg-[#F9F7F2] border border-[#E8DEC8] flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-white border border-[#E8DEC8] flex items-center justify-center text-[#103B24] shrink-0">
+                    <User className="w-4 h-4" />
+                  </div>
+                  <div className="truncate">
+                    <span className="text-[10px] text-[#103B24]/60 block font-semibold">{translateText("Artisan ID")}</span>
+                    <span className="font-mono font-bold text-[#103B24]">{stats.artisanId || "KT-ART-0000001"}</span>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-2xl bg-[#F9F7F2] border border-[#E8DEC8] flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-white border border-[#E8DEC8] flex items-center justify-center text-[#C56317] shrink-0">
+                    <Mail className="w-4 h-4" />
+                  </div>
+                  <div className="truncate">
+                    <span className="text-[10px] text-[#103B24]/60 block font-semibold">{translateText("Registered Email")}</span>
+                    <span className="font-mono font-bold text-[#103B24] truncate block">{stats.email || "artisan@gmail.com"}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Customer Care Email Direct Banner */}
+              <div className="p-3.5 rounded-2xl bg-[#EDF5F0] border border-[#103B24]/20 flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-lg">✉️</span>
+                  <div>
+                    <span className="font-bold text-[#103B24] block">{translateText("Customer Care Support")}</span>
+                    <a href="mailto:kaushaltrace@gmail.com" className="font-mono text-[#103B24] hover:underline font-semibold">
+                      kaushaltrace@gmail.com
+                    </a>
+                  </div>
+                </div>
+                <span className="text-[11px] text-[#103B24]/70 hidden sm:inline-block">24/7 Support</span>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => loadStats(true)}
+                  disabled={checkingStatus}
+                  className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#103B24] hover:bg-[#0c2e1c] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-98 cursor-pointer disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 text-[#CDE447] ${checkingStatus ? "animate-spin" : ""}`} />
+                  <span>{checkingStatus ? translateText("Checking Status...") : translateText("Check Verification Status")}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteModal(true)}
+                  className="w-full sm:w-auto px-4 py-3 rounded-2xl border border-rose-200 text-rose-700 hover:bg-rose-50 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{translateText("Delete My Account")}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+        /* ACTIVE UNLOCKED DASHBOARD (Rendered ONLY when stats.isVerified === true) */
+        <>
+          {/* Unlock Celebration Overlay */}
+          {unlockCelebrating && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-kt-fade-in pointer-events-none">
+              <div className="relative text-center p-8 max-w-md mx-4 bg-[#103B24] rounded-3xl border-2 border-[#CDE447] shadow-2xl text-white animate-kt-unlock-burst">
+                <div className="w-20 h-20 mx-auto rounded-3xl bg-[#CDE447] text-[#103B24] flex items-center justify-center shadow-lg animate-kt-lock-spring mb-4">
+                  <Unlock className="w-10 h-10" />
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#CDE447]/20 text-[#CDE447] text-xs font-bold mb-2">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{translateText("Verified & Approved")}</span>
+                </div>
+                <h2 className="text-2xl font-bold tracking-tight text-white mb-2">
+                  {translateText("Dashboard Unlocked!")}
+                </h2>
+                <p className="text-xs text-white/80 leading-relaxed">
+                  {translateText("Your craftsmanship profile is officially verified. Welcome to your KaushalTrace artisan portal!")}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* 1. Hero Welcome Banner */}
       <section className="relative overflow-hidden rounded-3xl bg-linear-to-r from-[#FAF5ED] via-[#F8F1E7] to-[#E9DCB8] border border-[#E8DEC8] shadow-xs min-h-[155px]">
         {/* Left Text & CTA Buttons with ample right-hand clearance */}
         <div className="relative z-10 p-5 sm:p-7 max-w-[440px] flex flex-col justify-center space-y-2.5">
@@ -624,6 +891,156 @@ export default function WorkerDashboardPage() {
           </div>
         </div>
       </section>
+
+      {/* Account Deletion & Danger Zone Card */}
+      <section className="p-5 sm:p-6 rounded-2xl bg-rose-50/50 border border-rose-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+            <Trash2 className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-bold text-sm text-rose-950">Carpenter Account Settings</h4>
+            <p className="text-xs text-rose-800/80">
+              Need to close or permanently delete your artisan account? This will wipe your profile and records.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowDeleteModal(true)}
+          className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer shrink-0"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+          <span>Delete Account</span>
+        </button>
+      </section>
+        </>
+      )}
+
+      {/* Interactive Account Deletion Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl border border-rose-200 max-w-lg w-full p-6 shadow-2xl space-y-5">
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <AlertOctagon className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-lg font-bold text-rose-950">Delete Artisan Account?</h3>
+                  <p className="text-xs text-[#103B24]/70">This action is permanent and cannot be undone.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setDeleteConfirmationPhrase("");
+                  setDeleteReason("");
+                }}
+                className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs">
+              {/* Reason Selector */}
+              <div className="space-y-1.5">
+                <label className="block font-bold text-[#103B24]">
+                  Why are you deleting your account? *
+                </label>
+                <select
+                  value={deleteReason}
+                  onChange={(e) => setDeleteReason(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-[#E8DEC8] bg-[#FAF5ED]/50 text-xs font-medium text-[#103B24] focus:outline-hidden focus:ring-1 focus:ring-rose-500"
+                  required
+                >
+                  <option value="">-- Please select a reason --</option>
+                  <option value="Not enough work / opportunities">Not enough carpentry work or client opportunities</option>
+                  <option value="Switching to another platform">Switching to another platform or tool</option>
+                  <option value="Taking a break from carpentry">Taking a break or leaving carpentry craft</option>
+                  <option value="Platform difficult to use">Platform or voice assistant was difficult to use</option>
+                  <option value="Privacy and data removal">Privacy concerns / want to remove personal data</option>
+                  <option value="Creating a new account">Creating a fresh new account</option>
+                  <option value="Other">Other reason</option>
+                </select>
+              </div>
+
+              {deleteReason === "Other" && (
+                <div className="space-y-1">
+                  <label className="block font-bold text-[#103B24]">
+                    Please specify your reason:
+                  </label>
+                  <input
+                    type="text"
+                    value={deleteOtherReason}
+                    onChange={(e) => setDeleteOtherReason(e.target.value)}
+                    placeholder="Tell us why you are leaving..."
+                    className="w-full px-3 py-2 rounded-xl border border-[#E8DEC8] text-xs text-[#103B24] focus:outline-hidden focus:ring-1 focus:ring-rose-500"
+                  />
+                </div>
+              )}
+
+              {/* Exact Text Verification Safeguard */}
+              <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+                <p className="font-bold text-rose-950 text-xs">
+                  Confirmation Verification Safeguard:
+                </p>
+                <p className="text-[11px] text-rose-800 leading-relaxed">
+                  To confirm permanent deletion, please type <strong className="font-mono text-rose-900 bg-rose-200/60 px-1 py-0.5 rounded">delete my account</strong> below:
+                </p>
+                <input
+                  type="text"
+                  value={deleteConfirmationPhrase}
+                  onChange={(e) => setDeleteConfirmationPhrase(e.target.value)}
+                  placeholder="delete my account"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-rose-300 bg-white text-xs font-mono font-bold text-rose-900 focus:outline-hidden focus:ring-2 focus:ring-rose-500"
+                  autoComplete="off"
+                />
+              </div>
+            </div>
+
+            {/* Modal Actions */}
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setDeleteConfirmationPhrase("");
+                  setDeleteReason("");
+                }}
+                disabled={isDeletingAccount}
+                className="px-4 py-2.5 rounded-xl border border-[#E8DEC8] hover:bg-[#FAF5ED] text-xs font-semibold text-[#103B24] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                disabled={
+                  isDeletingAccount ||
+                  !deleteReason ||
+                  deleteConfirmationPhrase.trim().toLowerCase() !== "delete my account"
+                }
+                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                {isDeletingAccount ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-white" />
+                    <span>Deleting Permanently...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4 text-white" />
+                    <span>Permanently Delete My Account</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -20,22 +20,30 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/branding/logo";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { lookupPhrase } from "@/lib/i18n/phrase-dictionary";
 
 export function WorkerSidebar() {
   const pathname = usePathname();
-  const { translateText } = useLanguage();
+  const langContext = useLanguage();
+  const translateText = (text: string) => {
+    if (typeof langContext?.translateText === "function") {
+      return langContext.translateText(text);
+    }
+    return lookupPhrase(text, langContext?.language || "en");
+  };
+  const translate = translateText;
 
   const navItems = [
     { label: translateText("Dashboard"), href: "/dashboard", icon: Home },
-    { label: translateText("Add Work"), href: "/voice", icon: Mic },
-    { label: translateText("My Work"), href: "/records", icon: Layers },
-    { label: translateText("My Skills"), href: "/skills", icon: Hammer },
-    { label: translateText("SkillTrace"), href: "/skilltrace", icon: Network },
-    { label: translateText("My Evidence"), href: "/evidence", icon: ImageIcon },
-    { label: translateText("My Profile"), href: "/profile", icon: User },
-    { label: translateText("Share Profile"), href: "/share", icon: QrCode },
-    { label: translateText("Settings"), href: "/settings", icon: Settings },
-    { label: translateText("Help"), href: "/help", icon: HelpCircle },
+    { label: translate("Add Work"), href: "/voice", icon: Mic },
+    { label: translate("My Work"), href: "/records", icon: Layers },
+    { label: translate("My Skills"), href: "/skills", icon: Hammer },
+    { label: translate("SkillTrace"), href: "/skilltrace", icon: Network },
+    { label: translate("My Evidence"), href: "/evidence", icon: ImageIcon },
+    { label: translate("My Profile"), href: "/profile", icon: User },
+    { label: translate("Share Profile"), href: "/share", icon: QrCode },
+    { label: translate("Settings"), href: "/settings", icon: Settings },
+    { label: translate("Help"), href: "/help", icon: HelpCircle },
   ];
 
   return (
@@ -97,13 +105,24 @@ export function WorkerSidebar() {
         </div>
 
         {/* Logout button */}
-        <Link
-          href="/login"
-          className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
+        <button
+          onClick={async () => {
+            try {
+              await fetch("/api/auth/logout", { method: "POST" });
+            } catch {}
+            if (typeof window !== "undefined") {
+              sessionStorage.removeItem("kt_user_session");
+              localStorage.removeItem("kt_user_session");
+              document.cookie = "kt_artisan_session=; path=/; max-age=0;";
+              document.cookie = "kt_user_id=; path=/; max-age=0;";
+              window.location.href = "/login";
+            }
+          }}
+          className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors cursor-pointer text-left"
         >
           <LogOut className="w-4 h-4" />
           <span>{translateText("Logout")}</span>
-        </Link>
+        </button>
       </div>
     </aside>
   );

@@ -51,18 +51,8 @@ export default function WorkerProfilePage() {
     email: "",
     whatsapp: "",
     languages: "English, Hindi",
-    services: [
-      { name: "Furniture Repair", icon: Armchair },
-      { name: "Table Assembly", icon: Hammer },
-      { name: "Wood Cutting", icon: Scissors },
-      { name: "Installation", icon: Wrench },
-    ],
-    skills: [
-      "Furniture Repair",
-      "Table Assembly",
-      "Wood Cutting",
-      "Installation",
-    ],
+    services: [] as Array<{ name: string; icon: any }>,
+    skills: [] as string[],
     portfolio: [] as Array<{ id: string; title: string; image: string }>,
     visibility: true,
     completion: 85,
@@ -72,6 +62,63 @@ export default function WorkerProfilePage() {
   // Modal edit states
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [tempData, setTempData] = useState<any>({});
+  const [showSkillManagerModal, setShowSkillManagerModal] = useState(false);
+  const [newSkillToAdd, setNewSkillToAdd] = useState("");
+
+  const handleRemoveSkill = async (skillToRemove: string) => {
+    const updated = profile.skills.filter((s) => s !== skillToRemove);
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ service_skills: updated, services_offered: updated }),
+      });
+      if (res.ok) {
+        setProfile((prev) => ({
+          ...prev,
+          skills: updated,
+          services: updated.map((s) => ({ name: s, icon: Hammer })),
+        }));
+        toast.success(`Removed "${skillToRemove}".`);
+      }
+    } catch {
+      toast.error("Failed to remove skill.");
+    }
+  };
+
+  const handleAddNewSkill = async () => {
+    const trimmed = newSkillToAdd.trim();
+    if (!trimmed) {
+      toast.error("Please enter a skill name.");
+      return;
+    }
+    if (profile.skills.some((s) => s.toLowerCase() === trimmed.toLowerCase())) {
+      toast.info(`"${trimmed}" is already added.`);
+      return;
+    }
+    const updated = [...profile.skills, trimmed];
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ service_skills: updated, services_offered: updated }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        toast.error(json.error || "Failed to add skill.");
+        return;
+      }
+      setProfile((prev) => ({
+        ...prev,
+        skills: updated,
+        services: updated.map((s) => ({ name: s, icon: Hammer })),
+      }));
+      setNewSkillToAdd("");
+      toast.success(`Skill "${trimmed}" added successfully!`);
+    } catch {
+      toast.error("Failed to add skill.");
+    }
+  };
 
   useEffect(() => {
     // 1. Try local session first for instant responsiveness
@@ -114,7 +161,11 @@ export default function WorkerProfilePage() {
               location: json.data.general_location || prev.location,
               experience: json.data.experience_years || prev.experience,
               avatar: json.data.avatar_url || prev.avatar,
-              skills: json.data.service_skills && json.data.service_skills.length > 0 ? json.data.service_skills : prev.skills,
+              skills: Array.isArray(json.data.service_skills) ? json.data.service_skills : (Array.isArray(prev.skills) ? prev.skills : []),
+              services: (Array.isArray(json.data.service_skills) ? json.data.service_skills : []).map((sk: string) => ({
+                name: sk,
+                icon: Hammer,
+              })),
               portfolio: json.data.recent_portfolio || [],
             }));
           }
@@ -468,8 +519,9 @@ export default function WorkerProfilePage() {
               <h3 className="font-bold text-sm text-[#103B24]">Service Skills <span className="text-xs text-[#103B24]/60 font-normal">(Your Key Skills)</span></h3>
               <button
                 type="button"
-                onClick={() => toast.info("Managing key trade skills...")}
+                onClick={() => setShowSkillManagerModal(true)}
                 className="p-1 rounded-full text-gray-400 hover:text-[#103B24] cursor-pointer"
+                title="Manage Key Skills"
               >
                 <Edit3 className="w-4 h-4 text-[#166534]" />
               </button>
@@ -832,6 +884,96 @@ export default function WorkerProfilePage() {
               >
                 <Save className="w-3.5 h-3.5" />
                 Apply Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Skill Manager Modal */}
+      {showSkillManagerModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[#E8DEC8] space-y-5">
+            <div className="flex items-center justify-between border-b border-[#E8DEC8] pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8] flex items-center justify-center text-[#103B24]">
+                  <Hammer className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-base text-[#103B24]">Manage Key Skills</h3>
+                  <p className="text-xs text-[#103B24]/70">Add or remove skills displayed on your artisan profile.</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSkillManagerModal(false)}
+                className="p-1 rounded-full text-gray-400 hover:text-gray-700 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Current Skills list */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-[#103B24] block">Your Current Trade Skills:</label>
+              <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-2 bg-[#FAF5ED] rounded-2xl border border-[#E8DEC8]">
+                {profile.skills.length === 0 ? (
+                  <p className="text-xs text-[#103B24]/60 italic p-2">No skills added yet. Add your trade skills below.</p>
+                ) : (
+                  profile.skills.map((sk) => (
+                    <span
+                      key={sk}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E8DEC8] text-[#103B24] text-xs font-semibold shadow-2xs"
+                    >
+                      <span>{sk}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveSkill(sk)}
+                        className="text-gray-400 hover:text-rose-600 cursor-pointer font-bold ml-1 text-sm"
+                        title="Remove Skill"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* Add New Skill Input */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-[#103B24] block">Add New Skill:</label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  placeholder="e.g. Wood Carving, Wardrobe Assembly..."
+                  value={newSkillToAdd}
+                  onChange={(e) => setNewSkillToAdd(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAddNewSkill();
+                    }
+                  }}
+                  className="grow px-3.5 py-2.5 rounded-xl border border-[#E8DEC8] text-xs text-[#103B24] bg-white focus:outline-none focus:border-[#103B24]"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddNewSkill}
+                  className="px-4 py-2.5 rounded-xl bg-[#103B24] hover:bg-[#0c2e1c] text-white text-xs font-bold shadow-xs transition-colors shrink-0 cursor-pointer"
+                >
+                  Add Skill
+                </button>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-[#E8DEC8] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowSkillManagerModal(false)}
+                className="px-5 py-2 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8] text-xs font-bold text-[#103B24] hover:bg-[#E8DEC8] transition-colors cursor-pointer"
+              >
+                Done
               </button>
             </div>
           </div>

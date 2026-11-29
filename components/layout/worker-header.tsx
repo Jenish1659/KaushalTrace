@@ -41,7 +41,7 @@ export function WorkerHeader({ title = "Carpenter Dashboard" }: WorkerHeaderProp
   useEffect(() => {
     // 1. Try local session first for instantaneous load
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("kt_user_session");
+      const stored = sessionStorage.getItem("kt_user_session") || localStorage.getItem("kt_user_session");
       if (stored) {
         try {
           const parsed = JSON.parse(stored);

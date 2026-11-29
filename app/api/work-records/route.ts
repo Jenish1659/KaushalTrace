@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { WorkRecordService } from '@/lib/services/work-record.service';
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const status = searchParams.get('status') || undefined;
   const search = searchParams.get('search') || undefined;
+  const cookieStore = await cookies();
+  const workerId = searchParams.get('workerId') || cookieStore.get('kt_artisan_session')?.value || undefined;
 
-  const records = await WorkRecordService.getAll(status, search);
+  const records = await WorkRecordService.getAll(status, search, workerId);
   return NextResponse.json({ success: true, data: records });
 }
 

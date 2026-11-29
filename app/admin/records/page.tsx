@@ -600,10 +600,6 @@ export default function AdminRecordsReviewPage() {
                 <ImageIcon className="w-3.5 h-3.5 text-[#103B24]" />
                 Attached Evidence ({selectedRecord.evidenceThumbnails.length})
               </h5>
-              <Link href="/admin/evidence" className="text-[11px] font-semibold text-[#103B24] hover:underline flex items-center gap-0.5">
-                <span>View All</span>
-                <ExternalLink className="w-3 h-3" />
-              </Link>
             </div>
 
             <div className="grid grid-cols-4 gap-2">

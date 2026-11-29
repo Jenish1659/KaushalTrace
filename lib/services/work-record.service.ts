@@ -33,11 +33,14 @@ export class WorkRecordService {
     return global.__SHARED_WORK_RECORDS__;
   }
 
-  static async getAll(statusFilter?: string, searchQuery?: string): Promise<WorkRecord[]> {
+  static async getAll(statusFilter?: string, searchQuery?: string, workerId?: string): Promise<WorkRecord[]> {
     // If Supabase is connected with real credentials, fetch real records from database
     if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'public-anon-key-placeholder') {
       try {
         let query = supabase.from('work_records').select('*').order('created_at', { ascending: false });
+        if (workerId) {
+          query = query.eq('worker_profile_id', workerId);
+        }
         if (statusFilter && statusFilter !== 'All') {
           const s = statusFilter.toLowerCase();
           if (s === 'verified') query = query.eq('record_status', 'verified');
@@ -59,6 +62,12 @@ export class WorkRecordService {
 
     const store = this.getRecordsStore();
     let result = [...store];
+
+    if (workerId) {
+      result = result.filter(
+        (r) => r.worker_profile_id === workerId || (r as any).worker_id === workerId
+      );
+    }
 
     if (statusFilter && statusFilter !== 'All') {
       const s = statusFilter.toLowerCase();
@@ -101,9 +110,11 @@ export class WorkRecordService {
   static async create(data: Partial<WorkRecord> & { earnings?: number; evidence_images?: string[]; audio_url?: string }): Promise<WorkRecord> {
     const store = this.getRecordsStore();
     const primaryImg = data.evidence_images?.[0] || data.thumbnail || '/images/carpenter/thumb_dining_table.png';
+    const { AuthService } = require('./auth.service');
+    const activeArtisanId = AuthService.getCurrentUser()?.artisanId || 'KT-ART-0000001';
     const newRecord: WorkRecord = {
       id: `WR-${Math.floor(10000 + Math.random() * 90000)}`,
-      worker_profile_id: data.worker_profile_id || 'wp-primary',
+      worker_profile_id: data.worker_profile_id || activeArtisanId,
       work_title: data.work_title || 'Untitled Carpentry Work',
       description: data.description || '',
       original_transcript: data.original_transcript || '',
@@ -260,6 +271,22 @@ export class WorkRecordService {
     }
 
     return !!rec;
+  }
+
+  static deleteRecordsByWorker(workerId: string): number {
+    if (!workerId) return 0;
+    const cleanId = workerId.trim().toLowerCase();
+    const store = this.getRecordsStore();
+    const initialLen = store.length;
+    global.__SHARED_WORK_RECORDS__ = store.filter(
+      (r) => r.worker_profile_id?.toLowerCase() !== cleanId
+    );
+    if (global.__ADMIN_STORE__) {
+      global.__ADMIN_STORE__.records = global.__ADMIN_STORE__.records.filter(
+        (r) => (r as any).workerId?.toLowerCase() !== cleanId
+      );
+    }
+    return initialLen - (global.__SHARED_WORK_RECORDS__?.length ?? 0);
   }
 
   static async getStats(): Promise<WorkRecordStats> {

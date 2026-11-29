@@ -33,6 +33,7 @@ import { VoiceInputButton } from "@/components/ui/voice-input-button";
 export default function AdminVerificationCenterPage() {
   const [requests, setRequests] = useState<AdminVerificationRequest[]>(AdminService.verificationRequests);
   const [selectedReqId, setSelectedReqId] = useState<string>("");
+  const [activeTab, setActiveTab] = useState<"pending" | "history">("pending");
   const [searchQuery, setSearchQuery] = useState("");
   const [reviewerComment, setReviewerComment] = useState("");
   const [loading, setLoading] = useState(true);
@@ -46,7 +47,8 @@ export default function AdminVerificationCenterPage() {
           if (json.success && Array.isArray(json.data)) {
             setRequests(json.data);
             if (json.data.length > 0 && !selectedReqId) {
-              setSelectedReqId(json.data[0].id);
+              const firstPending = json.data.find((d: any) => d.status === "Pending Review");
+              setSelectedReqId(firstPending ? firstPending.id : json.data[0].id);
             }
           }
         }
@@ -59,9 +61,25 @@ export default function AdminVerificationCenterPage() {
     loadVerifications();
   }, []);
 
-  const selectedRequest = requests.find((r) => r.id === selectedReqId) || requests[0];
+  const pendingRequests = requests.filter((r) => r.status === "Pending Review");
+  const historyRequests = requests.filter((r) => r.status === "Approved" || r.status === "Rejected");
 
-  const pendingCount = requests.filter((r) => r.status === "Pending Review").length;
+  const currentTabList = activeTab === "pending" ? pendingRequests : historyRequests;
+
+  const filteredRequests = currentTabList.filter((r) => {
+    const q = searchQuery.toLowerCase();
+    return (
+      !q ||
+      r.workerName.toLowerCase().includes(q) ||
+      r.workerId.toLowerCase().includes(q) ||
+      r.skillBeingVerified.toLowerCase().includes(q) ||
+      r.location.toLowerCase().includes(q)
+    );
+  });
+
+  const selectedRequest = requests.find((r) => r.id === selectedReqId) || filteredRequests[0] || null;
+
+  const pendingCount = pendingRequests.length;
   const approvedCount = requests.filter((r) => r.status === "Approved").length;
   const rejectedCount = requests.filter((r) => r.status === "Rejected").length;
   const avgTime = requests.length > 0 ? "1.2 hours" : "—";
@@ -107,15 +125,29 @@ export default function AdminVerificationCenterPage() {
         }),
       });
       if (res.ok) {
-        setRequests((prev) =>
-          prev.map((r) =>
-            r.id === selectedRequest.id
-              ? { ...r, status, reviewerComments: reviewerComment }
-              : r
-          )
+        const updatedList = requests.map((r) =>
+          r.id === selectedRequest.id
+            ? { ...r, status, reviewerComments: reviewerComment }
+            : r
         );
+        setRequests(updatedList);
+
+        // Auto-advance to the next pending item so approved request disappears from pending queue
+        const remainingPending = updatedList.filter(
+          (r) => r.status === "Pending Review" && r.id !== selectedRequest.id
+        );
+        if (remainingPending.length > 0) {
+          setSelectedReqId(remainingPending[0].id);
+        } else {
+          setSelectedReqId("");
+        }
+
+        setReviewerComment("");
+
         if (status === "Approved") {
-          toast.success(`Verification ${selectedRequest.id} for ${selectedRequest.workerName} approved!`);
+          toast.success(
+            `Verification ${selectedRequest.id} for ${selectedRequest.workerName} approved! Email dispatched to registered address.`
+          );
         } else if (status === "Rejected") {
           toast.error(`Verification ${selectedRequest.id} rejected.`);
         } else {
@@ -126,17 +158,6 @@ export default function AdminVerificationCenterPage() {
       toast.error("Failed to record decision.");
     }
   };
-
-  const filteredRequests = requests.filter((r) => {
-    const q = searchQuery.toLowerCase();
-    return (
-      !q ||
-      r.workerName.toLowerCase().includes(q) ||
-      r.workerId.toLowerCase().includes(q) ||
-      r.skillBeingVerified.toLowerCase().includes(q) ||
-      r.location.toLowerCase().includes(q)
-    );
-  });
 
   return (
     <div className="space-y-6 min-w-0">
@@ -231,7 +252,45 @@ export default function AdminVerificationCenterPage() {
               {pendingCount} pending
             </span>
           </div>
-          <p className="text-[11px] text-[#4D6354]">Pending and in-review verification requests</p>
+          <p className="text-[11px] text-[#4D6354]">
+            {activeTab === "pending"
+              ? "Pending artisan applications awaiting your approval"
+              : "Historical log of approved and rejected applications"}
+          </p>
+
+          {/* Tab Switcher: Pending Queue vs History */}
+          <div className="grid grid-cols-2 gap-1 p-1 bg-[#FAF7F2] rounded-xl border border-[#E8DEC8]">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("pending");
+                const firstPending = requests.find((r) => r.status === "Pending Review");
+                if (firstPending) setSelectedReqId(firstPending.id);
+              }}
+              className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeTab === "pending"
+                  ? "bg-[#103B24] text-white shadow-xs"
+                  : "text-[#4D6354] hover:text-[#112419]"
+              }`}
+            >
+              Pending ({pendingCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab("history");
+                const firstHistory = requests.find((r) => r.status === "Approved" || r.status === "Rejected");
+                if (firstHistory) setSelectedReqId(firstHistory.id);
+              }}
+              className={`py-1.5 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                activeTab === "history"
+                  ? "bg-[#103B24] text-white shadow-xs"
+                  : "text-[#4D6354] hover:text-[#112419]"
+              }`}
+            >
+              History ({approvedCount + rejectedCount})
+            </button>
+          </div>
 
           {/* Search & Filters */}
           <div className="space-y-2">
@@ -273,7 +332,7 @@ export default function AdminVerificationCenterPage() {
                       <div className="flex items-center gap-2.5">
                         <div className="relative w-8 h-8 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
                           <Image
-                            src={req.workerAvatar || "/images/dashboard/ramesh-avatar.png"}
+                            src={req.workerAvatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(req.workerName || "Worker")}`}
                             alt={req.workerName}
                             fill
                             className="object-cover"
@@ -287,7 +346,13 @@ export default function AdminVerificationCenterPage() {
                       </div>
 
                       <div className="text-right">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#103B24] bg-[#EDF5F0] px-2 py-0.5 rounded-md">
+                        <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md ${
+                          req.status === "Approved"
+                            ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                            : req.status === "Rejected"
+                            ? "bg-rose-50 text-rose-700 border border-rose-200"
+                            : "bg-[#EDF5F0] text-[#103B24]"
+                        }`}>
                           <Wrench className="w-2.5 h-2.5" />
                           {req.skillBeingVerified}
                         </span>
@@ -300,8 +365,14 @@ export default function AdminVerificationCenterPage() {
             ) : (
               <div className="py-8 text-center space-y-2">
                 <ShieldCheck className="w-7 h-7 text-[#4D6354] mx-auto opacity-40" />
-                <p className="text-xs font-semibold text-[#112419]">No pending requests</p>
-                <p className="text-[11px] text-[#4D6354]">New artisan registrations and skill claims will appear here.</p>
+                <p className="text-xs font-semibold text-[#112419]">
+                  {activeTab === "pending" ? "No pending verification requests" : "No review history found"}
+                </p>
+                <p className="text-[11px] text-[#4D6354]">
+                  {activeTab === "pending"
+                    ? "All registered artisans have been approved. New carpenter signups will appear here."
+                    : "Processed applications will appear here."}
+                </p>
               </div>
             )}
           </div>
@@ -344,7 +415,7 @@ export default function AdminVerificationCenterPage() {
               <div className="flex items-center gap-3">
                 <div className="relative w-12 h-12 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
                   <Image
-                    src={selectedRequest.workerAvatar || "/images/dashboard/ramesh-avatar.png"}
+                    src={selectedRequest.workerAvatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(selectedRequest.workerName || "Worker")}`}
                     alt={selectedRequest.workerName}
                     fill
                     className="object-cover"
@@ -354,6 +425,16 @@ export default function AdminVerificationCenterPage() {
                 <div>
                   <h4 className="font-bold text-xs text-[#112419]">{selectedRequest.workerName}</h4>
                   <div className="text-[11px] text-[#4D6354]">Worker ID: {selectedRequest.workerId}</div>
+                  {selectedRequest.workerEmail && (
+                    <div className="text-[10px] text-[#103B24] font-medium flex items-center gap-1 pt-0.5">
+                      <span className="font-bold">Gmail:</span> {selectedRequest.workerEmail}
+                    </div>
+                  )}
+                  {selectedRequest.workerPhone && (
+                    <div className="text-[10px] text-[#103B24] font-medium flex items-center gap-1">
+                      <span className="font-bold">Phone:</span> {selectedRequest.workerPhone}
+                    </div>
+                  )}
                   <div className="text-[10px] text-[#4D6354] flex items-center gap-1 pt-0.5">
                     <MapPin className="w-3 h-3 text-[#D45B28]" />
                     <span>{selectedRequest.location}</span>

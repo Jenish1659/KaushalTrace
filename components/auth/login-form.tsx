@@ -31,7 +31,7 @@ export function LoginForm() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier: identifier.trim(), password }),
+        body: JSON.stringify({ identifier: identifier.trim(), password, rememberMe }),
       });
 
       const data = await res.json();
@@ -52,7 +52,12 @@ export function LoginForm() {
           description: `Logged in successfully${idLabel}. Loading your dashboard...`,
         });
         if (typeof window !== "undefined") {
-          localStorage.setItem("kt_user_session", JSON.stringify(data.user));
+          if (rememberMe) {
+            localStorage.setItem("kt_user_session", JSON.stringify(data.user));
+          } else {
+            sessionStorage.setItem("kt_user_session", JSON.stringify(data.user));
+            localStorage.removeItem("kt_user_session");
+          }
         }
         setTimeout(() => router.push("/dashboard"), 600);
       }
@@ -138,8 +143,7 @@ export function LoginForm() {
         <div className="auth-separator"><span>{translateText("Or continue with")}</span></div>
         <GoogleLoginButton 
           onClick={() => {
-            toast.info("Connecting to Google OAuth...");
-            setTimeout(() => router.push("/dashboard"), 700);
+            toast.info(translateText("Google OAuth is linked to registered artisan accounts. Please enter your email and password above to log in securely."));
           }} 
         />
       </form>

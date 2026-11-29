@@ -6,6 +6,8 @@ export async function POST(req: Request) {
     const body = await req.json();
     const transcript = body.transcript || body.text || '';
     const manualLocation = body.location || '';
+    const targetLanguage = body.targetLanguage || body.language || 'en';
+    const spokenLanguage = body.spokenLanguage || '';
     
     if (!transcript || !transcript.trim()) {
       return NextResponse.json({ 
@@ -14,7 +16,12 @@ export async function POST(req: Request) {
       }, { status: 400 });
     }
 
-    const validationResult = await AIExtractionService.extractFromTranscript(transcript, manualLocation);
+    const validationResult = await AIExtractionService.extractFromTranscript(
+      transcript, 
+      manualLocation, 
+      targetLanguage, 
+      spokenLanguage
+    );
 
     if (!validationResult.isValid) {
       return NextResponse.json({

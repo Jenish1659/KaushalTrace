@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
 import { AdminService } from '@/lib/services/admin.service';
+import { ProfileService } from '@/lib/services/profile.service';
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const resource = searchParams.get('resource');
+
+  // Synchronize dynamic carpenter skill usage counts
+  try {
+    AdminService.syncSkillUsage(ProfileService.getWorkersStore());
+  } catch {}
 
   switch (resource) {
     case 'workers':
@@ -60,7 +66,13 @@ export async function PATCH(req: Request) {
         updated = AdminService.updateEvidence(id, updates);
         break;
       case 'skill':
-        updated = AdminService.updateSkill(id, updates);
+        if (updates.status === 'Banned') {
+          updated = AdminService.banSkill(id, updates.bannedReason);
+        } else if (updates.status === 'Active') {
+          updated = AdminService.unbanSkill(id);
+        } else {
+          updated = AdminService.updateSkill(id, updates);
+        }
         break;
       case 'share':
         updated = AdminService.updateShare(id, updates);
@@ -93,6 +105,20 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ success: false, error: 'Unsupported POST resource' }, { status: 400 });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const resource = searchParams.get('resource');
+    if (resource === 'skills') {
+      AdminService.clearSkills();
+      return NextResponse.json({ success: true, message: 'Skills catalogue cleared to zero data.' });
+    }
+    return NextResponse.json({ success: false, error: 'Unsupported DELETE resource' }, { status: 400 });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }

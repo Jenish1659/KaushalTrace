@@ -51,17 +51,39 @@ export function PublicFooter() {
             <p className="text-xs text-[#FFFCF7]/60 mb-3 leading-relaxed">
               {translateText("Worker privacy is guaranteed. All records, evidence, and public profile shares are controlled 100% by the tradesperson.")}
             </p>
-            <div className="text-xs text-[#CDE447]">
-              Supabase Project: <code className="bg-black/30 px-1.5 py-0.5 rounded">pufokhylcmvnfkmsywcl</code>
+            <div className="mt-4 pt-3 border-t border-white/10">
+              <h5 className="text-xs font-semibold tracking-wider uppercase text-[#CDE447] mb-1.5">
+                {translateText("Customer Care Support")}
+              </h5>
+              <a 
+                href="mailto:kaushaltrace@gmail.com" 
+                className="inline-flex items-center gap-1.5 text-xs text-[#FFFCF7]/90 hover:text-[#CDE447] transition-colors font-mono font-medium"
+              >
+                <span>✉️</span> kaushaltrace@gmail.com
+              </a>
+              <p className="text-[11px] text-[#FFFCF7]/50 mt-1">
+                {translateText("Available for worker verification & technical assistance")}
+              </p>
             </div>
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#FFFCF7]/60 gap-4">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#FFFCF7]/70 gap-4">
           <p>© {new Date().getFullYear()} KaushalTrace. {translateText("All rights reserved.")}</p>
-          <div className="flex gap-6">
-            <Link href={ROUTES.PRIVACY} className="hover:underline">{translateText("Privacy Policy")}</Link>
-            <Link href={ROUTES.TERMS} className="hover:underline">{translateText("Terms of Service")}</Link>
+          <div className="flex items-center gap-6">
+            <Link 
+              href={ROUTES.TERMS} 
+              className="text-[#FFFCF7]/80 hover:text-[#CDE447] transition-colors underline-offset-4 hover:underline font-medium"
+            >
+              {translateText("Terms and Conditions")}
+            </Link>
+            <span className="text-[#FFFCF7]/30">•</span>
+            <Link 
+              href={ROUTES.PRIVACY} 
+              className="text-[#FFFCF7]/80 hover:text-[#CDE447] transition-colors underline-offset-4 hover:underline font-medium"
+            >
+              {translateText("Privacy Policy")}
+            </Link>
           </div>
         </div>
       </div>

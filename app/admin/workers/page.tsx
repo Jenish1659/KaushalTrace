@@ -373,7 +373,7 @@ export default function AdminWorkersPage() {
                           <div className="flex items-center gap-2">
                             <div className="relative w-7 h-7 rounded-full overflow-hidden border border-[#E8DEC8] shrink-0">
                               <Image
-                                src={w.avatar || "/images/dashboard/ramesh-avatar.png"}
+                                src={w.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(w.name || "Worker")}`}
                                 alt={w.name}
                                 fill
                                 className="object-cover"
@@ -475,7 +475,7 @@ export default function AdminWorkersPage() {
             <div className="flex items-center gap-4">
               <div className="relative w-16 h-16 rounded-full overflow-hidden border-2 border-[#103B24] shrink-0">
                 <Image
-                  src={selectedWorker.avatar || "/images/dashboard/ramesh-avatar.png"}
+                  src={selectedWorker.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(selectedWorker.name || "Worker")}`}
                   alt={selectedWorker.name}
                   fill
                   className="object-cover"
