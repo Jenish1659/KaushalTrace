@@ -130,9 +130,9 @@ export default function WorkerSettingsPage() {
 
   // Load saved settings on mount
   useEffect(() => {
-    // 1. Load user session from localStorage
+    // 1. Load user session from sessionStorage or localStorage for 0ms instant hydration
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("kt_user_session");
+      const stored = sessionStorage.getItem("kt_user_session") || localStorage.getItem("kt_user_session");
       if (stored) {
         try {
           const parsed = JSON.parse(stored);

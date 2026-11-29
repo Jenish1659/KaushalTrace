@@ -34,6 +34,35 @@ export default function MySkillsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // 1. Instant local session hydration (0ms latency)
+    if (typeof window !== "undefined") {
+      const stored = sessionStorage.getItem("kt_user_session") || localStorage.getItem("kt_user_session");
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed.skills) && parsed.skills.length > 0) {
+            const colors = ["#103B24", "#7FA628", "#C56317", "#B84A29", "#CCA046", "#9C4221"];
+            const icons = ["chair", "table", "saw", "drill", "brush", "cube"];
+            const mapped = parsed.skills.map((skillName: string, i: number) => ({
+              id: `sk-${i + 1}`,
+              slug: skillName.toLowerCase().replace(/\s+/g, "-"),
+              skill_name: skillName,
+              strength: parsed.isVerified ? 85 : 70,
+              records_count: 0,
+              is_verified: !!parsed.isVerified,
+              last_updated: "Today",
+              color: colors[i % colors.length],
+              icon: icons[i % icons.length],
+              evidence: [],
+            }));
+            setSkills(mapped);
+            setLoading(false);
+          }
+        } catch {}
+      }
+    }
+
+    // 2. Fetch live data
     async function loadSkills() {
       try {
         const res = await fetch("/api/profile");

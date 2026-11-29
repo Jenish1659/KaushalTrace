@@ -55,6 +55,7 @@ export default async function HowItWorksPage() {
       {/* 1. COMPACT HERO SECTION */}
       <MarketingHero
         photo="planing"
+        lang={lang}
         eyebrow={t("The KaushalTrace Process")}
         title={<>{t("How")} <em>KaushalTrace</em> {t("Works")}</>}
         description={<>{t("Turn your real-world work into a verifiable, shareable skill profile with the help of AI — simple, fast, and built for skilled workers.")}</>}
@@ -67,10 +68,12 @@ export default async function HowItWorksPage() {
         <section className="page-width compact-process" id="the-process">
           <SectionHeading 
             spark 
+            lang={lang}
             title={<>{t("The 5-Step Process")}</>} 
             description={t("From your voice to a professional skill profile — in just five simple steps.")} 
           />
           <TileGrid 
+            lang={lang}
             items={steps.map(s => ({
               ...s,
               title: t(s.title),
@@ -84,10 +87,12 @@ export default async function HowItWorksPage() {
         {/* Closer Look at Each Step (Numbered) */}
         <section className="page-width compact-section">
           <SectionHeading 
+            lang={lang}
             title={<>{t("A Closer Look at Each Step")}</>} 
             description={t("What happens at each stage of building your skill profile.")} 
           />
           <TileGrid 
+            lang={lang}
             items={steps.map((step, index) => ({ 
               ...step, 
               title: t(step.title),
@@ -132,6 +137,7 @@ export default async function HowItWorksPage() {
             <h2>{t("What AI Extracts from Your Work")}</h2>
             <p>{t("AI turns a spoken description into a structured work record.")}</p>
             <TileGrid 
+              lang={lang}
               items={extraction.map(e => ({
                 ...e,
                 title: t(e.title),
@@ -144,7 +150,7 @@ export default async function HowItWorksPage() {
       </div>
 
       {/* 3. SIGNATURE CLOSING CTA WITH BENCH-STRIP PHOTO */}
-      <CallToAction>{t("Turn Your Work into a Shareable Skill Profile.")}</CallToAction>
+      <CallToAction lang={lang}>{t("Turn Your Work into a Shareable Skill Profile.")}</CallToAction>
     </MarketingPage>
   );
 }

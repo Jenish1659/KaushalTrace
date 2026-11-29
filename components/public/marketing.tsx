@@ -30,13 +30,12 @@ export function MarketingPage({
   );
 }
 
-export async function CreateProfile({ highlight = false }: { highlight?: boolean }) {
-  const cookieStore = await cookies();
-  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
+export async function CreateProfile({ highlight = false, lang }: { highlight?: boolean; lang?: SupportedLanguage }) {
+  const resolvedLang = lang || ((await cookies()).get("kt_lang")?.value as SupportedLanguage) || "en";
   return (
     <Link className={`button ${highlight ? "button--lime" : "button--green"} profile-button`} href="/register">
       <Mic aria-hidden="true" />
-      <span>{lookupPhrase("Create Your Skill Profile", lang)}</span>
+      <span>{lookupPhrase("Create Your Skill Profile", resolvedLang)}</span>
       <ArrowRight aria-hidden="true" />
     </Link>
   );
@@ -49,7 +48,8 @@ export async function MarketingHero({
   description, 
   secondary, 
   photo = "planing", 
-  home = false 
+  home = false,
+  lang,
 }: {
   eyebrow: string;
   icon?: LucideIcon;
@@ -58,9 +58,9 @@ export async function MarketingHero({
   secondary: { href: `#${string}`; label: string };
   photo?: PhotoName;
   home?: boolean;
+  lang?: SupportedLanguage;
 }) {
-  const cookieStore = await cookies();
-  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
+  const resolvedLang = lang || ((await cookies()).get("kt_lang")?.value as SupportedLanguage) || "en";
 
   return (
     <section className={`hero ${home ? "hero--home" : "hero--compact"} hero--${photo} animate-kt-fade-blur`}>
@@ -70,16 +70,16 @@ export async function MarketingHero({
         <div className="hero__copy">
           <div className="hero__eyebrow animate-kt-fade-in-down">
             <Icon aria-hidden="true" className="animate-kt-badge-ping" />
-            <span>{typeof eyebrow === "string" ? lookupPhrase(eyebrow, lang) : eyebrow}</span>
+            <span>{typeof eyebrow === "string" ? lookupPhrase(eyebrow, resolvedLang) : eyebrow}</span>
           </div>
-          <h1 className="animate-kt-fade-in-up">{typeof title === "string" ? lookupPhrase(title, lang) : title}</h1>
+          <h1 className="animate-kt-fade-in-up">{typeof title === "string" ? lookupPhrase(title, resolvedLang) : title}</h1>
           <span className="gold-rule animate-kt-border-shimmer" aria-hidden="true" />
-          <p className="animate-kt-fade-in-up">{typeof description === "string" ? lookupPhrase(description, lang) : description}</p>
+          <p className="animate-kt-fade-in-up">{typeof description === "string" ? lookupPhrase(description, resolvedLang) : description}</p>
           <div className="hero__actions animate-kt-fade-in-up">
-            <CreateProfile />
+            <CreateProfile lang={resolvedLang} />
             <a className="button button--outline hover-kt-card-lift active-kt-scale-press" href={secondary.href}>
               <CirclePlay aria-hidden="true" />
-              <span>{lookupPhrase(secondary.label, lang)}</span>
+              <span>{lookupPhrase(secondary.label, resolvedLang)}</span>
             </a>
           </div>
         </div>
@@ -117,15 +117,16 @@ export async function TileGrid({
   items, 
   variant = "horizontal", 
   connect = false, 
-  numbered = false 
+  numbered = false,
+  lang,
 }: {
   items: TileContent[];
   variant?: "horizontal" | "vertical" | "detail" | "small";
   connect?: boolean;
   numbered?: boolean;
+  lang?: SupportedLanguage;
 }) {
-  const cookieStore = await cookies();
-  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
+  const resolvedLang = lang || ((await cookies()).get("kt_lang")?.value as SupportedLanguage) || "en";
   const columns = `tile-grid--${items.length === 10 ? 5 : items.length}`;
 
   return (
@@ -140,9 +141,9 @@ export async function TileGrid({
           <div className="tile__copy">
             <h3>
               {numbered && <span className="tile__number" aria-hidden="true">{index + 1}</span>}
-              {lookupPhrase(title, lang)}
+              {lookupPhrase(title, resolvedLang)}
             </h3>
-            <p>{lookupPhrase(description, lang)}</p>
+            <p>{lookupPhrase(description, resolvedLang)}</p>
           </div>
           {connect && index < items.length - 1 && (
             <span className="tile__connector animate-kt-bounce-subtle" aria-hidden="true">
@@ -158,14 +159,15 @@ export async function TileGrid({
 export async function SectionHeading({ 
   title, 
   description, 
-  spark = false 
+  spark = false,
+  lang,
 }: { 
   title: ReactNode; 
   description?: string; 
   spark?: boolean; 
+  lang?: SupportedLanguage;
 }) {
-  const cookieStore = await cookies();
-  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
+  const resolvedLang = lang || (description ? (((await cookies()).get("kt_lang")?.value as SupportedLanguage) || "en") : "en");
 
   return (
     <div className="section-heading animate-kt-fade-in-up">
@@ -174,15 +176,14 @@ export async function SectionHeading({
           <i /><i /><i />
         </span>
       )}
-      <h2>{typeof title === "string" ? lookupPhrase(title, lang) : title}</h2>
-      {description && <p>{lookupPhrase(description, lang)}</p>}
+      <h2>{typeof title === "string" ? lookupPhrase(title, resolvedLang) : title}</h2>
+      {description && <p>{lookupPhrase(description, resolvedLang)}</p>}
     </div>
   );
 }
 
-export async function CallToAction({ children }: { children: ReactNode }) {
-  const cookieStore = await cookies();
-  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
+export async function CallToAction({ children, lang }: { children: ReactNode; lang?: SupportedLanguage }) {
+  const resolvedLang = lang || (typeof children === "string" ? (((await cookies()).get("kt_lang")?.value as SupportedLanguage) || "en") : "en");
 
   return (
     <section className="closing-cta hover-kt-card-lift animate-kt-fade-in-up">
@@ -190,8 +191,8 @@ export async function CallToAction({ children }: { children: ReactNode }) {
         <WorkshopPhoto name="bench-strip" decorative sizes="(max-width: 700px) 100vw, 29vw" />
       </div>
       <div className="page-width closing-cta__inner">
-        <h2>{typeof children === "string" ? lookupPhrase(children, lang) : children}</h2>
-        <CreateProfile highlight />
+        <h2>{typeof children === "string" ? lookupPhrase(children, resolvedLang) : children}</h2>
+        <CreateProfile highlight lang={resolvedLang} />
       </div>
     </section>
   );

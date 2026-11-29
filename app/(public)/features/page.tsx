@@ -68,6 +68,7 @@ export default async function FeaturesPage() {
       {/* 1. COMPACT HERO SECTION */}
       <MarketingHero
         photo="planing"
+        lang={lang}
         eyebrow={t("Platform Features")}
         title={<>{t("Powerful Features for Real Skills.")}</>}
         description={<>{t("Everything you need to capture, organize, and showcase real-world skills — built for skilled workers like you.")}</>}
@@ -80,10 +81,12 @@ export default async function FeaturesPage() {
         <section className="page-width feature-list" id="platform-features">
           <SectionHeading 
             spark 
+            lang={lang}
             title={<>{t("All the Features You Need")}</>} 
             description={t("Tools to turn your everyday work into a shareable skill profile.")} 
           />
           <TileGrid 
+            lang={lang}
             items={features.map(f => ({
               ...f,
               title: t(f.title),
@@ -121,6 +124,7 @@ export default async function FeaturesPage() {
             <h2>{t("How the Features Work Together")}</h2>
             <p>{t("A connected workflow from everyday work to a shareable profile.")}</p>
             <TileGrid 
+              lang={lang}
               items={workflow.map(w => ({
                 ...w,
                 title: t(w.title),
@@ -134,7 +138,7 @@ export default async function FeaturesPage() {
       </div>
 
       {/* 3. SIGNATURE CLOSING CTA */}
-      <CallToAction>{t("Start Using These Features Today.")}</CallToAction>
+      <CallToAction lang={lang}>{t("Start Using These Features Today.")}</CallToAction>
     </MarketingPage>
   );
 }

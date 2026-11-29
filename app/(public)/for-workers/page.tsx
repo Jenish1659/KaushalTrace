@@ -60,6 +60,7 @@ export default async function ForWorkersPage() {
       <MarketingHero
         icon={HardHat}
         photo="carpenter"
+        lang={lang}
         eyebrow={t("For Skilled Workers")}
         title={<>{t("Built for Skilled Workers.")}</>}
         description={<>{t("Record your real work, showcase your skills, and build a shareable profile — starting with carpentry and expanding to more skilled trades over time.")}</>}
@@ -72,10 +73,12 @@ export default async function ForWorkersPage() {
         <section className="page-width worker-intro">
           <SectionHeading 
             spark 
+            lang={lang}
             title={<>{t("Build Your Profile from Your Real Work")}</>} 
             description={t("Turn the work you already do into a shareable skill profile that shows your abilities.")} 
           />
           <TileGrid 
+            lang={lang}
             items={opportunities.map(o => ({
               ...o,
               title: t(o.title),
@@ -87,10 +90,12 @@ export default async function ForWorkersPage() {
         {/* 3 Simple Steps (Numbered & Connected) */}
         <section className="page-width compact-section worker-steps">
           <SectionHeading 
+            lang={lang}
             title={<>{t("Create Your Skill Profile in 3 Simple Steps")}</>} 
             description={t("Quick, voice-friendly, and built for workers.")} 
           />
           <TileGrid 
+            lang={lang}
             items={workerSteps.map(w => ({
               ...w,
               title: t(w.title),
@@ -134,10 +139,12 @@ export default async function ForWorkersPage() {
         {/* Worker Benefits Grid */}
         <section className="page-width compact-section worker-benefits" id="worker-benefits">
           <SectionHeading 
+            lang={lang}
             title={<>{t("Worker-Friendly Benefits")}</>} 
             description={t("Designed around the way skilled workers describe and share their work.")} 
           />
           <TileGrid 
+            lang={lang}
             items={benefits.map(b => ({
               ...b,
               title: t(b.title),
@@ -149,7 +156,7 @@ export default async function ForWorkersPage() {
       </div>
 
       {/* 3. SIGNATURE CLOSING CTA */}
-      <CallToAction>{t("Showcase Your Skills. Grow Your Opportunities.")}</CallToAction>
+      <CallToAction lang={lang}>{t("Showcase Your Skills. Grow Your Opportunities.")}</CallToAction>
     </MarketingPage>
   );
 }

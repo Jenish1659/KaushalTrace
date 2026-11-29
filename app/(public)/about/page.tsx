@@ -50,6 +50,7 @@ export default async function AboutPage() {
     <MarketingPage active="/about">
       {/* 1. COMPACT HERO SECTION */}
       <MarketingHero
+        lang={lang}
         photo="planing"
         eyebrow={t("About KaushalTrace")}
         title={<>{t("About")} <em>KaushalTrace</em>.</>}
@@ -73,6 +74,7 @@ export default async function AboutPage() {
             <h2>{t("Our Core Values")}</h2>
             <p>{t("The principles that guide KaushalTrace.")}</p>
             <TileGrid 
+              lang={lang}
               items={values.map(v => ({
                 ...v,
                 title: t(v.title),
@@ -132,7 +134,7 @@ export default async function AboutPage() {
       </div>
 
       {/* 3. SIGNATURE CLOSING CTA */}
-      <CallToAction>{t("Be a Part of a More Visible, Respected Skilled Workforce.")}</CallToAction>
+      <CallToAction lang={lang}>{t("Be a Part of a More Visible, Respected Skilled Workforce.")}</CallToAction>
     </MarketingPage>
   );
 }
