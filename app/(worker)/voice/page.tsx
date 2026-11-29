@@ -18,9 +18,10 @@ import {
   Sparkles, 
   Loader2,
   RefreshCw,
-  Volume2
+  AlertTriangle,
+  Info,
+  ShieldAlert
 } from "lucide-react";
-import { ImagePlaceholder } from "@/components/shared/image-placeholder";
 import { toast } from "sonner";
 
 export default function AddWorkVoicePage() {
@@ -31,28 +32,31 @@ export default function AddWorkVoicePage() {
   const [speechSupported, setSpeechSupported] = useState(true);
   const [language, setLanguage] = useState<"en-IN" | "hi-IN">("en-IN");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [transcription, setTranscription] = useState(
-    "Today I completed a dining table assembly at a customer's home in Jaipur. I received a ready-made table set with four chairs and assembled it on-site. I used a screwdriver, Allen key and measuring tape for the fitting. The installation took about 2 hours. I also checked the finishing, tightened all joints, and made sure the table and chairs are stable and ready to use."
-  );
+  
+  // Clean Slate: Zero initial mock/dummy data
+  const [transcription, setTranscription] = useState("");
   const [isEditingTranscript, setIsEditingTranscript] = useState(false);
+  const [micPermissionDenied, setMicPermissionDenied] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
-  // Manual Form States
-  const [workTitle, setWorkTitle] = useState("Dining Table Assembly");
+  // Manual Form States (Clean initial states)
+  const [workTitle, setWorkTitle] = useState("");
   const [workType, setWorkType] = useState("Assembly");
-  const [customerName, setCustomerName] = useState("Mr. Suresh Sharma");
-  const [location, setLocation] = useState("Jaipur, Rajasthan");
+  const [customerName, setCustomerName] = useState("");
+  const [location, setLocation] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
-  const [duration, setDuration] = useState("2 Hours");
-  const [materials, setMaterials] = useState(["Teak Wood Plank", "Wood Glue", "M8 Screws", "Polyurethane Polish"]);
+  const [duration, setDuration] = useState("");
+  const [materials, setMaterials] = useState<string[]>([]);
   const [newMaterial, setNewMaterial] = useState("");
-  const [notes, setNotes] = useState(
-    "Assembled dining table and 4 chairs, tightened all joints, checked finishing and ensured complete stability."
-  );
+  const [notes, setNotes] = useState("");
 
   const recognitionRef = useRef<any>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Initialize Web Speech API
+  // Initialize Web Speech API for real-time live transcription
   useEffect(() => {
     if (typeof window !== "undefined") {
       const SpeechRecognition =
@@ -73,12 +77,14 @@ export default function AddWorkVoicePage() {
           }
           if (currentTranscript.trim()) {
             setTranscription(currentTranscript.trim());
+            setValidationError(null);
           }
         };
 
         recognition.onerror = (event: any) => {
           console.warn("Speech recognition error:", event.error);
-          if (event.error === "not-allowed") {
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            setMicPermissionDenied(true);
             toast.error("Microphone access was denied. Please allow microphone permissions in your browser.");
             stopRecording();
           }
@@ -103,6 +109,9 @@ export default function AddWorkVoicePage() {
           recognitionRef.current.stop();
         } catch {}
       }
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach(t => t.stop());
+      }
     };
   }, [language]);
 
@@ -120,44 +129,109 @@ export default function AddWorkVoicePage() {
     };
   }, [isRecording, isPaused]);
 
+  // True Microphone Audio Recording with MediaRecorder
   const startRecording = async () => {
+    setValidationError(null);
+    setMicPermissionDenied(false);
+
     try {
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Microphone API is not supported in this browser environment.");
       }
 
+      // Request authentic user microphone permission
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+
+      // Setup raw audio capture with MediaRecorder
+      audioChunksRef.current = [];
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : "audio/mp4";
+
+      const mediaRecorder = new MediaRecorder(stream, { mimeType });
+      mediaRecorderRef.current = mediaRecorder;
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
+        // Persist real audio blob data url in sessionStorage for the review player
+        const reader = new FileReader();
+        reader.readAsDataURL(audioBlob);
+        reader.onloadend = () => {
+          const base64Audio = reader.result as string;
+          if (typeof window !== "undefined") {
+            sessionStorage.setItem("current_work_audio_data", base64Audio);
+            sessionStorage.setItem("current_work_audio_duration", String(seconds));
+          }
+        };
+      };
+
+      mediaRecorder.start(250); // Record chunks every 250ms
+
+      // Start live Speech Recognition if supported
       if (recognitionRef.current) {
         setTranscription("");
         setSeconds(0);
         recognitionRef.current.lang = language;
-        recognitionRef.current.start();
+        try {
+          recognitionRef.current.start();
+        } catch {}
       }
 
       setIsRecording(true);
       setIsPaused(false);
-      toast.success("Voice recording started! Speak clearly about your work.");
-    } catch (err) {
-      console.warn("Could not start microphone:", err);
-      setIsRecording(true);
+      toast.success("Recording started! Describe your carpentry work clearly.");
+    } catch (err: any) {
+      console.warn("Microphone access failed or denied:", err);
+      // Strictly HALT on permission denial - DO NOT SIMULATE!
+      setIsRecording(false);
       setIsPaused(false);
-      toast.info("Recording simulation started (hardware mic permission unavailable).");
+      setMicPermissionDenied(true);
+      toast.error("Microphone permission was denied or unavailable. Please enable microphone permissions in your browser or enter details manually below.");
     }
   };
 
   const stopRecording = () => {
     setIsRecording(false);
     setIsPaused(false);
+
+    // Stop MediaRecorder and finalize raw audio
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {}
+    }
+
+    // Stop media tracks
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+      mediaStreamRef.current = null;
+    }
+
+    // Stop speech recognition
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
       } catch {}
     }
-    toast.info("Recording stopped. You can edit the text or send for AI review.");
+
+    toast.info("Recording complete. Please review the transcription or edit if needed.");
   };
 
   const togglePause = () => {
     if (isPaused) {
       setIsPaused(false);
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === "paused") {
+        mediaRecorderRef.current.resume();
+      }
       if (recognitionRef.current) {
         try {
           recognitionRef.current.start();
@@ -166,6 +240,9 @@ export default function AddWorkVoicePage() {
       toast.info("Recording resumed");
     } else {
       setIsPaused(true);
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
+        mediaRecorderRef.current.pause();
+      }
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
@@ -179,26 +256,6 @@ export default function AddWorkVoicePage() {
     const mins = Math.floor(sec / 60);
     const remainingSecs = sec % 60;
     return `${String(mins).padStart(2, "0")}:${String(remainingSecs).padStart(2, "0")} / 05:00`;
-  };
-
-  const sampleVoicePrompts = [
-    {
-      title: "Dining Table Assembly (Jaipur)",
-      text: "Today I completed a dining table assembly at a customer's home in Jaipur. I received a ready-made table set with four chairs and assembled it on-site. I used a screwdriver, Allen key and measuring tape for the fitting. The installation took about 2 hours. I also checked the finishing, tightened all joints, and made sure the table and chairs are stable and ready to use."
-    },
-    {
-      title: "Teak Wardrobe Installation",
-      text: "Installed a 3-door solid teak wood wardrobe in Mansarovar, Jaipur. Aligned internal sliding drawers, fitted European concealed hinges with screwdriver and cordless drill, applied silicone sealants and checked smooth door sliding. Took 4.5 hours with client Mrs. Sunita Verma."
-    },
-    {
-      title: "Solid Wood Chair Repair",
-      text: "Repaired 2 handcrafted Sheesham dining chairs with loose mortise and tenon joints. Cleaned old resin, applied industrial wood glue, clamped with bar clamps for 3 hours, and applied dark walnut polyurethane polish."
-    }
-  ];
-
-  const applySamplePrompt = (text: string) => {
-    setTranscription(text);
-    toast.success("Sample spoken voice prompt loaded!");
   };
 
   const removeMaterial = (item: string) => {
@@ -215,51 +272,58 @@ export default function AddWorkVoicePage() {
     }
   };
 
-  const handleSendToReview = async () => {
-    if (!transcription.trim()) {
-      toast.error("Please record or enter a description of your work first.");
+  // AI Validation & Extraction submission
+  const handleSendToReview = async (textToValidate?: string, customLocation?: string) => {
+    const descriptionText = (textToValidate || transcription).trim();
+    const locText = (customLocation !== undefined ? customLocation : location).trim();
+
+    if (!descriptionText) {
+      toast.error("Please record voice or enter a description of your carpentry work first.");
       return;
     }
 
     setIsAnalyzing(true);
-    toast.loading("Analyzing voice description with AI...", { id: "ai-extract" });
+    setValidationError(null);
+    toast.loading("AI is validating carpentry craft & location...", { id: "ai-extract" });
 
     try {
       const res = await fetch("/api/ai/extract-work", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ transcript: transcription }),
+        body: JSON.stringify({ 
+          transcript: descriptionText,
+          location: locText 
+        }),
       });
 
       const json = await res.json();
       toast.dismiss("ai-extract");
 
-      if (json.success && json.data) {
-        toast.success("Skills & work details extracted successfully!");
+      // Check if validation failed (HTTP 422: Unrelated to carpentry OR Outside India)
+      if (!json.success || res.status === 422) {
+        const errorMsg = json.error || "Validation failed: Please ensure the work is related to carpentry and located in India.";
+        setValidationError(errorMsg);
+        toast.error("Submission Blocked: " + errorMsg, { duration: 6000 });
+        return; // STRICTLY BLOCK - DO NOT REDIRECT
+      }
+
+      if (json.data) {
+        toast.success("Carpentry work verified! Proceeding to review...");
         if (typeof window !== "undefined") {
           sessionStorage.setItem(
             "current_voice_work_record",
             JSON.stringify({
-              transcript: transcription,
+              transcript: descriptionText,
+              location: locText || json.data.location,
               extraction: json.data,
             })
           );
         }
         router.push("/voice/review");
-      } else {
-        toast.error("AI extraction error: " + (json.error || "Unknown error"));
-        router.push("/voice/review");
       }
     } catch (err: any) {
       toast.dismiss("ai-extract");
-      toast.info("Proceeding to review with current transcript.");
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem(
-          "current_voice_work_record",
-          JSON.stringify({ transcript: transcription })
-        );
-      }
-      router.push("/voice/review");
+      toast.error("Failed to connect to AI validation service. Please try again.");
     } finally {
       setIsAnalyzing(false);
     }
@@ -273,12 +337,39 @@ export default function AddWorkVoicePage() {
           Add Work <span className="text-[#C56317]">Record</span>
         </h1>
         <p className="text-sm text-[#103B24]/70">
-          Record your work by speaking or enter details manually. We'll identify your skills and update your profile.
+          Record your authentic carpentry work by speaking into your microphone or enter details manually.
         </p>
       </div>
 
+      {/* Mic Permission Denied Alert Banner */}
+      {micPermissionDenied && (
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-3 shadow-xs">
+          <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <h4 className="text-sm font-bold text-rose-900">Microphone Permission Denied</h4>
+            <p className="text-xs text-rose-800 leading-relaxed">
+              Your browser blocked microphone access. To record your voice:
+              click the <strong>Camera/Microphone lock icon</strong> in your browser address bar, set Microphone to <strong>"Allow"</strong>, and reload. Alternatively, you can use the <strong>Add Manually</strong> form on the right.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* AI Validation Error Alert Banner */}
+      {validationError && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 flex items-start gap-3 shadow-xs">
+          <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <h4 className="text-sm font-bold text-amber-900">Submission Blocked by AI Gatekeeper</h4>
+            <p className="text-xs text-amber-800 leading-relaxed">
+              {validationError}
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Voice to Skill (Recommended) */}
+        {/* Left Column: Voice to Skill */}
         <div className="lg:col-span-6 space-y-6">
           {/* Audio Recorder Card */}
           <div className="p-6 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-5">
@@ -291,7 +382,7 @@ export default function AddWorkVoicePage() {
                   <h3 className="font-bold text-sm text-[#103B24]">
                     Voice to Skill <span className="text-[#C56317] font-normal text-xs">(Recommended)</span>
                   </h3>
-                  <p className="text-[11px] text-[#103B24]/60">Speak what work you completed today</p>
+                  <p className="text-[11px] text-[#103B24]/60">Speak clearly about the carpentry work you completed</p>
                 </div>
               </div>
 
@@ -359,7 +450,7 @@ export default function AddWorkVoicePage() {
                 <span className="text-xs font-mono font-bold text-[#103B24]">{formatTimer(seconds)}</span>
                 {isRecording && (
                   <span className="text-[10px] font-semibold text-[#C56317] uppercase tracking-wider">
-                    {isPaused ? "Paused" : "Listening..."}
+                    {isPaused ? "Paused" : "Recording Audio..."}
                   </span>
                 )}
               </div>
@@ -387,34 +478,11 @@ export default function AddWorkVoicePage() {
               </div>
             </div>
 
-            {/* Quick Test Voice Prompts */}
-            <div className="p-3.5 rounded-xl bg-[#FAF5ED]/80 border border-[#E4D5BC] space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#103B24]">
-                  <Volume2 className="w-3.5 h-3.5 text-[#C56317]" />
-                  <span>Quick Test Spoken Prompts</span>
-                </div>
-                <span className="text-[10px] text-[#103B24]/50">Click to load realistic speech</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {sampleVoicePrompts.map((p) => (
-                  <button
-                    key={p.title}
-                    type="button"
-                    onClick={() => applySamplePrompt(p.text)}
-                    className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-white hover:bg-white/90 border border-[#E4D5BC] text-[#103B24] transition-colors cursor-pointer"
-                  >
-                    + {p.title}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Live Transcription Box */}
             <div className="p-4 rounded-xl bg-[#FAF5ED] border border-[#E4D5BC] space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="font-bold text-xs text-[#103B24]">Live Transcription</div>
+                  <div className="font-bold text-xs text-[#103B24]">Voice Transcription</div>
                   {isRecording && !isPaused && (
                     <span className="inline-flex items-center gap-1 text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-full">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
@@ -435,14 +503,17 @@ export default function AddWorkVoicePage() {
               {isEditingTranscript ? (
                 <textarea
                   value={transcription}
-                  onChange={(e) => setTranscription(e.target.value)}
-                  placeholder="Speak into microphone or type your work description here..."
+                  onChange={(e) => {
+                    setTranscription(e.target.value);
+                    setValidationError(null);
+                  }}
+                  placeholder="Speak into microphone or type your carpentry work description here..."
                   className="w-full text-xs text-[#103B24] bg-white border border-[#E4D5BC] p-3 rounded-lg focus:outline-none focus:border-[#103B24] leading-relaxed"
                   rows={4}
                 />
               ) : (
-                <p className="text-xs text-[#103B24]/90 leading-relaxed font-sans bg-white/60 p-3 rounded-lg border border-[#E4D5BC]/60">
-                  {transcription || "No voice recorded yet. Tap the green microphone above to start speaking."}
+                <p className="text-xs text-[#103B24]/90 leading-relaxed font-sans bg-white/60 p-3 rounded-lg border border-[#E4D5BC]/60 min-h-[60px]">
+                  {transcription || "No voice recorded yet. Tap the green microphone above to start speaking, or click the edit icon to type."}
                 </p>
               )}
             </div>
@@ -452,13 +523,13 @@ export default function AddWorkVoicePage() {
               <button
                 type="button"
                 disabled={isAnalyzing || !transcription.trim()}
-                onClick={handleSendToReview}
+                onClick={() => handleSendToReview()}
                 className="w-full py-3 px-4 rounded-xl bg-[#103B24] hover:bg-[#103B24]/90 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isAnalyzing ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin text-[#CDE447]" />
-                    <span>Extracting Skills with AI...</span>
+                    <span>Verifying Carpentry Craft & Location...</span>
                   </>
                 ) : (
                   <>
@@ -477,7 +548,7 @@ export default function AddWorkVoicePage() {
           <div className="space-y-0.5 border-b border-[#E4D5BC] pb-3">
             <h3 className="font-bold text-sm text-[#103B24]">Add Manually</h3>
             <p className="text-[11px] text-[#103B24]/60">
-              Enter work details if you prefer to add without recording
+              Enter your carpentry work details directly if you prefer not to use voice recording
             </p>
           </div>
 
@@ -487,6 +558,7 @@ export default function AddWorkVoicePage() {
               <label className="text-xs font-semibold text-[#103B24]">Work Title *</label>
               <input
                 type="text"
+                placeholder="e.g. Teak Wood Dining Table Assembly"
                 value={workTitle}
                 onChange={(e) => setWorkTitle(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-white border border-[#E4D5BC] text-xs text-[#103B24] focus:outline-none focus:border-[#103B24]"
@@ -514,19 +586,24 @@ export default function AddWorkVoicePage() {
               <label className="text-xs font-semibold text-[#103B24]">Customer / Client Name</label>
               <input
                 type="text"
+                placeholder="e.g. Mr. Rajesh Sharma"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-white border border-[#E4D5BC] text-xs text-[#103B24] focus:outline-none focus:border-[#103B24]"
               />
             </div>
 
-            {/* Location */}
+            {/* Location (Within India) */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#103B24]">Location</label>
+              <label className="text-xs font-semibold text-[#103B24]">Location (Must be in India) *</label>
               <input
                 type="text"
+                placeholder="e.g. Jaipur, Rajasthan or Mumbai"
                 value={location}
-                onChange={(e) => setLocation(e.target.value)}
+                onChange={(e) => {
+                  setLocation(e.target.value);
+                  setValidationError(null);
+                }}
                 className="w-full px-3 py-2 rounded-xl bg-white border border-[#E4D5BC] text-xs text-[#103B24] focus:outline-none focus:border-[#103B24]"
               />
             </div>
@@ -547,6 +624,7 @@ export default function AddWorkVoicePage() {
               <label className="text-xs font-semibold text-[#103B24]">Time Spent</label>
               <input
                 type="text"
+                placeholder="e.g. 3 hours or 1 day"
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl bg-white border border-[#E4D5BC] text-xs text-[#103B24] focus:outline-none focus:border-[#103B24]"
@@ -571,21 +649,22 @@ export default function AddWorkVoicePage() {
               ))}
               <input
                 type="text"
-                placeholder="Add material..."
+                placeholder="Type material (e.g. Teak Wood, Fevicol, Screws) and press Enter..."
                 value={newMaterial}
                 onChange={(e) => setNewMaterial(e.target.value)}
                 onKeyDown={addMaterial}
-                className="grow bg-transparent text-xs text-[#103B24] focus:outline-none min-w-[120px] px-1"
+                className="grow bg-transparent text-xs text-[#103B24] focus:outline-none min-w-[200px] px-1"
               />
             </div>
           </div>
 
           {/* Notes */}
           <div className="space-y-1 pt-1">
-            <label className="text-xs font-semibold text-[#103B24]">Detailed Work Notes</label>
+            <label className="text-xs font-semibold text-[#103B24]">Detailed Work Description</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              placeholder="Describe the carpentry tasks performed, tools used, joinery techniques, and finishing details..."
               rows={3}
               className="w-full p-3 rounded-xl bg-white border border-[#E4D5BC] text-xs text-[#103B24] focus:outline-none focus:border-[#103B24]"
             />
@@ -604,12 +683,12 @@ export default function AddWorkVoicePage() {
 
             <button
               type="button"
+              disabled={isAnalyzing || (!workTitle.trim() && !notes.trim())}
               onClick={() => {
-                const combinedDesc = `${workTitle}. ${notes}. Materials: ${materials.join(", ")}. Duration: ${duration}. Location: ${location}.`;
-                setTranscription(combinedDesc);
-                handleSendToReview();
+                const combinedDesc = `${workTitle ? workTitle + '. ' : ''}${notes ? notes + '. ' : ''}${materials.length > 0 ? 'Materials: ' + materials.join(', ') + '. ' : ''}${duration ? 'Duration: ' + duration + '. ' : ''}${location ? 'Location: ' + location + '.' : ''}`;
+                handleSendToReview(combinedDesc, location);
               }}
-              className="px-5 py-2.5 rounded-xl bg-[#103B24] hover:bg-[#103B24]/90 text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#103B24] hover:bg-[#103B24]/90 text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer disabled:opacity-50"
             >
               Process with AI
               <Sparkles className="w-3.5 h-3.5 text-[#CDE447]" />

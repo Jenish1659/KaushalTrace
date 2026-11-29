@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { 
   LayoutDashboard, 
   Users, 
@@ -14,11 +14,14 @@ import {
   Share2, 
   BarChart2, 
   Settings,
+  LogOut,
 } from "lucide-react";
 import { Logo } from "@/components/branding/logo";
+import { toast } from "sonner";
 
 export function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
 
   const navItems = [
     { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -32,12 +35,23 @@ export function AdminSidebar() {
     { label: "Settings", href: "/admin/settings", icon: Settings },
   ];
 
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/admin/auth", { method: "DELETE" });
+      toast.success("Signed out of Admin Console.");
+      router.push("/admin/login");
+      router.refresh();
+    } catch {
+      router.push("/admin/login");
+    }
+  };
+
   return (
     <aside 
       className="fixed left-0 top-0 bottom-0 w-64 bg-white/70 backdrop-blur-2xl backdrop-saturate-150 border-r border-white/60 shadow-[4px_0_32px_0_rgba(16,59,36,0.04)] h-screen flex flex-col justify-between select-none z-40 overflow-hidden"
     >
       {/* Top Header & Navigation Links */}
-      <div className="p-4 space-y-4 relative z-10">
+      <div className="p-4 space-y-4 relative z-10 overflow-y-auto">
         {/* Brand Logo in Glass Pill */}
         <div className="px-2.5 py-1.5 rounded-xl bg-white/50 border border-white/70 shadow-2xs backdrop-blur-md">
           <Logo variant="dark" />
@@ -71,6 +85,16 @@ export function AdminSidebar() {
               </Link>
             );
           })}
+
+          {/* Sign Out Action Button */}
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-rose-700 hover:text-rose-800 hover:bg-rose-50/80 hover:border hover:border-rose-200 transition-all cursor-pointer mt-2"
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span>Sign Out</span>
+          </button>
         </nav>
       </div>
 

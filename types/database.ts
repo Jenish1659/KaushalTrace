@@ -94,6 +94,8 @@ export interface WorkRecord {
   earnings?: number;
   thumbnail?: string;
   linked_skills?: string[];
+  evidence_images?: string[];
+  audio_url?: string;
 }
 
 export interface ProfileShare {

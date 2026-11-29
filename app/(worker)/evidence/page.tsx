@@ -60,18 +60,53 @@ export default function MyEvidencePage() {
         if (json.success && Array.isArray(json.data)) {
           const loaded: EvidenceItem[] = [];
           json.data.forEach((r: any) => {
-            if (r.thumbnail || r.imageSrc) {
+            const formattedDate = r.created_at ? new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Recent";
+            const jobTitle = r.work_title || "Carpentry Work";
+
+            // If multiple real evidence images were uploaded
+            if (Array.isArray(r.evidence_images) && r.evidence_images.length > 0) {
+              r.evidence_images.forEach((imgUrl: string, idx: number) => {
+                loaded.push({
+                  id: `ev-${r.id}-img-${idx}`,
+                  name: `${jobTitle.toLowerCase().replace(/\s+/g, "_")}_photo_${idx + 1}.jpg`,
+                  type: "photo",
+                  date: formattedDate,
+                  thumb: imgUrl,
+                  previewLarge: imgUrl,
+                  verified: r.record_status === "verified",
+                  size: "2.1 MB",
+                  format: "JPG",
+                  workRecord: `${jobTitle} (${r.id})`,
+                });
+              });
+            } else if (r.thumbnail || r.imageSrc) {
               loaded.push({
                 id: `ev-${r.id}`,
-                name: `${(r.work_title || "Job").toLowerCase().replace(/\s+/g, "_")}_proof.jpg`,
+                name: `${jobTitle.toLowerCase().replace(/\s+/g, "_")}_proof.jpg`,
                 type: "photo",
-                date: r.created_at ? new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Recent",
+                date: formattedDate,
                 thumb: r.thumbnail || r.imageSrc || "/images/carpenter/thumb_dining_table.png",
                 previewLarge: r.thumbnail || r.imageSrc || "/images/carpenter/dt_hero_large.png",
                 verified: r.record_status === "verified",
                 size: "2.4 MB",
                 format: "JPG",
-                workRecord: `${r.work_title || "Carpentry Work"} (${r.id})`,
+                workRecord: `${jobTitle} (${r.id})`,
+              });
+            }
+
+            // If authentic audio was recorded and saved
+            if (r.audio_url) {
+              loaded.push({
+                id: `ev-${r.id}-audio`,
+                name: `${jobTitle.toLowerCase().replace(/\s+/g, "_")}_voice_note.webm`,
+                type: "audio",
+                date: formattedDate,
+                thumb: "/images/carpenter/thumb_dining_table.png",
+                previewLarge: r.audio_url,
+                verified: r.record_status === "verified",
+                size: "650 KB",
+                format: "WEBM",
+                workRecord: `${jobTitle} (${r.id})`,
               });
             }
           });

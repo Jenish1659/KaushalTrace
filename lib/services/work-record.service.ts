@@ -98,8 +98,9 @@ export class WorkRecordService {
     return rec || null;
   }
 
-  static async create(data: Partial<WorkRecord> & { earnings?: number }): Promise<WorkRecord> {
+  static async create(data: Partial<WorkRecord> & { earnings?: number; evidence_images?: string[]; audio_url?: string }): Promise<WorkRecord> {
     const store = this.getRecordsStore();
+    const primaryImg = data.evidence_images?.[0] || data.thumbnail || '/images/carpenter/thumb_dining_table.png';
     const newRecord: WorkRecord = {
       id: `WR-${Math.floor(10000 + Math.random() * 90000)}`,
       worker_profile_id: data.worker_profile_id || 'wp-primary',
@@ -110,7 +111,7 @@ export class WorkRecordService {
       occupation: data.occupation || 'Carpenter',
       work_type: data.work_type || 'Custom Work',
       customer_name: data.customer_name || 'Client',
-      location: data.location || 'Jaipur, Rajasthan',
+      location: data.location || 'India',
       tasks: data.tasks || [],
       tools: data.tools || [],
       materials: data.materials || [],
@@ -120,9 +121,11 @@ export class WorkRecordService {
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
       notes: data.notes || '',
-      thumbnail: data.thumbnail || '/images/carpenter/thumb_dining_table.png',
+      thumbnail: primaryImg,
       linked_skills: data.linked_skills || ['Carpentry', 'Wood Working'],
       earnings: data.earnings || 1200,
+      evidence_images: data.evidence_images || [],
+      audio_url: data.audio_url || undefined,
     };
 
     if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'public-anon-key-placeholder') {
@@ -141,6 +144,9 @@ export class WorkRecordService {
       const activeWorker = global.__SHARED_CARPENTERS__?.[0];
       const artisanName = activeWorker?.display_name || data.customer_name || 'Artisan Craftsman';
       const artisanAvatar = activeWorker?.avatar_url || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(artisanName)}`;
+      const allEvidenceThumbnails = data.evidence_images && data.evidence_images.length > 0 
+        ? data.evidence_images 
+        : [primaryImg];
 
       adminStore.records.unshift({
         id: newRecord.id,
@@ -148,7 +154,7 @@ export class WorkRecordService {
         workerAvatar: artisanAvatar,
         skillCategory: newRecord.occupation || 'Carpentry',
         submittedOn: 'Just now',
-        evidenceCount: 1,
+        evidenceCount: allEvidenceThumbnails.length,
         status: newRecord.record_status === 'verified' ? 'Approved' : 'Under Review',
         riskFlag: newRecord.risk_flag || 'Low',
         title: newRecord.work_title,
@@ -159,8 +165,8 @@ export class WorkRecordService {
         suggestedSkills: [
           { name: `${newRecord.work_type || 'Carpentry'} (Primary)`, type: 'Primary', checked: true }
         ],
-        evidenceThumbnails: [newRecord.thumbnail || '/images/carpenter/thumb_dining_table.png'],
-        mainImage: newRecord.thumbnail || '/images/carpenter/thumb_dining_table.png',
+        evidenceThumbnails: allEvidenceThumbnails,
+        mainImage: primaryImg,
       });
     }
 

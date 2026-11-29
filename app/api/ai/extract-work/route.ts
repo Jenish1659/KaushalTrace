@@ -5,14 +5,37 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const transcript = body.transcript || body.text || '';
+    const manualLocation = body.location || '';
     
-    if (!transcript) {
-      return NextResponse.json({ success: false, error: 'Transcript is required' }, { status: 400 });
+    if (!transcript || !transcript.trim()) {
+      return NextResponse.json({ 
+        success: false, 
+        error: 'Work description or voice transcription is required' 
+      }, { status: 400 });
     }
 
-    const extraction = await AIExtractionService.extractFromTranscript(transcript);
-    return NextResponse.json({ success: true, data: extraction });
+    const validationResult = await AIExtractionService.extractFromTranscript(transcript, manualLocation);
+
+    if (!validationResult.isValid) {
+      return NextResponse.json({
+        success: false,
+        isCarpentryRelated: validationResult.isCarpentryRelated,
+        isLocationWithinIndia: validationResult.isLocationWithinIndia,
+        error: validationResult.error || 'Validation failed'
+      }, { status: 422 });
+    }
+
+    return NextResponse.json({ 
+      success: true, 
+      isCarpentryRelated: true,
+      isLocationWithinIndia: true,
+      data: validationResult.data 
+    });
   } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message || 'AI Extraction failed' }, { status: 500 });
+    console.error('AI Extraction error:', error);
+    return NextResponse.json({ 
+      success: false, 
+      error: error.message || 'AI Extraction failed' 
+    }, { status: 500 });
   }
 }
