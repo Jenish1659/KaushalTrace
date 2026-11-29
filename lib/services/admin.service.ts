@@ -41,6 +41,7 @@ export interface AdminRecord {
   suggestedSkills: Array<{ name: string; type: string; checked: boolean }>;
   evidenceThumbnails: string[];
   mainImage: string;
+  earnings?: number;
 }
 
 export interface AdminVerificationRequest {

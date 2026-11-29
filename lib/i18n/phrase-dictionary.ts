@@ -3,6 +3,19 @@ import { SupportedLanguage } from "./translations";
 export const MASTER_PHRASES: Record<SupportedLanguage, Record<string, string>> = {
   // GUJARATI (ગુજરાતી)
   gu: {
+    "Work Charges / Income (₹)": "કામની કમાણી / આવક (₹)",
+    "Job Price / Income (₹)": "કામની કિંમત / આવક (₹)",
+    "User-Set Rate": "કારીગર દ્વારા નક્કી કરેલ દર",
+    "Self-Set Price / No Fixed Rates": "પોતાની કિંમત / કોઈ નિશ્ચિત દર નથી",
+    "Direct Income": "સીધી આવક",
+    "Reported Charges": "કારીગર દ્વારા જણાવેલ ચાર્જ",
+    "Reported Charges / Revenue": "જણાવેલ ચાર્જ / કમાણી",
+    "User-Defined": "કારીગર-નિર્ધારિત",
+    "User-Defined Rate": "કારીગર દ્વારા નિર્ધારિત દર",
+    "Artisan's self-entered income. Zero platform-fixed rates.": "કારીગરની પોતાની નોંધાવેલ આવક. પ્લેટફોર્મનો કોઈ નિશ્ચિત દર નથી.",
+    "Direct Artisan Income": "કારીગરની સીધી આવક",
+    "No fixed platform rate. This amount is recorded as your income in your Dashboard Earnings Overview.": "કોઈ નિશ્ચિત પ્લેટફોર્મ દર નથી. આ રકમ તમારા ડેશબોર્ડ કમાણી વિહંગાવલોકનમાં તમારી આવક તરીકે નોંધવામાં આવશે.",
+    "Enter your custom price or speak it in your voice recording. Feeds your Earnings Overview.": "તમારી પોતાની કિંમત દાખલ કરો અથવા તમારા અવાજમાં બોલો. તે તમારા કમાણીના વિહંગાવલોકનમાં ઉમેરાશે.",
     "Artisan Settings": "કારીગર સેટિંગ્સ",
     "Manage your artisan profile, language preferences, voice assistant, and account security.": "તમારી કારીગર પ્રોફાઇલ, ભાષા પસંદગીઓ, વોઇસ આસિસ્ટન્ટ અને સુરક્ષાનું સંચાલન કરો.",
     "Language & Regional Preferences": "ભાષા અને પ્રાદેશિક પસંદગીઓ",
@@ -432,6 +445,19 @@ export const MASTER_PHRASES: Record<SupportedLanguage, Record<string, string>> =
 
   // HINDI (हिन्दी)
   hi: {
+    "Work Charges / Income (₹)": "काम का शुल्क / आय (₹)",
+    "Job Price / Income (₹)": "काम की कीमत / आय (₹)",
+    "User-Set Rate": "कारीगर द्वारा तय दर",
+    "Self-Set Price / No Fixed Rates": "स्वयं निर्धारित मूल्य / कोई निश्चित दर नहीं",
+    "Direct Income": "सीधी आय",
+    "Reported Charges": "कारीगर द्वारा बताया गया शुल्क",
+    "Reported Charges / Revenue": "रिपोर्ट किया गया शुल्क / राजस्व",
+    "User-Defined": "उपयोगकर्ता-निर्धारित",
+    "User-Defined Rate": "कारीगर द्वारा निर्धारित दर",
+    "Artisan's self-entered income. Zero platform-fixed rates.": "कारीगर की अपनी दर्ज की गई आय। कोई प्लेटफ़ॉर्म-निश्चित दर नहीं।",
+    "Direct Artisan Income": "कारीगर की सीधी आय",
+    "No fixed platform rate. This amount is recorded as your income in your Dashboard Earnings Overview.": "कोई प्लेटफ़ॉर्म-निश्चित दर नहीं है। यह राशि आपके डैशबोर्ड कमाई अवलोकन में आपकी आय के रूप में दर्ज की जाएगी।",
+    "Enter your custom price or speak it in your voice recording. Feeds your Earnings Overview.": "अपनी कस्टम कीमत दर्ज करें या अपनी आवाज़ में बोलें। यह आपके कमाई अवलोकन में जुड़ेगा।",
     "Artisan Settings": "कारीगर सेटिंग्स",
     "Manage your artisan profile, language preferences, voice assistant, and account security.": "अपनी कारीगर प्रोफ़ाइल, भाषा प्राथमिकताओं, वॉयस असिस्टेंट और सुरक्षा का प्रबंधन करें।",
     "Language & Regional Preferences": "भाषा और क्षेत्रीय प्राथमिकताएं",
@@ -861,6 +887,19 @@ export const MASTER_PHRASES: Record<SupportedLanguage, Record<string, string>> =
 
   // MARATHI (मराठी)
   mr: {
+    "Work Charges / Income (₹)": "कामाचे शुल्क / उत्पन्न (₹)",
+    "Job Price / Income (₹)": "कामाची किंमत / उत्पन्न (₹)",
+    "User-Set Rate": "कारागिराने ठरवलेला दर",
+    "Self-Set Price / No Fixed Rates": "स्वतः ठरवलेली किंमत / कोणतेही निश्चित दर नाहीत",
+    "Direct Income": "थेट उत्पन्न",
+    "Reported Charges": "कारागिराने नोंदवलेले शुल्क",
+    "Reported Charges / Revenue": "नोंदवलेले शुल्क / महसूल",
+    "User-Defined": "वापरकर्ता-निर्धारित",
+    "User-Defined Rate": "कारागिराने निर्धारित केलेला दर",
+    "Artisan's self-entered income. Zero platform-fixed rates.": "कारागिराचे स्वतःचे नोंदवलेले उत्पन्न. प्लॅटफॉर्मचे कोणतेही निश्चित दर नाहीत.",
+    "Direct Artisan Income": "कारागिराचे थेट उत्पन्न",
+    "No fixed platform rate. This amount is recorded as your income in your Dashboard Earnings Overview.": "कोणतेही निश्चित प्लॅटफॉर्म दर नाहीत. ही रक्कम तुमच्या डॅशबोर्डवरील कमाईच्या आढाव्यात तुमचे उत्पन्न म्हणून नोंदवली जाईल.",
+    "Enter your custom price or speak it in your voice recording. Feeds your Earnings Overview.": "तुमची स्वतःची किंमत प्रविष्ट करा किंवा आवाजात बोला. हे तुमच्या कमाईच्या आढाव्यात जोडले जाईल.",
     "Artisan Settings": "कारागीर सेटिंग्ज",
     "Manage your artisan profile, language preferences, voice assistant, and account security.": "तुमचे कारागीर प्रोफाइल, भाषा प्राधान्ये, व्हॉइस असिस्टंट आणि सुरक्षा व्यवस्थापित करा.",
     "Language & Regional Preferences": "भाषा आणि प्रादेशिक प्राधान्ये",
@@ -1290,6 +1329,19 @@ export const MASTER_PHRASES: Record<SupportedLanguage, Record<string, string>> =
 
   // BENGALI (বাংলা)
   bn: {
+    "Work Charges / Income (₹)": "কাজের চার্জ / আয় (₹)",
+    "Job Price / Income (₹)": "কাজের মূল্য / আয় (₹)",
+    "User-Set Rate": "কারিগর দ্বারা নির্ধারিত হার",
+    "Self-Set Price / No Fixed Rates": "স্ব-নির্ধারিত মূল্য / কোন নির্দিষ্ট হার নেই",
+    "Direct Income": "সরাসরি আয়",
+    "Reported Charges": "কারিগর কর্তৃক রিপোর্ট করা চার্জ",
+    "Reported Charges / Revenue": "রিপোর্ট করা চার্জ / আয়",
+    "User-Defined": "ব্যবহারকারী-সংজ্ঞায়িত",
+    "User-Defined Rate": "কারিগর দ্বারা নির্ধারিত হার",
+    "Artisan's self-entered income. Zero platform-fixed rates.": "কারিগরের নিজের প্রবেশ করা আয়। প্ল্যাটফর্মের কোনো নির্দিষ্ট হার নেই।",
+    "Direct Artisan Income": "কারিগরের সরাসরি আয়",
+    "No fixed platform rate. This amount is recorded as your income in your Dashboard Earnings Overview.": "কোনো নির্দিষ্ট প্ল্যাটফর্ম রেট নেই। এই পরিমাণটি আপনার ড্যাশবোর্ড আয়ের ওভারভিউতে আপনার আয় হিসাবে রেকর্ড করা হবে।",
+    "Enter your custom price or speak it in your voice recording. Feeds your Earnings Overview.": "আপনার নিজস্ব মূল্য লিখুন বা আপনার ভয়েসে বলুন। এটি আপনার আয়ের ওভারভিউতে যোগ হবে।",
     "Artisan Settings": "কারিগর সেটিংস",
     "Manage your artisan profile, language preferences, voice assistant, and account security.": "আপনার কারিগর প্রোফাইল, ভাষা পছন্দ, ভয়েস সহকারী এবং অ্যাকাউন্ট সুরক্ষা পরিচালনা করুন।",
     "Language & Regional Preferences": "ভাষা ও আঞ্চলিক পছন্দসমূহ",

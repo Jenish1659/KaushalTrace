@@ -304,6 +304,7 @@ export default function AdminRecordsReviewPage() {
                   <th className="py-2.5 px-2.5">Record ID</th>
                   <th className="py-2.5 px-2.5">Worker</th>
                   <th className="py-2.5 px-2.5">Skill Category</th>
+                  <th className="py-2.5 px-2.5">Reported Charges</th>
                   <th className="py-2.5 px-2.5">Submitted On</th>
                   <th className="py-2.5 px-2 text-center">Evidence Count</th>
                   <th className="py-2.5 px-2.5">Status</th>
@@ -343,6 +344,19 @@ export default function AdminRecordsReviewPage() {
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#EDF5F0] text-[#103B24] font-medium text-[11px]">
                           {r.skillCategory}
                         </span>
+                      </td>
+
+                      <td className="py-3 px-2.5">
+                        <div className="flex flex-col">
+                          <span className="font-bold text-[#112419]">
+                            {r.earnings !== undefined && r.earnings > 0
+                              ? `₹ ${r.earnings.toLocaleString("en-IN")}`
+                              : "₹ 0"}
+                          </span>
+                          <span className="text-[9px] text-[#C56317] font-semibold">
+                            User-Defined
+                          </span>
+                        </div>
                       </td>
 
                       <td className="py-3 px-2.5 text-[#4D6354] text-[11px] whitespace-nowrap">
@@ -411,7 +425,7 @@ export default function AdminRecordsReviewPage() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-xs text-[#4D6354]">
+                  <td colSpan={9} className="py-8 text-center text-xs text-[#4D6354]">
                     No work records found. When artisans log work, records will arrive here for review.
                   </td>
                 </tr>
@@ -495,6 +509,29 @@ export default function AdminRecordsReviewPage() {
                   {selectedRecord.evidenceCount} items
                 </span>
               </div>
+            </div>
+          </div>
+
+          {/* Worker-Reported Pricing (No Fixed Platform Rates) */}
+          <div className="p-3.5 rounded-xl bg-white border border-[#E8DEC8] flex items-center justify-between">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-bold text-[#112419]">Reported Charges / Revenue:</span>
+                <span className="text-[10px] font-bold text-[#C56317] bg-[#FAF5ED] px-2 py-0.5 rounded-full border border-[#E8DEC8]">
+                  User-Defined Rate
+                </span>
+              </div>
+              <p className="text-[10px] text-[#4D6354]">
+                Artisan's self-entered income. Zero platform-fixed rates.
+              </p>
+            </div>
+            <div className="text-right">
+              <div className="text-base font-extrabold text-[#103B24]">
+                {selectedRecord.earnings !== undefined && selectedRecord.earnings > 0
+                  ? `₹ ${selectedRecord.earnings.toLocaleString("en-IN")}`
+                  : "₹ 0"}
+              </div>
+              <span className="text-[9px] text-[#4D6354]">Direct Artisan Income</span>
             </div>
           </div>
 

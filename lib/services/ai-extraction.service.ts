@@ -11,6 +11,7 @@ export interface ExtractedWork {
   duration: string;
   customer: string;
   notes: string;
+  earnings?: number;
   confidence: {
     workTitle: number;
     workType: number;
@@ -425,6 +426,26 @@ export class AIExtractionService {
       customer = customerMatch[0];
     }
 
+    // Extract Charges / Earnings / Revenue if spoken in Rupees (₹)
+    let extractedEarnings = 0;
+    const pricePatterns = [
+      /(?:charges?|charged|price|cost|fee|earned|earning|income|revenue|billed)\s*(?:of|is|was|:)?\s*(?:₹|rs\.?|inr)?\s*([0-9,]+)/i,
+      /(?:₹|rs\.?|inr)\s*([0-9,]+)/i,
+      /([0-9,]+)\s*(?:rupees|rupee|rs|rupaye|rupiya|roopiya|rupya|રૂપિયા)/i,
+      /(?:રૂપિયા|રૂ\.)\s*([0-9,]+)/i,
+    ];
+
+    for (const pattern of pricePatterns) {
+      const match = trimmed.match(pattern);
+      if (match && match[1]) {
+        const parsed = parseInt(match[1].replace(/,/g, ''), 10);
+        if (!isNaN(parsed) && parsed > 0 && parsed < 10000000) {
+          extractedEarnings = parsed;
+          break;
+        }
+      }
+    }
+
     // Extract Tasks dynamically from sentences
     const tasks: string[] = [];
     const sentences = trimmed.split(/[.।\n]+/).map(s => s.trim()).filter(s => s.length > 5);
@@ -451,6 +472,7 @@ export class AIExtractionService {
       duration,
       customer,
       notes: trimmed,
+      earnings: extractedEarnings || undefined,
       confidence: {
         workTitle: 95,
         workType: 92,

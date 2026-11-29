@@ -31,6 +31,8 @@ import {
   ImageIcon
 } from "lucide-react";
 import { toast } from "sonner";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 interface SkillItem {
   name: string;
@@ -47,6 +49,7 @@ interface UploadedImage {
 
 export default function VoiceReviewPage() {
   const router = useRouter();
+  const { translateText } = useLanguage();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [appliedCorrection1, setAppliedCorrection1] = useState(false);
 
@@ -73,6 +76,7 @@ export default function VoiceReviewPage() {
   const [duration, setDuration] = useState("");
   const [customer, setCustomer] = useState("");
   const [notes, setNotes] = useState("");
+  const [earnings, setEarnings] = useState<number | string>("");
   const [skills, setSkills] = useState<SkillItem[]>([]);
 
   // Load genuine session data on mount
@@ -106,6 +110,11 @@ export default function VoiceReviewPage() {
             if (ext.duration) setDuration(ext.duration);
             if (ext.customer) setCustomer(ext.customer);
             if (ext.notes) setNotes(ext.notes);
+            if (parsed.userEarnings !== undefined && parsed.userEarnings !== null && parsed.userEarnings !== "") {
+              setEarnings(parsed.userEarnings);
+            } else if (ext.earnings !== undefined && ext.earnings !== null && ext.earnings > 0) {
+              setEarnings(ext.earnings);
+            }
 
             if (Array.isArray(ext.detectedSkills) && ext.detectedSkills.length > 0) {
               setSkills(
@@ -263,7 +272,7 @@ export default function VoiceReviewPage() {
           duration_text: duration || "Standard",
           customer_name: customer || "Verified Client",
           record_status: "verified",
-          earnings: 3500,
+          earnings: Number(earnings) || 0,
           skills: skills.map((s) => s.name),
           evidence_images: uploadedImages.map((img) => img.url),
           audio_url: audioUrl || undefined,
@@ -647,6 +656,40 @@ export default function VoiceReviewPage() {
                     className="w-full font-medium text-[#103B24] bg-white px-2 py-1 rounded-lg border border-[#E4D5BC] focus:outline-none"
                   />
                 </div>
+              </div>
+
+              {/* Work Charges & Income (Artisan's Self-Set Price) */}
+              <div className="p-3 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8] space-y-1.5 ring-1 ring-[#103B24]/10">
+                <div className="flex justify-between items-center text-[#103B24] font-bold text-[11px]">
+                  <div className="flex items-center gap-1.5">
+                    <span>Job Price / Income (₹) *</span>
+                    <span className="text-[9px] text-[#103B24] bg-[#CDE447] px-1.5 py-0.5 rounded font-bold">
+                      Direct Income
+                    </span>
+                  </div>
+                  <VoiceInputButton
+                    onTranscript={(txt: string) => {
+                      const num = txt.replace(/[^0-9]/g, "");
+                      setEarnings(num || txt);
+                    }}
+                    size="sm"
+                    promptQuestion="તમે આ કામ માટે કેટલા રૂપિયા લીધા? What charges or income did you receive for this work?"
+                  />
+                </div>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#103B24]/60">₹</span>
+                  <input
+                    type="number"
+                    min="0"
+                    value={earnings}
+                    onChange={(e) => setEarnings(e.target.value)}
+                    placeholder="e.g. 4500 (Enter total amount charged)"
+                    className="w-full font-bold text-sm text-[#103B24] bg-white pl-7 pr-3 py-1.5 rounded-lg border border-[#E4D5BC] focus:outline-none focus:border-[#103B24]"
+                  />
+                </div>
+                <p className="text-[10px] text-[#103B24]/60">
+                  No fixed platform rate. This amount is recorded as your income in your Dashboard Earnings Overview.
+                </p>
               </div>
             </div>
 

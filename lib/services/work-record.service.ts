@@ -123,7 +123,7 @@ export class WorkRecordService {
       notes: data.notes || '',
       thumbnail: primaryImg,
       linked_skills: data.linked_skills || ['Carpentry', 'Wood Working'],
-      earnings: data.earnings || 1200,
+      earnings: typeof data.earnings === 'number' ? data.earnings : (Number(data.earnings) || 0),
       evidence_images: data.evidence_images || [],
       audio_url: data.audio_url || undefined,
     };
@@ -167,6 +167,7 @@ export class WorkRecordService {
         ],
         evidenceThumbnails: allEvidenceThumbnails,
         mainImage: primaryImg,
+        earnings: newRecord.earnings || 0,
       });
     }
 

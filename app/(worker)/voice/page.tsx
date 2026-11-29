@@ -50,6 +50,7 @@ export default function AddWorkVoicePage() {
   const [location, setLocation] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [duration, setDuration] = useState("");
+  const [earnings, setEarnings] = useState("");
   const [materials, setMaterials] = useState<string[]>([]);
   const [newMaterial, setNewMaterial] = useState("");
   const [notes, setNotes] = useState("");
@@ -70,6 +71,16 @@ export default function AddWorkVoicePage() {
       question: questions.customerName,
       value: customerName,
       onValueRecorded: (val) => setCustomerName(val),
+    },
+    {
+      id: "manual-earnings",
+      label: translateText("Work Charges / Income (₹)"),
+      question: "તમે આ કામ માટે કેટલા રૂપિયા લીધા? What charges or income did you receive for this work?",
+      value: earnings,
+      onValueRecorded: (val) => {
+        const num = val.replace(/[^0-9]/g, "");
+        setEarnings(num || val);
+      },
     },
     {
       id: "manual-location",
@@ -365,12 +376,17 @@ export default function AddWorkVoicePage() {
       if (json.data) {
         toast.success("Carpentry work verified! Proceeding to review...");
         if (typeof window !== "undefined") {
+          const resolvedEarnings = earnings ? Number(earnings) : (json.data.earnings || 0);
           sessionStorage.setItem(
             "current_voice_work_record",
             JSON.stringify({
               transcript: descriptionText,
               location: locText || json.data.location,
-              extraction: json.data,
+              extraction: {
+                ...json.data,
+                earnings: resolvedEarnings,
+              },
+              userEarnings: resolvedEarnings,
             })
           );
         }
@@ -571,6 +587,39 @@ export default function AddWorkVoicePage() {
               )}
             </div>
 
+            {/* Voice Mode Optional Custom Charges Input */}
+            <div className="p-3.5 rounded-xl bg-white/80 border border-[#E4D5BC] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <div className="text-xs font-bold text-[#103B24] flex items-center gap-1.5">
+                  <span>{translateText("Work Charges / Income (₹)")}</span>
+                  <span className="text-[10px] text-[#C56317] font-semibold bg-[#FAF5ED] px-1.5 py-0.5 rounded-md border border-[#E4D5BC]">
+                    {translateText("User-Set Rate")}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#103B24]/60">
+                  {translateText("Enter your custom price or speak it in your voice recording. Feeds your Earnings Overview.")}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="₹ 0"
+                  value={earnings}
+                  onChange={(e) => setEarnings(e.target.value)}
+                  className="w-28 px-2.5 py-1.5 rounded-lg border border-[#E4D5BC] bg-white text-xs font-bold text-[#103B24] text-right focus:outline-none focus:border-[#103B24]"
+                />
+                <VoiceInputButton
+                  onTranscript={(txt) => {
+                    const num = txt.replace(/[^0-9]/g, "");
+                    setEarnings(num || txt);
+                  }}
+                  size="sm"
+                  promptQuestion="તમે આ કામ માટે કેટલા રૂપિયા લીધા? What charges or income did you receive for this work?"
+                />
+              </div>
+            </div>
+
             {/* AI Action Submit Button */}
             <div className="pt-2">
               <button
@@ -712,6 +761,32 @@ export default function AddWorkVoicePage() {
                 className="w-full px-3 py-2 rounded-xl bg-white border border-[#E4D5BC] text-xs text-[#103B24] focus:outline-none focus:border-[#103B24]"
               />
             </div>
+
+            {/* Work Charges / Income (₹) */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-[#103B24]">
+                  {translateText("Work Charges / Income (₹)")}
+                </label>
+                <VoiceInputButton 
+                  onTranscript={(txt) => {
+                    const num = txt.replace(/[^0-9]/g, "");
+                    setEarnings(num || txt);
+                  }} 
+                  size="sm"
+                  promptQuestion="તમે આ કામ માટે કેટલા રૂપિયા લીધા? What charges or income did you receive for this work?"
+                />
+              </div>
+              <input
+                id="manual-earnings"
+                type="number"
+                min="0"
+                placeholder="e.g. 4500 (Your self-set rate)"
+                value={earnings}
+                onChange={(e) => setEarnings(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-white border border-[#E4D5BC] text-xs text-[#103B24] focus:outline-none focus:border-[#103B24]"
+              />
+            </div>
           </div>
 
           {/* Materials Tag Input */}
@@ -781,7 +856,7 @@ export default function AddWorkVoicePage() {
               type="button"
               disabled={isAnalyzing || (!workTitle.trim() && !notes.trim())}
               onClick={() => {
-                const combinedDesc = `${workTitle ? workTitle + '. ' : ''}${notes ? notes + '. ' : ''}${materials.length > 0 ? 'Materials: ' + materials.join(', ') + '. ' : ''}${duration ? 'Duration: ' + duration + '. ' : ''}${location ? 'Location: ' + location + '.' : ''}`;
+                const combinedDesc = `${workTitle ? workTitle + '. ' : ''}${notes ? notes + '. ' : ''}${materials.length > 0 ? 'Materials: ' + materials.join(', ') + '. ' : ''}${duration ? 'Duration: ' + duration + '. ' : ''}${earnings ? 'Charges: ₹' + earnings + '. ' : ''}${location ? 'Location: ' + location + '.' : ''}`;
                 handleSendToReview(combinedDesc, location);
               }}
               className="px-5 py-2.5 rounded-xl bg-[#103B24] hover:bg-[#103B24]/90 text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer disabled:opacity-50"

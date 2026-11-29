@@ -675,7 +675,17 @@ export default function WorkRecordsPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="font-bold block mb-1">Earnings (₹)</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-bold block">Earnings (₹)</label>
+                    <VoiceInputButton
+                      onTranscript={(txt) => {
+                        const num = txt.replace(/[^0-9]/g, "");
+                        setEditFormData((prev) => ({ ...prev, earnings: Number(num || 0) }));
+                      }}
+                      size="sm"
+                      promptQuestion="તમે આ કામ માટે કેટલા રૂપિયા લીધા? What charges or income did you receive for this work?"
+                    />
+                  </div>
                   <input
                     type="number"
                     value={editFormData.earnings}
