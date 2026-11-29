@@ -395,27 +395,25 @@ export default function WorkRecordsPage() {
               {filteredRecords.length > 0 ? (
                 filteredRecords.map((rec) => {
                 const status = rec.record_status;
-                const thumb = rec.thumbnail || (
-                  rec.work_title.toLowerCase().includes("table") ? "/images/carpenter/thumb_dining_table.png" :
-                  rec.work_title.toLowerCase().includes("wardrobe") ? "/images/carpenter/thumb_wardrobe.png" :
-                  rec.work_title.toLowerCase().includes("chair") ? "/images/carpenter/thumb_chair_repair.png" :
-                  rec.work_title.toLowerCase().includes("shelf") ? "/images/carpenter/thumb_shelf_setup.png" :
-                  "/images/carpenter/thumb_door_fitting.png"
-                );
+                const thumb = rec.thumbnail || (Array.isArray(rec.evidence_images) && rec.evidence_images.length > 0 ? rec.evidence_images[0] : null);
 
                 return (
                   <tr key={rec.id} className="hover:bg-[#FAF5ED]/50 transition-colors">
                     {/* Work Title with Thumbnail */}
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-3">
-                        <div className="w-13 h-13 rounded-xl overflow-hidden border border-[#E8DEC8] bg-[#FAF5ED] shrink-0 relative shadow-2xs">
-                          <Image
-                            src={thumb}
-                            alt={rec.work_title}
-                            width={52}
-                            height={52}
-                            className="w-full h-full object-cover"
-                          />
+                        <div className="w-13 h-13 rounded-xl overflow-hidden border border-[#E8DEC8] bg-[#FAF5ED] shrink-0 relative shadow-2xs flex items-center justify-center">
+                          {thumb ? (
+                            <Image
+                              src={thumb}
+                              alt={rec.work_title}
+                              width={52}
+                              height={52}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <Hammer className="w-5 h-5 text-[#103B24]/70" />
+                          )}
                         </div>
                         <div className="space-y-0.5 min-w-0 max-w-xs sm:max-w-sm">
                           <Link

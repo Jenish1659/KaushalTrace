@@ -72,7 +72,7 @@ export default function SkillTracePage() {
             id: r.id,
             title: r.work_title || r.title || "Carpentry Work",
             date: r.created_at ? new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "Recent",
-            thumb: r.thumbnail || "/images/carpenter/thumb_dining_table.png",
+            thumb: r.thumbnail || (Array.isArray(r.evidence_images) && r.evidence_images.length > 0 ? r.evidence_images[0] : ""),
             verified: r.record_status === "verified",
             skills: r.tasks || [loadedSkills[0]],
           }));
@@ -261,8 +261,12 @@ export default function SkillTracePage() {
                       className="p-2 sm:p-2.5 rounded-xl bg-white border border-[#E8DEC8] shadow-2xs flex items-center gap-2.5 w-48 sm:w-56 hover:border-[#103B24] transition-all cursor-pointer group"
                       onClick={() => toast.info(`Viewing linkages for: ${node.title}`)}
                     >
-                      <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#E8DEC8] relative shrink-0 bg-[#FAF5ED]">
-                        <Image src={node.thumb} alt={node.title} fill className="object-cover" />
+                      <div className="w-9 h-9 rounded-lg overflow-hidden border border-[#E8DEC8] relative shrink-0 bg-[#FAF5ED] flex items-center justify-center">
+                        {node.thumb ? (
+                          <Image src={node.thumb} alt={node.title} fill className="object-cover" />
+                        ) : (
+                          <Hammer className="w-4 h-4 text-[#103B24]/70" />
+                        )}
                       </div>
                       <div className="grow min-w-0">
                         <h4 className="font-bold text-[11px] text-[#103B24] truncate group-hover:text-[#C56317] transition-colors">
@@ -395,8 +399,12 @@ export default function SkillTracePage() {
                         className="p-2.5 rounded-xl bg-[#FAF5ED] border border-[#E8DEC8]/80 flex items-center justify-between gap-3 group hover:bg-[#f5ede0] transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg overflow-hidden border border-[#E8DEC8] relative shrink-0 bg-white">
-                            <Image src={rec.thumb} alt={rec.title} fill className="object-cover" />
+                          <div className="w-8 h-8 rounded-lg overflow-hidden border border-[#E8DEC8] relative shrink-0 bg-white flex items-center justify-center">
+                            {rec.thumb ? (
+                              <Image src={rec.thumb} alt={rec.title} fill className="object-cover" />
+                            ) : (
+                              <Hammer className="w-3.5 h-3.5 text-[#103B24]/70" />
+                            )}
                           </div>
                           <span className="font-bold text-xs text-[#103B24] truncate">{rec.title}</span>
                         </div>

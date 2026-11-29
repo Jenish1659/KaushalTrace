@@ -109,7 +109,7 @@ export class WorkRecordService {
 
   static async create(data: Partial<WorkRecord> & { earnings?: number; evidence_images?: string[]; audio_url?: string }): Promise<WorkRecord> {
     const store = this.getRecordsStore();
-    const primaryImg = data.evidence_images?.[0] || data.thumbnail || '/images/carpenter/thumb_dining_table.png';
+    const primaryImg = data.evidence_images?.[0] || data.thumbnail || '';
     const { AuthService } = require('./auth.service');
     const activeArtisanId = AuthService.getCurrentUser()?.artisanId || 'KT-ART-0000001';
     const newRecord: WorkRecord = {

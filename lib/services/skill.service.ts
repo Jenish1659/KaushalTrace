@@ -25,7 +25,7 @@ export class SkillService {
       records_count: 16,
       is_verified_status: true,
       last_updated: 'Jun 28, 2025',
-      recent_evidence: ['/images/carpenter/thumb_chair_repair.png', '/images/carpenter/ev_chair_process.png']
+      recent_evidence: []
     },
     {
       id: 'sk-2',
@@ -40,7 +40,7 @@ export class SkillService {
       records_count: 12,
       is_verified_status: true,
       last_updated: 'Jun 26, 2025',
-      recent_evidence: ['/images/carpenter/thumb_dining_table.png', '/images/carpenter/ev_table_assembly.png']
+      recent_evidence: []
     },
     {
       id: 'sk-3',
@@ -55,7 +55,7 @@ export class SkillService {
       records_count: 10,
       is_verified_status: true,
       last_updated: 'Jun 24, 2025',
-      recent_evidence: ['/images/carpenter/ev_parts_materials.png', '/images/carpenter/thumb_shelf_setup.png']
+      recent_evidence: []
     },
     {
       id: 'sk-4',
@@ -70,7 +70,7 @@ export class SkillService {
       records_count: 8,
       is_verified_status: true,
       last_updated: 'Jun 28, 2025',
-      recent_evidence: ['/images/carpenter/thumb_wardrobe.png', '/images/carpenter/thumb_wall_shelf.png']
+      recent_evidence: []
     },
     {
       id: 'sk-5',
@@ -85,7 +85,7 @@ export class SkillService {
       records_count: 7,
       is_verified_status: true,
       last_updated: 'Jun 20, 2025',
-      recent_evidence: ['/images/carpenter/ev_chair_after.png', '/images/carpenter/dt_hero_large.png']
+      recent_evidence: []
     },
     {
       id: 'sk-6',
@@ -100,7 +100,7 @@ export class SkillService {
       records_count: 9,
       is_verified_status: false, // Not Verified in carpernter UI 6.png
       last_updated: 'Jun 18, 2025',
-      recent_evidence: ['/images/carpenter/thumb_dining_table.png', '/images/carpenter/thumb_shelf_setup.png']
+      recent_evidence: []
     }
   ];
 

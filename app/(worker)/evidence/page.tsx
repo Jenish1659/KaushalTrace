@@ -83,13 +83,14 @@ export default function MyEvidencePage() {
                 });
               });
             } else if (r.thumbnail || r.imageSrc) {
+              const src = r.thumbnail || r.imageSrc;
               loaded.push({
                 id: `ev-${r.id}`,
                 name: `${jobTitle.toLowerCase().replace(/\s+/g, "_")}_proof.jpg`,
                 type: "photo",
                 date: formattedDate,
-                thumb: r.thumbnail || r.imageSrc || "/images/carpenter/thumb_dining_table.png",
-                previewLarge: r.thumbnail || r.imageSrc || "/images/carpenter/dt_hero_large.png",
+                thumb: src,
+                previewLarge: src,
                 verified: r.record_status === "verified",
                 size: "2.4 MB",
                 format: "JPG",
@@ -104,7 +105,7 @@ export default function MyEvidencePage() {
                 name: `${jobTitle.toLowerCase().replace(/\s+/g, "_")}_voice_note.webm`,
                 type: "audio",
                 date: formattedDate,
-                thumb: "/images/carpenter/thumb_dining_table.png",
+                thumb: "",
                 previewLarge: r.audio_url,
                 verified: r.record_status === "verified",
                 size: "650 KB",
@@ -139,8 +140,8 @@ export default function MyEvidencePage() {
         name: file.name,
         type,
         date: "Today",
-        thumb: isImg ? fileUrl : "/images/admin/ev_work_report.png",
-        previewLarge: isImg ? fileUrl : "/images/admin/ev_work_report.png",
+        thumb: fileUrl,
+        previewLarge: fileUrl,
         verified: false,
         size: sizeStr,
         format: formatStr,
@@ -161,7 +162,7 @@ export default function MyEvidencePage() {
             recordId: "Direct Upload",
             type: isImg ? "image" : "pdf",
             fileTypeLabel: `${isImg ? "Image" : "Document"} (${sizeStr})`,
-            imageSrc: isImg ? fileUrl : "/images/admin/ev_work_report.png",
+            imageSrc: fileUrl,
             submittedDate: "Just now",
             status: "Under Review",
             uploadedBy: "Artisan Craftsman",
