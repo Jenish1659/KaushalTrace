@@ -1,4 +1,8 @@
+"use client";
+
+import React from "react";
 import { BriefcaseBusiness, ClipboardPenLine, Images, Layers, Share2, ShieldCheck, UserRoundSearch } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 const benefits = {
   login: [
@@ -16,12 +20,13 @@ const benefits = {
 } as const;
 
 export function AuthVisualPanel({ variant }: { variant: keyof typeof benefits }) {
+  const { translateText } = useLanguage();
   return (
     <ul className="auth-benefits" aria-label="KaushalTrace profile benefits">
       {benefits[variant].map(({ text, icon: Icon }) => (
         <li key={text}>
           <span><Icon aria-hidden="true" strokeWidth={1.7} /></span>
-          {text}
+          {translateText(text)}
         </li>
       ))}
     </ul>

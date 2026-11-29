@@ -23,6 +23,10 @@ import {
   ShieldAlert
 } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@/lib/i18n/language-context";
+import { useVoiceFormAssistant, FormFieldStep } from "@/lib/hooks/use-voice-form-assistant";
+import { VoiceFormAssistantHUD } from "@/components/ui/voice-form-assistant-hud";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
 export default function AddWorkVoicePage() {
   const router = useRouter();
@@ -30,7 +34,7 @@ export default function AddWorkVoicePage() {
   const [isPaused, setIsPaused] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [speechSupported, setSpeechSupported] = useState(true);
-  const [language, setLanguage] = useState<"en-IN" | "hi-IN">("en-IN");
+  const { t, questions, speechLang, currentMeta, translateText } = useLanguage();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   
   // Clean Slate: Zero initial mock/dummy data
@@ -50,6 +54,57 @@ export default function AddWorkVoicePage() {
   const [newMaterial, setNewMaterial] = useState("");
   const [notes, setNotes] = useState("");
 
+  const manualAssistant = useVoiceFormAssistant();
+
+  const manualWorkVoiceSteps: FormFieldStep[] = [
+    {
+      id: "manual-work-title",
+      label: t("lblWorkTitle"),
+      question: questions.workTitle,
+      value: workTitle,
+      onValueRecorded: (val) => setWorkTitle(val),
+    },
+    {
+      id: "manual-customer-name",
+      label: t("lblCustomerName"),
+      question: questions.customerName,
+      value: customerName,
+      onValueRecorded: (val) => setCustomerName(val),
+    },
+    {
+      id: "manual-location",
+      label: t("lblLocation"),
+      question: questions.location,
+      value: location,
+      onValueRecorded: (val) => setLocation(val),
+    },
+    {
+      id: "manual-duration",
+      label: t("lblDuration"),
+      question: questions.duration,
+      value: duration,
+      onValueRecorded: (val) => setDuration(val),
+    },
+    {
+      id: "manual-material-input",
+      label: t("lblMaterials"),
+      question: questions.materials,
+      value: newMaterial,
+      onValueRecorded: (val) => {
+        if (!materials.includes(val)) {
+          setMaterials((prev) => [...prev, val]);
+        }
+      },
+    },
+    {
+      id: "manual-notes",
+      label: t("lblWorkNotes"),
+      question: questions.notes,
+      value: notes,
+      onValueRecorded: (val) => setNotes((prev) => (prev ? `${prev} ${val}` : val)),
+    },
+  ];
+
   const recognitionRef = useRef<any>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -68,7 +123,7 @@ export default function AddWorkVoicePage() {
         const recognition = new SpeechRecognition();
         recognition.continuous = true;
         recognition.interimResults = true;
-        recognition.lang = language;
+        recognition.lang = speechLang;
 
         recognition.onresult = (event: any) => {
           let currentTranscript = "";
@@ -113,7 +168,7 @@ export default function AddWorkVoicePage() {
         mediaStreamRef.current.getTracks().forEach(t => t.stop());
       }
     };
-  }, [language]);
+  }, [speechLang]);
 
   // Timer effect
   useEffect(() => {
@@ -180,7 +235,7 @@ export default function AddWorkVoicePage() {
       if (recognitionRef.current) {
         setTranscription("");
         setSeconds(0);
-        recognitionRef.current.lang = language;
+        recognitionRef.current.lang = speechLang;
         try {
           recognitionRef.current.start();
         } catch {}
@@ -386,16 +441,14 @@ export default function AddWorkVoicePage() {
                 </div>
               </div>
 
-              {/* Language Selector */}
+              {/* Language Indicator */}
               <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setLanguage(language === "en-IN" ? "hi-IN" : "en-IN")}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#E4D5BC] bg-[#FAF5ED] hover:bg-white text-xs font-semibold text-[#103B24] transition-colors cursor-pointer"
+                <div
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#E4D5BC] bg-[#FAF5ED] text-xs font-semibold text-[#103B24]"
                 >
                   <Globe className="w-3.5 h-3.5 text-[#C56317]" />
-                  <span>{language === "en-IN" ? "English (India)" : "हिन्दी (Hindi)"}</span>
-                </button>
+                  <span>{currentMeta.nativeName} ({currentMeta.name})</span>
+                </div>
               </div>
             </div>
 
@@ -545,18 +598,32 @@ export default function AddWorkVoicePage() {
 
         {/* Right Column: Add Manually Form */}
         <div className="lg:col-span-6 p-6 rounded-2xl bg-white border border-[#E4D5BC] shadow-xs space-y-4">
-          <div className="space-y-0.5 border-b border-[#E4D5BC] pb-3">
-            <h3 className="font-bold text-sm text-[#103B24]">Add Manually</h3>
-            <p className="text-[11px] text-[#103B24]/60">
-              Enter your carpentry work details directly if you prefer not to use voice recording
-            </p>
+          <div className="space-y-0.5 border-b border-[#E4D5BC] pb-3 flex items-center justify-between">
+            <div>
+              <h3 className="font-bold text-sm text-[#103B24]">Add Manually</h3>
+              <p className="text-[11px] text-[#103B24]/60">
+                Enter your carpentry work details directly or fill using voice
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => manualAssistant.startAssistant(manualWorkVoiceSteps)}
+              className="px-3 py-1.5 rounded-xl bg-[#103B24] hover:bg-[#0c2f1c] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#CDE447]" />
+              <span>Voice Assistant 🎙️</span>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Work Title */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#103B24]">Work Title *</label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-[#103B24]">Work Title *</label>
+                <VoiceInputButton onTranscript={(txt) => setWorkTitle(txt)} size="sm" />
+              </div>
               <input
+                id="manual-work-title"
                 type="text"
                 placeholder="e.g. Teak Wood Dining Table Assembly"
                 value={workTitle}
@@ -583,8 +650,12 @@ export default function AddWorkVoicePage() {
 
             {/* Customer Name */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#103B24]">Customer / Client Name</label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-[#103B24]">Customer / Client Name</label>
+                <VoiceInputButton onTranscript={(txt) => setCustomerName(txt)} size="sm" />
+              </div>
               <input
+                id="manual-customer-name"
                 type="text"
                 placeholder="e.g. Mr. Rajesh Sharma"
                 value={customerName}
@@ -595,8 +666,15 @@ export default function AddWorkVoicePage() {
 
             {/* Location (Within India) */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#103B24]">Location (Must be in India) *</label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-[#103B24]">Location (Must be in India) *</label>
+                <VoiceInputButton onTranscript={(txt) => {
+                  setLocation(txt);
+                  setValidationError(null);
+                }} size="sm" />
+              </div>
               <input
+                id="manual-location"
                 type="text"
                 placeholder="e.g. Jaipur, Rajasthan or Mumbai"
                 value={location}
@@ -621,8 +699,12 @@ export default function AddWorkVoicePage() {
 
             {/* Duration */}
             <div className="space-y-1">
-              <label className="text-xs font-semibold text-[#103B24]">Time Spent</label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-[#103B24]">Time Spent</label>
+                <VoiceInputButton onTranscript={(txt) => setDuration(txt)} size="sm" />
+              </div>
               <input
+                id="manual-duration"
                 type="text"
                 placeholder="e.g. 3 hours or 1 day"
                 value={duration}
@@ -635,7 +717,7 @@ export default function AddWorkVoicePage() {
           {/* Materials Tag Input */}
           <div className="space-y-1.5 pt-2">
             <label className="text-xs font-semibold text-[#103B24]">Materials Used (Press Enter to add)</label>
-            <div className="flex flex-wrap gap-1.5 p-2 rounded-xl border border-[#E4D5BC] bg-[#FAF5ED]/50 min-h-[42px]">
+            <div className="flex flex-wrap gap-1.5 p-2 rounded-xl border border-[#E4D5BC] bg-[#FAF5ED]/50 min-h-[42px] items-center">
               {materials.map((m) => (
                 <span
                   key={m}
@@ -648,6 +730,7 @@ export default function AddWorkVoicePage() {
                 </span>
               ))}
               <input
+                id="manual-material-input"
                 type="text"
                 placeholder="Type material (e.g. Teak Wood, Fevicol, Screws) and press Enter..."
                 value={newMaterial}
@@ -655,13 +738,26 @@ export default function AddWorkVoicePage() {
                 onKeyDown={addMaterial}
                 className="grow bg-transparent text-xs text-[#103B24] focus:outline-none min-w-[200px] px-1"
               />
+              <VoiceInputButton
+                onTranscript={(txt) => {
+                  if (!materials.includes(txt.trim())) {
+                    setMaterials([...materials, txt.trim()]);
+                  }
+                }}
+                size="sm"
+                title="Speak material to add"
+              />
             </div>
           </div>
 
           {/* Notes */}
           <div className="space-y-1 pt-1">
-            <label className="text-xs font-semibold text-[#103B24]">Detailed Work Description</label>
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-[#103B24]">Detailed Work Description</label>
+              <VoiceInputButton onTranscript={(txt) => setNotes(notes ? `${notes} ${txt}` : txt)} size="sm" />
+            </div>
             <textarea
+              id="manual-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Describe the carpentry tasks performed, tools used, joinery techniques, and finishing details..."
@@ -696,6 +792,9 @@ export default function AddWorkVoicePage() {
           </div>
         </div>
       </div>
+
+      {/* Floating Voice Form Assistant HUD */}
+      <VoiceFormAssistantHUD {...manualAssistant} />
     </div>
   );
 }

@@ -7,9 +7,12 @@ import { ArrowRight, UserCheck, Shield } from "lucide-react";
 import { toast } from "sonner";
 import { GoogleLoginButton } from "./google-login-button";
 import { PasswordField } from "./password-field";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 export function LoginForm() {
   const router = useRouter();
+  const { translateText } = useLanguage();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -62,26 +65,30 @@ export function LoginForm() {
 
   return (
     <>
-      <h1 id="auth-title">Welcome Back</h1>
-      <p className="auth-card__intro">Log in with your Email Address or Artisan ID (e.g. 0000001)</p>
+      <h1 id="auth-title">{translateText("Welcome Back")}</h1>
+      <p className="auth-card__intro">{translateText("Log in with your Email Address or Artisan ID (e.g. 0000001)")}</p>
       <form className="auth-form" autoComplete="off" onSubmit={handleSubmit}>
         <div className="auth-fields">
-          <div className="auth-field">
-            <label className="sr-only" htmlFor="login-identifier">Email or Artisan ID</label>
+          <div className="auth-field relative">
+            <label className="sr-only" htmlFor="login-identifier">{translateText("Email or Artisan ID")}</label>
             <UserCheck aria-hidden="true" className="w-5 h-5 text-[#103B24]" />
             <input 
               id="login-identifier" 
               type="text" 
-              placeholder="Email or Artisan ID (e.g. 0000001 or KT-ART-0000001)" 
+              placeholder={translateText("Email or Artisan ID")} 
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               required 
+              className="pr-10"
             />
+            <div className="absolute right-2 inset-y-0 flex items-center">
+              <VoiceInputButton onTranscript={(txt) => setIdentifier(txt.replace(/\s+/g, ""))} size="sm" />
+            </div>
           </div>
           <PasswordField 
             id="login-password" 
-            label="Password" 
-            placeholder="Enter your password" 
+            label={translateText("Password")} 
+            placeholder={translateText("Enter your password")} 
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -92,14 +99,14 @@ export function LoginForm() {
               type="checkbox" 
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-            /> Remember me
+            /> {translateText("Remember me")}
           </label>
           <button 
             className="auth-text-button cursor-pointer" 
             type="button" 
             onClick={() => toast.info("Enter your registered Artisan ID or email to request password reset.")}
           >
-            Forgot Password?
+            {translateText("Forgot password?")}
           </button>
         </div>
         <button 
@@ -107,7 +114,7 @@ export function LoginForm() {
           disabled={loading}
           className="button button--green auth-submit cursor-pointer disabled:opacity-75"
         >
-          {loading ? "Verifying..." : "Login"} <ArrowRight aria-hidden="true" />
+          {loading ? "..." : translateText("Log In")} <ArrowRight aria-hidden="true" />
         </button>
 
         {/* Demo Admin Quick Hint */}
@@ -128,7 +135,7 @@ export function LoginForm() {
           </button>
         </div>
 
-        <div className="auth-separator"><span>or continue with</span></div>
+        <div className="auth-separator"><span>{translateText("Or continue with")}</span></div>
         <GoogleLoginButton 
           onClick={() => {
             toast.info("Connecting to Google OAuth...");
@@ -137,7 +144,7 @@ export function LoginForm() {
         />
       </form>
       <p className="auth-card__switch">
-        Don&apos;t have an artisan account? <Link href="/register">Register as Artisan</Link>
+        {translateText("Don't have an account?")} <Link href="/register">{translateText("Create an account")}</Link>
       </p>
     </>
   );

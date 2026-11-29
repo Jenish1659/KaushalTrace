@@ -30,6 +30,8 @@ import {
   X
 } from "lucide-react";
 import { toast } from "sonner";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 export interface EvidenceItem {
   id: string;
@@ -45,6 +47,7 @@ export interface EvidenceItem {
 }
 
 export default function MyEvidencePage() {
+  const { translateText } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [activeTab, setActiveTab] = useState<"all" | "photo" | "video" | "document" | "audio">("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -207,11 +210,9 @@ export default function MyEvidencePage() {
       {/* 1. Header Banner */}
       <section className="relative overflow-hidden rounded-3xl bg-linear-to-r from-[#FAF5ED] via-[#F8F1E7] to-[#E9DCB8] border border-[#E8DEC8] shadow-xs min-h-[145px] p-6 sm:p-7 flex flex-col justify-center">
         <div className="relative z-10 max-w-[500px] space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24] tracking-tight">
-            My <span className="text-[#103B24]">Evidence Vault</span>
-          </h1>
+          <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24] tracking-tight">{translateText("My Evidence Vault")}</h1>
           <p className="text-xs sm:text-sm text-[#103B24]/80 font-normal leading-relaxed">
-            Photos, videos, audio notes, and documents that verify your craftsmanship.
+            {translateText("Photos, videos, audio notes, and documents that verify your craftsmanship.")}
           </p>
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
             <button
@@ -220,7 +221,7 @@ export default function MyEvidencePage() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#103B24] hover:bg-[#154E30] text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
             >
               <UploadCloud className="w-4 h-4 text-[#CDE447]" />
-              <span>Upload Proof File</span>
+              <span>{translateText("Upload Proof File")}</span>
             </button>
             <input
               ref={fileInputRef}
@@ -234,7 +235,7 @@ export default function MyEvidencePage() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FAF5ED] text-[#103B24] border border-[#103B24]/30 font-semibold text-xs transition-colors"
             >
               <PlusCircle className="w-3.5 h-3.5 text-[#103B24]" />
-              <span>Record Work with Photos</span>
+              <span>{translateText("Record Work with Photos")}</span>
             </Link>
           </div>
         </div>
@@ -312,8 +313,15 @@ export default function MyEvidencePage() {
             placeholder="Search evidence files..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF5ED]/50 text-xs text-[#103B24] placeholder-[#103B24]/40 focus:bg-white focus:outline-none"
+            className="w-full pl-9 pr-9 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF5ED]/50 text-xs text-[#103B24] placeholder-[#103B24]/40 focus:bg-white focus:outline-none"
           />
+          <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+            <VoiceInputButton
+              onTranscript={(txt) => setSearchQuery(txt)}
+              size="sm"
+              ariaLabel="Voice search evidence"
+            />
+          </div>
         </div>
       </div>
 

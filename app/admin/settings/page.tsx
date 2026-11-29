@@ -23,6 +23,7 @@ import {
 import { toast } from "sonner";
 import { AdminBanner } from "@/components/admin/admin-banner";
 import { AdminService, AdminSettingsData } from "@/lib/services/admin.service";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<AdminSettingsData>({ ...AdminService.settings });
@@ -92,32 +93,60 @@ export default function AdminSettingsPage() {
                 <div className="grow space-y-2.5 text-xs">
                   <div>
                     <label className="block text-[11px] font-semibold text-[#112419] mb-1">Full Name *</label>
-                    <input
-                      type="text"
-                      value={settings.profile.fullName}
-                      onChange={(e) =>
-                        setSettings({
-                          ...settings,
-                          profile: { ...settings.profile, fullName: e.target.value },
-                        })
-                      }
-                      className="w-full px-3 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] font-semibold text-xs text-[#112419]"
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={settings.profile.fullName}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            profile: { ...settings.profile, fullName: e.target.value },
+                          })
+                        }
+                        className="w-full pl-3 pr-8 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] font-semibold text-xs text-[#112419]"
+                      />
+                      <div className="absolute right-1 top-1/2 -translate-y-1/2">
+                        <VoiceInputButton
+                          onTranscript={(txt) =>
+                            setSettings((prev) => ({
+                              ...prev,
+                              profile: { ...prev.profile, fullName: txt },
+                            }))
+                          }
+                          size="sm"
+                          ariaLabel="Voice input for full name"
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   <div>
                     <label className="block text-[11px] font-semibold text-[#112419] mb-1">Email *</label>
-                    <input
-                      type="email"
-                      value={settings.profile.email}
-                      onChange={(e) =>
-                        setSettings({
-                          ...settings,
-                          profile: { ...settings.profile, email: e.target.value },
-                        })
-                      }
-                      className="w-full px-3 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] font-semibold text-xs text-[#112419]"
-                    />
+                    <div className="relative">
+                      <input
+                        type="email"
+                        value={settings.profile.email}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            profile: { ...settings.profile, email: e.target.value },
+                          })
+                        }
+                        className="w-full pl-3 pr-8 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] font-semibold text-xs text-[#112419]"
+                      />
+                      <div className="absolute right-1 top-1/2 -translate-y-1/2">
+                        <VoiceInputButton
+                          onTranscript={(txt) =>
+                            setSettings((prev) => ({
+                              ...prev,
+                              profile: { ...prev.profile, email: txt.replace(/\s+/g, "").toLowerCase() },
+                            }))
+                          }
+                          size="sm"
+                          ariaLabel="Voice input for email"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>

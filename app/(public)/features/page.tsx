@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { 
   ChartNoAxesColumnIncreasing, 
   Check, 
@@ -21,6 +22,8 @@ import {
   TileGrid, 
   type TileContent 
 } from "@/components/public/marketing";
+import { lookupPhrase } from "@/lib/i18n/phrase-dictionary";
+import { SupportedLanguage } from "@/lib/i18n/translations";
 
 export const metadata: Metadata = { 
   title: "Features | KaushalTrace",
@@ -55,16 +58,20 @@ const comparison = [
   "Offers a shareable link and QR code",
 ];
 
-export default function FeaturesPage() {
+export default async function FeaturesPage() {
+  const cookieStore = await cookies();
+  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
+  const t = (text: string) => lookupPhrase(text, lang);
+
   return (
     <MarketingPage active="/features">
       {/* 1. COMPACT HERO SECTION */}
       <MarketingHero
         photo="planing"
-        eyebrow="Platform Features"
-        title={<>Powerful Features for<br /><em>Real Skills.</em></>}
-        description={<>Everything you need to capture, organize, and showcase real-world skills — built for skilled workers like you.</>}
-        secondary={{ label: "Watch Features Overview", href: "#platform-features" }}
+        eyebrow={t("Platform Features")}
+        title={<>{t("Powerful Features for Real Skills.")}</>}
+        description={<>{t("Everything you need to capture, organize, and showcase real-world skills — built for skilled workers like you.")}</>}
+        secondary={{ label: t("Watch Features Overview"), href: "#platform-features" }}
       />
 
       {/* 2. SECTION SURFACE WITH STRICT .page-width CONTAINMENT */}
@@ -73,29 +80,35 @@ export default function FeaturesPage() {
         <section className="page-width feature-list" id="platform-features">
           <SectionHeading 
             spark 
-            title={<>All the <em>Features</em> You Need</>} 
-            description="Tools to turn your everyday work into a shareable skill profile." 
+            title={<>{t("All the Features You Need")}</>} 
+            description={t("Tools to turn your everyday work into a shareable skill profile.")} 
           />
-          <TileGrid items={features} />
+          <TileGrid 
+            items={features.map(f => ({
+              ...f,
+              title: t(f.title),
+              description: t(f.description)
+            }))} 
+          />
         </section>
 
         {/* Split Sections: Resume Comparison Table & Workflow Tiles */}
         <div className="page-width split-sections feature-split">
           <section>
-            <h2>Why <em>KaushalTrace</em> Stands Out</h2>
-            <p>A skill-first profile built around work you can show.</p>
+            <h2>{t("Why KaushalTrace Stands Out")}</h2>
+            <p>{t("A skill-first profile built around work you can show.")}</p>
             <table className="feature-comparison" aria-label="KaushalTrace and the traditional resume format">
               <thead>
                 <tr>
-                  <th scope="col">What You Get</th>
+                  <th scope="col">{t("What You Get")}</th>
                   <th scope="col">KaushalTrace</th>
-                  <th scope="col">Traditional Resume</th>
+                  <th scope="col">{t("Traditional Resume")}</th>
                 </tr>
               </thead>
               <tbody>
                 {comparison.map((item) => (
                   <tr key={item}>
-                    <th scope="row">{item}</th>
+                    <th scope="row">{t(item)}</th>
                     <td><Check aria-label="Built in" /></td>
                     <td aria-label="Not built in">—</td>
                   </tr>
@@ -105,15 +118,23 @@ export default function FeaturesPage() {
           </section>
 
           <section>
-            <h2>How the Features Work <em>Together</em></h2>
-            <p>A connected workflow from everyday work to a shareable profile.</p>
-            <TileGrid items={workflow} variant="small" connect />
+            <h2>{t("How the Features Work Together")}</h2>
+            <p>{t("A connected workflow from everyday work to a shareable profile.")}</p>
+            <TileGrid 
+              items={workflow.map(w => ({
+                ...w,
+                title: t(w.title),
+                description: t(w.description)
+              }))} 
+              variant="small" 
+              connect 
+            />
           </section>
         </div>
       </div>
 
       {/* 3. SIGNATURE CLOSING CTA */}
-      <CallToAction>Start Using These Features Today.</CallToAction>
+      <CallToAction>{t("Start Using These Features Today.")}</CallToAction>
     </MarketingPage>
   );
 }

@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { 
@@ -15,10 +17,17 @@ import {
   CheckCircle2 
 } from "lucide-react";
 import { PhotoFrame } from "@/components/shared/curved-image";
+import { LanguageSelectionModal } from "@/components/shared/language-selection-modal";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 export default function HomePage() {
+  const { translateText } = useLanguage();
+
   return (
     <div className="site site--home" id="site-top">
+      {/* First-Visit Multilingual Language Modal */}
+      <LanguageSelectionModal />
+
       {/* 1. HERO SECTION touching right edge & top corner */}
       <section className="hero hero--home">
         {/* Ambient warmth radial curve on the far left */}
@@ -32,13 +41,13 @@ export default function HomePage() {
             {/* AI-Powered Skill Platform Eyebrow */}
             <div className="hero__eyebrow">
               <Sparkles aria-hidden="true" className="w-4 h-4 text-[#C56317]" />
-              <span>AI-Powered Skill Platform</span>
+              <span>{translateText("AI-Powered Skill Platform")}</span>
             </div>
 
             {/* Main Headline */}
             <h1>
-              Your Work Speaks.<br />
-              <em>Your Skills Become Visible.</em>
+              {translateText("Your Work Speaks.")}<br />
+              <em>{translateText("Your Skills Become Visible.")}</em>
             </h1>
 
             {/* Gold artisan rule */}
@@ -46,19 +55,19 @@ export default function HomePage() {
 
             {/* Description */}
             <p>
-              Turn your real-world work into a verifiable, shareable skill profile with the help of AI — starting with Carpenter services.
+              {translateText("Turn your real-world work into a verifiable, shareable skill profile with the help of AI — starting with Carpenter services.")}
             </p>
 
             {/* Action Buttons */}
             <div className="hero__actions">
               <Link className="button button--green profile-button" href="/register">
                 <Mic aria-hidden="true" />
-                <span>Create Your Skill Profile</span>
+                <span>{translateText("Create Your Skill Profile")}</span>
                 <ArrowRight aria-hidden="true" />
               </Link>
               <a className="button button--outline" href="#how-it-works">
                 <CirclePlay aria-hidden="true" />
-                <span>Watch Demo</span>
+                <span>{translateText("Watch Demo")}</span>
               </a>
             </div>
 
@@ -67,22 +76,22 @@ export default function HomePage() {
               <li>
                 <Layers aria-hidden="true" />
                 <div>
-                  <strong>Work Records</strong>
-                  <span>Keep your work history</span>
+                  <strong>{translateText("Work Records")}</strong>
+                  <span>{translateText("Keep your work history")}</span>
                 </div>
               </li>
               <li>
                 <Network aria-hidden="true" />
                 <div>
-                  <strong>Skill Mapping</strong>
-                  <span>Turn work into skills</span>
+                  <strong>{translateText("Skill Mapping")}</strong>
+                  <span>{translateText("Turn work into skills")}</span>
                 </div>
               </li>
               <li>
                 <ShieldCheck aria-hidden="true" />
                 <div>
-                  <strong>Share Profile</strong>
-                  <span>Build trust & get work</span>
+                  <strong>{translateText("Share Profile")}</strong>
+                  <span>{translateText("Build trust & get work")}</span>
                 </div>
               </li>
             </ul>
@@ -95,7 +104,7 @@ export default function HomePage() {
                 <span className="icon-tile icon-tile--amber">
                   <HardHat aria-hidden="true" strokeWidth={1.8} />
                 </span>
-                <strong>Carpenter Profile</strong>
+                <strong>{translateText("Carpenter Profile")}</strong>
               </div>
               <span className="profile-illustration__check">
                 <CheckCircle2 aria-hidden="true" className="w-5 h-5 text-emerald-600 fill-emerald-100" />
@@ -107,13 +116,13 @@ export default function HomePage() {
                 <span className="icon-tile icon-tile--sage">
                   <Hammer aria-hidden="true" strokeWidth={1.8} />
                 </span>
-                <span>Furniture Repair</span>
+                <span>{translateText("Furniture Repair")}</span>
               </li>
               <li>
                 <span className="icon-tile icon-tile--amber">
                   <Armchair aria-hidden="true" strokeWidth={1.8} />
                 </span>
-                <span>Table Assembly</span>
+                <span>{translateText("Table Assembly")}</span>
               </li>
               <li>
                 <span className="icon-tile icon-tile--forest">
@@ -131,11 +140,11 @@ export default function HomePage() {
                     <path d="M3 17l2 2 3-1 1 1 3-1 1 1 3-3-6-6-7 7z" />
                   </svg>
                 </span>
-                <span>Wood Cutting</span>
+                <span>{translateText("Wood Cutting")}</span>
               </li>
             </ul>
 
-            <p>+ 5 More Skills</p>
+            <p>{translateText("+ 5 More Skills")}</p>
           </aside>
         </div>
       </section>
@@ -164,8 +173,8 @@ export default function HomePage() {
             <span className="heading-spark" aria-hidden="true">
               <i /><i /><i />
             </span>
-            <h2>How <em>KaushalTrace</em> Works?</h2>
-            <p>From your voice to a professional skill profile in simple steps.</p>
+            <h2>{translateText("How KaushalTrace Works?")}</h2>
+            <p>{translateText("From your voice to a professional skill profile in simple steps.")}</p>
           </div>
 
           {/* 5 Connected Process Step Cards */}
@@ -176,8 +185,8 @@ export default function HomePage() {
                 <Mic aria-hidden="true" strokeWidth={1.8} />
               </span>
               <div className="tile__copy">
-                <h3>Speak Your Work</h3>
-                <p>Tell what you did in your own language.</p>
+                <h3>{translateText("Speak Your Work")}</h3>
+                <p>{translateText("Tell what you did in your own language.")}</p>
               </div>
               <span className="tile__connector" aria-hidden="true">
                 <ArrowRight />
@@ -190,8 +199,8 @@ export default function HomePage() {
                 <Sparkles aria-hidden="true" strokeWidth={1.8} />
               </span>
               <div className="tile__copy">
-                <h3>AI Understands</h3>
-                <p>Extracts the work details, tools, and skills.</p>
+                <h3>{translateText("AI Understands")}</h3>
+                <p>{translateText("Extracts the work details, tools, and skills.")}</p>
               </div>
               <span className="tile__connector" aria-hidden="true">
                 <ArrowRight />
@@ -204,8 +213,8 @@ export default function HomePage() {
                 <Layers aria-hidden="true" strokeWidth={1.8} />
               </span>
               <div className="tile__copy">
-                <h3>Review & Confirm</h3>
-                <p>Check, edit, and save your work record.</p>
+                <h3>{translateText("Review & Confirm")}</h3>
+                <p>{translateText("Check, edit, and save your work record.")}</p>
               </div>
               <span className="tile__connector" aria-hidden="true">
                 <ArrowRight />
@@ -218,8 +227,8 @@ export default function HomePage() {
                 <Network aria-hidden="true" strokeWidth={1.8} />
               </span>
               <div className="tile__copy">
-                <h3>See Your SkillTrace</h3>
-                <p>View your skills connected with real work.</p>
+                <h3>{translateText("See Your SkillTrace")}</h3>
+                <p>{translateText("View your skills connected with real work.")}</p>
               </div>
               <span className="tile__connector" aria-hidden="true">
                 <ArrowRight />
@@ -232,8 +241,8 @@ export default function HomePage() {
                 <QrCode aria-hidden="true" strokeWidth={1.8} />
               </span>
               <div className="tile__copy">
-                <h3>Share Your Profile</h3>
-                <p>Get a QR or link and showcase your skills.</p>
+                <h3>{translateText("Share Your Profile")}</h3>
+                <p>{translateText("Get a QR or link and showcase your skills.")}</p>
               </div>
             </li>
           </ul>

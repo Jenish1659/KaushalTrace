@@ -6,6 +6,7 @@ import { Mail, ArrowRight, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { ImagePlaceholder } from "@/components/shared/image-placeholder";
 import { SecondaryAuthWrapper } from "@/components/auth/secondary-auth-wrapper";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -66,8 +67,15 @@ export default function ForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your registered email"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-[#E4D5BC] text-[#103B24] placeholder:text-[#103B24]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#103B24]/20 focus:border-[#103B24] transition-all"
+                  className="w-full pl-10 pr-10 py-3 rounded-xl bg-white border border-[#E4D5BC] text-[#103B24] placeholder:text-[#103B24]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#103B24]/20 focus:border-[#103B24] transition-all"
                 />
+                <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                  <VoiceInputButton
+                    onTranscript={(txt) => setEmail(txt.replace(/\s+/g, "").toLowerCase())}
+                    size="sm"
+                    ariaLabel="Voice input for email"
+                  />
+                </div>
               </div>
             </div>
 

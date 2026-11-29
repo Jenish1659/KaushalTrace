@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { 
   ArrowRight, 
   AudioLines, 
@@ -20,6 +21,8 @@ import {
   TileGrid, 
   type TileContent 
 } from "@/components/public/marketing";
+import { lookupPhrase } from "@/lib/i18n/phrase-dictionary";
+import { SupportedLanguage } from "@/lib/i18n/translations";
 
 export const metadata: Metadata = { 
   title: "How It Works | KaushalTrace",
@@ -42,16 +45,20 @@ const extraction: TileContent[] = [
   { title: "Evidence", description: "Optional photos of your work.", icon: ImageIcon, tone: "amber" },
 ];
 
-export default function HowItWorksPage() {
+export default async function HowItWorksPage() {
+  const cookieStore = await cookies();
+  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
+  const t = (text: string) => lookupPhrase(text, lang);
+
   return (
     <MarketingPage active="/how-it-works">
       {/* 1. COMPACT HERO SECTION */}
       <MarketingHero
         photo="planing"
-        eyebrow="The KaushalTrace Process"
-        title={<>How <em>KaushalTrace</em> Works</>}
-        description={<>Turn your real-world work into a verifiable, shareable skill profile with the help of AI — simple, fast, and built for skilled workers.</>}
-        secondary={{ label: "Watch How It Works", href: "#the-process" }}
+        eyebrow={t("The KaushalTrace Process")}
+        title={<>{t("How")} <em>KaushalTrace</em> {t("Works")}</>}
+        description={<>{t("Turn your real-world work into a verifiable, shareable skill profile with the help of AI — simple, fast, and built for skilled workers.")}</>}
+        secondary={{ label: t("Watch How It Works"), href: "#the-process" }}
       />
 
       {/* 2. SECTION SURFACE WITH STRICT .page-width CONTAINMENT */}
@@ -60,20 +67,32 @@ export default function HowItWorksPage() {
         <section className="page-width compact-process" id="the-process">
           <SectionHeading 
             spark 
-            title={<>The <em>5-Step</em> Process</>} 
-            description="From your voice to a professional skill profile — in just five simple steps." 
+            title={<>{t("The 5-Step Process")}</>} 
+            description={t("From your voice to a professional skill profile — in just five simple steps.")} 
           />
-          <TileGrid items={steps} variant="vertical" connect />
+          <TileGrid 
+            items={steps.map(s => ({
+              ...s,
+              title: t(s.title),
+              description: t(s.description)
+            }))} 
+            variant="vertical" 
+            connect 
+          />
         </section>
 
         {/* Closer Look at Each Step (Numbered) */}
         <section className="page-width compact-section">
           <SectionHeading 
-            title={<>A Closer Look at <em>Each Step</em></>} 
-            description="What happens at each stage of building your skill profile." 
+            title={<>{t("A Closer Look at Each Step")}</>} 
+            description={t("What happens at each stage of building your skill profile.")} 
           />
           <TileGrid 
-            items={steps.map((step, index) => ({ ...step, description: details[index] }))} 
+            items={steps.map((step, index) => ({ 
+              ...step, 
+              title: t(step.title),
+              description: t(details[index]) 
+            }))} 
             variant="detail" 
             numbered 
           />
@@ -82,43 +101,50 @@ export default function HowItWorksPage() {
         {/* Split Sections: Voice Journey & AI Extraction */}
         <div className="page-width split-sections how-split">
           <section>
-            <h2>The <em>Voice to Skill</em> Journey</h2>
-            <p>See how your real work turns into a verifiable skill profile.</p>
+            <h2>{t("The Voice to Skill Journey")}</h2>
+            <p>{t("See how your real work turns into a verifiable skill profile.")}</p>
             <ol className="voice-journey">
               <li>
                 <span><Mic /><AudioLines /></span>
-                <strong>Your Voice</strong>
-                <small>Real Work</small>
+                <strong>{t("Your Voice")}</strong>
+                <small>{t("Real Work")}</small>
               </li>
               <li className="voice-journey__arrow" aria-hidden="true">
                 <ArrowRight />
               </li>
               <li>
                 <span><Cpu /></span>
-                <strong>AI Analysis</strong>
-                <small>Work · Tools · Skills</small>
+                <strong>{t("AI Analysis")}</strong>
+                <small>{t("Work · Tools · Skills")}</small>
               </li>
               <li className="voice-journey__arrow" aria-hidden="true">
                 <ArrowRight />
               </li>
               <li>
                 <span><IdCard /></span>
-                <strong>Your Skill Profile</strong>
-                <small>Ready to Share</small>
+                <strong>{t("Your Skill Profile")}</strong>
+                <small>{t("Ready to Share")}</small>
               </li>
             </ol>
           </section>
 
           <section>
-            <h2>What <em>AI Extracts</em> from Your Work</h2>
-            <p>AI turns a spoken description into a structured work record.</p>
-            <TileGrid items={extraction} variant="small" />
+            <h2>{t("What AI Extracts from Your Work")}</h2>
+            <p>{t("AI turns a spoken description into a structured work record.")}</p>
+            <TileGrid 
+              items={extraction.map(e => ({
+                ...e,
+                title: t(e.title),
+                description: t(e.description)
+              }))} 
+              variant="small" 
+            />
           </section>
         </div>
       </div>
 
       {/* 3. SIGNATURE CLOSING CTA WITH BENCH-STRIP PHOTO */}
-      <CallToAction>Turn Your Work into a Shareable Skill Profile.</CallToAction>
+      <CallToAction>{t("Turn Your Work into a Shareable Skill Profile.")}</CallToAction>
     </MarketingPage>
   );
 }

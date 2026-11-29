@@ -22,6 +22,7 @@ import {
   MoreHorizontal
 } from "lucide-react";
 import { toast } from "sonner";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 interface WorkerDashboardStats {
   profileName: string;
@@ -39,6 +40,7 @@ interface WorkerDashboardStats {
 }
 
 export default function WorkerDashboardPage() {
+  const { translateText } = useLanguage();
   const [stats, setStats] = useState<WorkerDashboardStats>({
     profileName: "Artisan",
     fullName: "Artisan Profile",
@@ -124,7 +126,7 @@ export default function WorkerDashboardPage() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FAF5ED] text-[#103B24] border border-[#103B24]/30 font-semibold text-xs transition-all cursor-pointer shadow-xs active:scale-98"
             >
               <PlusCircle className="w-3.5 h-3.5 text-[#103B24]" />
-              <span>Add Manually</span>
+              <span>{translateText("Add Manually")}</span>
             </Link>
           </div>
         </div>
@@ -153,7 +155,7 @@ export default function WorkerDashboardPage() {
             <div className="text-2xl font-bold text-[#103B24] tracking-tight">
               ₹ {stats.totalEarnings.toLocaleString("en-IN")}
             </div>
-            <div className="text-xs text-[#103B24]/70 font-medium">Total Earnings</div>
+            <div className="text-xs text-[#103B24]/70 font-medium">{translateText("Total Earnings")}</div>
             <div className="text-[11px] text-[#166534] font-semibold flex items-center gap-1">
               <span>{stats.totalEarnings > 0 ? "↑ Active earnings" : "Starting baseline"}</span>
             </div>
@@ -169,7 +171,7 @@ export default function WorkerDashboardPage() {
             <div className="text-2xl font-bold text-[#103B24] tracking-tight">
               {stats.recordsCount}
             </div>
-            <div className="text-xs text-[#103B24]/70 font-medium">Work Records</div>
+            <div className="text-xs text-[#103B24]/70 font-medium">{translateText("Work Records")}</div>
             <div className="text-[11px] text-[#166534] font-semibold flex items-center gap-1">
               <span>{stats.recordsCount > 0 ? `↑ ${stats.recordsCount} verified works` : "0 recorded jobs"}</span>
             </div>
@@ -185,7 +187,7 @@ export default function WorkerDashboardPage() {
             <div className="text-2xl font-bold text-[#103B24] tracking-tight">
               {stats.verifiedSkillsCount}
             </div>
-            <div className="text-xs text-[#103B24]/70 font-medium">Verified Skills</div>
+            <div className="text-xs text-[#103B24]/70 font-medium">{translateText("Verified Skills")}</div>
             <div className="text-[11px] text-[#166534] font-semibold flex items-center gap-1">
               <span>{stats.verifiedSkillsCount > 0 ? "Portfolio skills" : "Awaiting skills"}</span>
             </div>
@@ -201,7 +203,7 @@ export default function WorkerDashboardPage() {
             <div className="text-2xl font-bold text-[#103B24] tracking-tight">
               {stats.appointmentsCount}
             </div>
-            <div className="text-xs text-[#103B24]/70 font-medium">Upcoming Appointments</div>
+            <div className="text-xs text-[#103B24]/70 font-medium">{translateText("Upcoming Appointments")}</div>
             <div className="text-[11px] text-[#103B24]/60 font-medium">
               This week
             </div>
@@ -217,7 +219,7 @@ export default function WorkerDashboardPage() {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-[#103B24]" />
-                <span className="text-sm font-bold text-[#103B24]">Earnings Overview</span>
+                <span className="text-sm font-bold text-[#103B24]">{translateText("Earnings Overview")}</span>
               </div>
               <div className="flex items-center gap-2 pt-1 whitespace-nowrap">
                 <span className="text-2xl font-bold text-[#103B24] tracking-tight">

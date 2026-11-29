@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { 
   BriefcaseBusiness, 
   FilePenLine, 
@@ -20,6 +21,8 @@ import {
   type TileContent 
 } from "@/components/public/marketing";
 import { WorkshopPhoto } from "@/components/shared/curved-image";
+import { lookupPhrase } from "@/lib/i18n/phrase-dictionary";
+import { SupportedLanguage } from "@/lib/i18n/translations";
 
 export const metadata: Metadata = { 
   title: "For Workers | KaushalTrace",
@@ -46,17 +49,21 @@ const benefits: TileContent[] = [
   { title: "Shareable Skill Portfolio", description: "Use a link or QR code to share your skills.", icon: Share2, tone: "amber" },
 ];
 
-export default function ForWorkersPage() {
+export default async function ForWorkersPage() {
+  const cookieStore = await cookies();
+  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
+  const t = (text: string) => lookupPhrase(text, lang);
+
   return (
     <MarketingPage active="/for-workers">
       {/* 1. COMPACT HERO SECTION WITH CARPENTER PHOTO */}
       <MarketingHero
         icon={HardHat}
         photo="carpenter"
-        eyebrow="For Skilled Workers"
-        title={<>Built for <em>Skilled Workers.</em></>}
-        description={<>Record your real work, showcase your skills, and build a shareable profile — starting with carpentry and expanding to more skilled trades over time.</>}
-        secondary={{ label: "See How It Helps", href: "#worker-benefits" }}
+        eyebrow={t("For Skilled Workers")}
+        title={<>{t("Built for Skilled Workers.")}</>}
+        description={<>{t("Record your real work, showcase your skills, and build a shareable profile — starting with carpentry and expanding to more skilled trades over time.")}</>}
+        secondary={{ label: t("See How It Helps"), href: "#worker-benefits" }}
       />
 
       {/* 2. SECTION SURFACE WITH STRICT .page-width CONTAINMENT */}
@@ -65,44 +72,59 @@ export default function ForWorkersPage() {
         <section className="page-width worker-intro">
           <SectionHeading 
             spark 
-            title={<>Build Your Profile from Your <em>Real Work</em></>} 
-            description="Turn the work you already do into a shareable skill profile that shows your abilities." 
+            title={<>{t("Build Your Profile from Your Real Work")}</>} 
+            description={t("Turn the work you already do into a shareable skill profile that shows your abilities.")} 
           />
-          <TileGrid items={opportunities} />
+          <TileGrid 
+            items={opportunities.map(o => ({
+              ...o,
+              title: t(o.title),
+              description: t(o.description)
+            }))} 
+          />
         </section>
 
         {/* 3 Simple Steps (Numbered & Connected) */}
         <section className="page-width compact-section worker-steps">
           <SectionHeading 
-            title={<>Create Your Skill Profile in <em>3 Simple Steps</em></>} 
-            description="Quick, voice-friendly, and built for workers." 
+            title={<>{t("Create Your Skill Profile in 3 Simple Steps")}</>} 
+            description={t("Quick, voice-friendly, and built for workers.")} 
           />
-          <TileGrid items={workerSteps} variant="detail" numbered connect />
+          <TileGrid 
+            items={workerSteps.map(w => ({
+              ...w,
+              title: t(w.title),
+              description: t(w.description)
+            }))} 
+            variant="detail" 
+            numbered 
+            connect 
+          />
         </section>
 
         {/* Split Sections: Opportunities & Authentic Photo Showcase */}
         <div className="page-width split-sections worker-split">
           <section>
-            <h2>A Trusted Profile<br />for <em>More Opportunities</em></h2>
-            <p>A shareable skill profile helps clients and employers understand your experience and see examples of your work.</p>
+            <h2>{t("A Trusted Profile for More Opportunities")}</h2>
+            <p>{t("A shareable skill profile helps clients and employers understand your experience and see examples of your work.")}</p>
           </section>
 
           <section>
-            <h2>What You Can Showcase</h2>
+            <h2>{t("What You Can Showcase")}</h2>
             <div className="showcase-grid">
               <article>
                 <div><WorkshopPhoto name="marking" decorative sizes="112px" /></div>
                 <section>
-                  <h3>Hands-on projects</h3>
-                  <p>Record furniture repairs, installations, and custom work.</p>
+                  <h3>{t("Hands-on projects")}</h3>
+                  <p>{t("Record furniture repairs, installations, and custom work.")}</p>
                 </section>
               </article>
 
               <article>
                 <div><WorkshopPhoto name="bench-strip" decorative sizes="112px" /></div>
                 <section>
-                  <h3>Tools and techniques</h3>
-                  <p>Show the materials and skills behind the finished job.</p>
+                  <h3>{t("Tools and techniques")}</h3>
+                  <p>{t("Show the materials and skills behind the finished job.")}</p>
                 </section>
               </article>
             </div>
@@ -112,15 +134,22 @@ export default function ForWorkersPage() {
         {/* Worker Benefits Grid */}
         <section className="page-width compact-section worker-benefits" id="worker-benefits">
           <SectionHeading 
-            title={<>Worker-Friendly <em>Benefits</em></>} 
-            description="Designed around the way skilled workers describe and share their work." 
+            title={<>{t("Worker-Friendly Benefits")}</>} 
+            description={t("Designed around the way skilled workers describe and share their work.")} 
           />
-          <TileGrid items={benefits} variant="detail" />
+          <TileGrid 
+            items={benefits.map(b => ({
+              ...b,
+              title: t(b.title),
+              description: t(b.description)
+            }))} 
+            variant="detail" 
+          />
         </section>
       </div>
 
       {/* 3. SIGNATURE CLOSING CTA */}
-      <CallToAction>Showcase Your Skills. Grow Your Opportunities.</CallToAction>
+      <CallToAction>{t("Showcase Your Skills. Grow Your Opportunities.")}</CallToAction>
     </MarketingPage>
   );
 }

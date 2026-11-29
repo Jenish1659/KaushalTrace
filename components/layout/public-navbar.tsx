@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation';
 import { Logo } from '@/components/branding/logo';
 import { ROUTES } from '@/constants/routes';
 import { ArrowRight, Menu, X } from 'lucide-react';
+import { LanguageSwitcher } from '@/components/shared/language-switcher';
+import { useLanguage } from '@/lib/i18n/language-context';
 
 const navLinks = [
   { href: ROUTES.HOME, label: 'Home' },
@@ -18,6 +20,7 @@ const navLinks = [
 export function PublicNavbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { translateText } = useLanguage();
 
   // Close mobile menu on route change
   useEffect(() => {
@@ -44,7 +47,7 @@ export function PublicNavbar() {
                     : "text-[#172D20] hover:text-[#103B24] hover:bg-[#F8F1E7]/80"
                 }`}
               >
-                {link.label}
+                {translateText(link.label)}
               </Link>
             );
           })}
@@ -52,17 +55,18 @@ export function PublicNavbar() {
 
         {/* Desktop Auth Actions */}
         <div className="hidden md:flex items-center gap-3">
+          <LanguageSwitcher />
           <Link
             href={ROUTES.LOGIN}
             className="px-5 py-2.5 text-sm font-medium rounded-full text-[#103B24] border border-[#103B24]/40 hover:bg-[#103B24]/5 transition-all"
           >
-            Login
+            {translateText("Login")}
           </Link>
           <Link
             href={ROUTES.REGISTER}
             className="px-5 py-2.5 text-sm font-medium rounded-full bg-[#C56317] hover:bg-[#AD481F] text-white shadow-sm flex items-center gap-2 transition-all group"
           >
-            <span>Get Started</span>
+            <span>{translateText("Get Started")}</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
@@ -97,7 +101,7 @@ export function PublicNavbar() {
                       : "text-[#103B24] hover:bg-[#EEE3D3]/60"
                   }`}
                 >
-                  <span>{link.label}</span>
+                  <span>{translateText(link.label)}</span>
                   {isActive && <span className="w-2 h-2 rounded-full bg-[#CDE447]" />}
                 </Link>
               );
@@ -105,12 +109,16 @@ export function PublicNavbar() {
           </nav>
 
           <div className="pt-2 border-t border-[#DED8CB]/60 flex flex-col gap-2.5">
+            <div className="flex items-center justify-between px-2">
+              <span className="text-xs font-semibold text-[#103B24]/70">Language / ભાષા</span>
+              <LanguageSwitcher />
+            </div>
             <Link
               href={ROUTES.LOGIN}
               onClick={() => setMobileOpen(false)}
               className="w-full py-2.5 rounded-full text-center text-sm font-semibold text-[#103B24] border border-[#103B24]/40 hover:bg-[#103B24]/5 transition-all"
             >
-              Login
+              {translateText("Login")}
             </Link>
             <Link
               href={ROUTES.REGISTER}

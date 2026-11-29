@@ -30,8 +30,11 @@ import {
   Share2 
 } from "lucide-react";
 import { toast } from "sonner";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 export default function WorkerProfilePage() {
+  const { translateText } = useLanguage();
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const portfolioInputRef = useRef<HTMLInputElement>(null);
 
@@ -243,9 +246,7 @@ export default function WorkerProfilePage() {
           <div className="w-8 h-8 rounded-full bg-[#EBF3D3] text-[#103B24] flex items-center justify-center shrink-0">
             <User className="w-4 h-4 stroke-[2]" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24] tracking-tight">
-            My <span className="text-[#C56317] font-semibold">Profile</span>
-          </h1>
+          <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24] tracking-tight">{translateText("My Profile")}</h1>
         </div>
         <p className="text-xs sm:text-sm text-[#103B24]/80 font-normal leading-relaxed">
           Manage your public profile, showcase your skills, work and contact details.
@@ -629,7 +630,7 @@ export default function WorkerProfilePage() {
           className="inline-flex items-center gap-2 px-7 py-2.5 rounded-full bg-[#103B24] hover:bg-[#0c2e1c] text-white text-xs font-bold shadow-sm transition-all active:scale-98 cursor-pointer"
         >
           <Check className="w-4 h-4 text-[#CDE447] stroke-3" />
-          <span>Save Changes</span>
+          <span>{translateText("Save Changes")}</span>
         </button>
       </section>
 
@@ -659,7 +660,14 @@ export default function WorkerProfilePage() {
             <div className="space-y-3.5 text-xs text-[#103B24]">
               {activeModal === "about" && (
                 <div>
-                  <label className="font-bold block mb-1">About Me Summary</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-bold">About Me Summary</label>
+                    <VoiceInputButton
+                      onTranscript={(txt) => setTempData((prev: any) => ({ ...prev, aboutMe: prev.aboutMe ? `${prev.aboutMe} ${txt}` : txt }))}
+                      size="sm"
+                      ariaLabel="Voice input for about me"
+                    />
+                  </div>
                   <textarea
                     rows={5}
                     value={tempData.aboutMe}
@@ -673,30 +681,57 @@ export default function WorkerProfilePage() {
                 <>
                   <div>
                     <label className="font-bold block mb-1">Phone Number</label>
-                    <input
-                      type="text"
-                      value={tempData.phone}
-                      onChange={(e) => setTempData({ ...tempData, phone: e.target.value })}
-                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={tempData.phone}
+                        onChange={(e) => setTempData({ ...tempData, phone: e.target.value })}
+                        className="w-full p-2.5 pr-9 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                      />
+                      <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                        <VoiceInputButton
+                          onTranscript={(txt) => setTempData((prev: any) => ({ ...prev, phone: txt.replace(/\s+/g, "") }))}
+                          size="sm"
+                          ariaLabel="Voice input for phone"
+                        />
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <label className="font-bold block mb-1">Email Address</label>
-                    <input
-                      type="email"
-                      value={tempData.email}
-                      onChange={(e) => setTempData({ ...tempData, email: e.target.value })}
-                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
-                    />
+                    <div className="relative">
+                      <input
+                        type="email"
+                        value={tempData.email}
+                        onChange={(e) => setTempData({ ...tempData, email: e.target.value })}
+                        className="w-full p-2.5 pr-9 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                      />
+                      <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                        <VoiceInputButton
+                          onTranscript={(txt) => setTempData((prev: any) => ({ ...prev, email: txt.replace(/\s+/g, "").toLowerCase() }))}
+                          size="sm"
+                          ariaLabel="Voice input for email"
+                        />
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <label className="font-bold block mb-1">WhatsApp Number</label>
-                    <input
-                      type="text"
-                      value={tempData.whatsapp}
-                      onChange={(e) => setTempData({ ...tempData, whatsapp: e.target.value })}
-                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={tempData.whatsapp}
+                        onChange={(e) => setTempData({ ...tempData, whatsapp: e.target.value })}
+                        className="w-full p-2.5 pr-9 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                      />
+                      <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                        <VoiceInputButton
+                          onTranscript={(txt) => setTempData((prev: any) => ({ ...prev, whatsapp: txt.replace(/\s+/g, "") }))}
+                          size="sm"
+                          ariaLabel="Voice input for whatsapp"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </>
               )}
@@ -704,12 +739,21 @@ export default function WorkerProfilePage() {
               {activeModal === "languages" && (
                 <div>
                   <label className="font-bold block mb-1">Preferred Languages (comma-separated)</label>
-                  <input
-                    type="text"
-                    value={tempData.languages}
-                    onChange={(e) => setTempData({ ...tempData, languages: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={tempData.languages}
+                      onChange={(e) => setTempData({ ...tempData, languages: e.target.value })}
+                      className="w-full p-2.5 pr-9 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                    />
+                    <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                      <VoiceInputButton
+                        onTranscript={(txt) => setTempData((prev: any) => ({ ...prev, languages: txt }))}
+                        size="sm"
+                        ariaLabel="Voice input for languages"
+                      />
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -717,30 +761,57 @@ export default function WorkerProfilePage() {
                 <>
                   <div>
                     <label className="font-bold block mb-1">Full Name</label>
-                    <input
-                      type="text"
-                      value={tempData.name}
-                      onChange={(e) => setTempData({ ...tempData, name: e.target.value })}
-                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={tempData.name}
+                        onChange={(e) => setTempData({ ...tempData, name: e.target.value })}
+                        className="w-full p-2.5 pr-9 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                      />
+                      <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                        <VoiceInputButton
+                          onTranscript={(txt) => setTempData((prev: any) => ({ ...prev, name: txt }))}
+                          size="sm"
+                          ariaLabel="Voice input for full name"
+                        />
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <label className="font-bold block mb-1">General Location</label>
-                    <input
-                      type="text"
-                      value={tempData.location}
-                      onChange={(e) => setTempData({ ...tempData, location: e.target.value })}
-                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={tempData.location}
+                        onChange={(e) => setTempData({ ...tempData, location: e.target.value })}
+                        className="w-full p-2.5 pr-9 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                      />
+                      <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                        <VoiceInputButton
+                          onTranscript={(txt) => setTempData((prev: any) => ({ ...prev, location: txt }))}
+                          size="sm"
+                          ariaLabel="Voice input for location"
+                        />
+                      </div>
+                    </div>
                   </div>
                   <div>
                     <label className="font-bold block mb-1">Experience</label>
-                    <input
-                      type="text"
-                      value={tempData.experience}
-                      onChange={(e) => setTempData({ ...tempData, experience: e.target.value })}
-                      className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
-                    />
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={tempData.experience}
+                        onChange={(e) => setTempData({ ...tempData, experience: e.target.value })}
+                        className="w-full p-2.5 pr-9 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                      />
+                      <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                        <VoiceInputButton
+                          onTranscript={(txt) => setTempData((prev: any) => ({ ...prev, experience: txt }))}
+                          size="sm"
+                          ariaLabel="Voice input for experience"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </>
               )}

@@ -31,6 +31,7 @@ import {
 import { toast } from "sonner";
 import { AdminBanner } from "@/components/admin/admin-banner";
 import { AdminService, AdminWorker } from "@/lib/services/admin.service";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
 export default function AdminWorkersPage() {
   const [workers, setWorkers] = useState<AdminWorker[]>(AdminService.workers);
@@ -261,8 +262,15 @@ export default function AdminWorkersPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by name, worker ID, or skill..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs text-[#112419] placeholder:text-[#4D6354]/60 focus:outline-none focus:border-[#103B24]"
+                className="w-full pl-8 pr-8 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs text-[#112419] placeholder:text-[#4D6354]/60 focus:outline-none focus:border-[#103B24]"
               />
+              <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                <VoiceInputButton
+                  onTranscript={(txt) => setSearchQuery(txt)}
+                  size="sm"
+                  ariaLabel="Voice search workers"
+                />
+              </div>
             </div>
 
             <select
@@ -642,32 +650,59 @@ export default function AdminWorkersPage() {
 
               <div>
                 <label className="block text-[11px] font-semibold text-[#112419] mb-1">Worker Name</label>
-                <input
-                  type="text"
-                  value={editForm.name}
-                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs font-semibold"
-                />
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={editForm.name}
+                    onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                    className="w-full pl-3 pr-9 py-2 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs font-semibold"
+                  />
+                  <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                    <VoiceInputButton
+                      onTranscript={(txt) => setEditForm((prev) => prev ? { ...prev, name: txt } : null)}
+                      size="sm"
+                      ariaLabel="Voice input for worker name"
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-[#112419] mb-1">Occupation</label>
-                  <input
-                    type="text"
-                    value={editForm.occupation}
-                    onChange={(e) => setEditForm({ ...editForm, occupation: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs font-semibold"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={editForm.occupation}
+                      onChange={(e) => setEditForm({ ...editForm, occupation: e.target.value })}
+                      className="w-full pl-3 pr-9 py-2 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs font-semibold"
+                    />
+                    <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                      <VoiceInputButton
+                        onTranscript={(txt) => setEditForm((prev) => prev ? { ...prev, occupation: txt } : null)}
+                        size="sm"
+                        ariaLabel="Voice input for occupation"
+                      />
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-[#112419] mb-1">Location</label>
-                  <input
-                    type="text"
-                    value={editForm.location}
-                    onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs font-semibold"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={editForm.location}
+                      onChange={(e) => setEditForm({ ...editForm, location: e.target.value })}
+                      className="w-full pl-3 pr-9 py-2 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs font-semibold"
+                    />
+                    <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                      <VoiceInputButton
+                        onTranscript={(txt) => setEditForm((prev) => prev ? { ...prev, location: txt } : null)}
+                        size="sm"
+                        ariaLabel="Voice input for location"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 

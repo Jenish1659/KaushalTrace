@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import { 
   ArrowRight, 
   CirclePlay, 
@@ -12,6 +13,8 @@ import {
   type LucideIcon 
 } from "lucide-react";
 import { PhotoFrame, WorkshopPhoto, type PhotoName } from "../shared/curved-image";
+import { lookupPhrase } from "@/lib/i18n/phrase-dictionary";
+import { SupportedLanguage } from "@/lib/i18n/translations";
 
 export function MarketingPage({ 
   active, 
@@ -27,17 +30,19 @@ export function MarketingPage({
   );
 }
 
-export function CreateProfile({ highlight = false }: { highlight?: boolean }) {
+export async function CreateProfile({ highlight = false }: { highlight?: boolean }) {
+  const cookieStore = await cookies();
+  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
   return (
     <Link className={`button ${highlight ? "button--lime" : "button--green"} profile-button`} href="/register">
       <Mic aria-hidden="true" />
-      <span>Create Your Skill Profile</span>
+      <span>{lookupPhrase("Create Your Skill Profile", lang)}</span>
       <ArrowRight aria-hidden="true" />
     </Link>
   );
 }
 
-export function MarketingHero({ 
+export async function MarketingHero({ 
   eyebrow, 
   icon: Icon = Sparkles, 
   title, 
@@ -54,6 +59,9 @@ export function MarketingHero({
   photo?: PhotoName;
   home?: boolean;
 }) {
+  const cookieStore = await cookies();
+  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
+
   return (
     <section className={`hero ${home ? "hero--home" : "hero--compact"} hero--${photo}`}>
       <div className="hero__left-curve" aria-hidden="true" />
@@ -62,16 +70,16 @@ export function MarketingHero({
         <div className="hero__copy">
           <div className="hero__eyebrow">
             <Icon aria-hidden="true" />
-            <span>{eyebrow}</span>
+            <span>{typeof eyebrow === "string" ? lookupPhrase(eyebrow, lang) : eyebrow}</span>
           </div>
-          <h1>{title}</h1>
+          <h1>{typeof title === "string" ? lookupPhrase(title, lang) : title}</h1>
           <span className="gold-rule" aria-hidden="true" />
-          <p>{description}</p>
+          <p>{typeof description === "string" ? lookupPhrase(description, lang) : description}</p>
           <div className="hero__actions">
             <CreateProfile />
             <a className="button button--outline" href={secondary.href}>
               <CirclePlay aria-hidden="true" />
-              <span>{secondary.label}</span>
+              <span>{lookupPhrase(secondary.label, lang)}</span>
             </a>
           </div>
         </div>
@@ -105,7 +113,7 @@ export const steps: TileContent[] = [
   { title: "Share Your Profile", description: "Get a QR or link and showcase your skills.", icon: QrCode },
 ];
 
-export function TileGrid({ 
+export async function TileGrid({ 
   items, 
   variant = "horizontal", 
   connect = false, 
@@ -116,7 +124,10 @@ export function TileGrid({
   connect?: boolean;
   numbered?: boolean;
 }) {
+  const cookieStore = await cookies();
+  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
   const columns = `tile-grid--${items.length === 10 ? 5 : items.length}`;
+
   return (
     <ul className={`tile-grid ${columns} tile-grid--${variant}${connect ? " tile-grid--connected" : ""}`}>
       {items.map(({ title, description, icon, tone = "sage" }, index) => (
@@ -125,9 +136,9 @@ export function TileGrid({
           <div className="tile__copy">
             <h3>
               {numbered && <span className="tile__number" aria-hidden="true">{index + 1}</span>}
-              {title}
+              {lookupPhrase(title, lang)}
             </h3>
-            <p>{description}</p>
+            <p>{lookupPhrase(description, lang)}</p>
           </div>
           {connect && index < items.length - 1 && (
             <span className="tile__connector" aria-hidden="true">
@@ -140,7 +151,7 @@ export function TileGrid({
   );
 }
 
-export function SectionHeading({ 
+export async function SectionHeading({ 
   title, 
   description, 
   spark = false 
@@ -149,6 +160,9 @@ export function SectionHeading({
   description?: string; 
   spark?: boolean; 
 }) {
+  const cookieStore = await cookies();
+  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
+
   return (
     <div className="section-heading">
       {spark && (
@@ -156,20 +170,23 @@ export function SectionHeading({
           <i /><i /><i />
         </span>
       )}
-      <h2>{title}</h2>
-      {description && <p>{description}</p>}
+      <h2>{typeof title === "string" ? lookupPhrase(title, lang) : title}</h2>
+      {description && <p>{lookupPhrase(description, lang)}</p>}
     </div>
   );
 }
 
-export function CallToAction({ children }: { children: ReactNode }) {
+export async function CallToAction({ children }: { children: ReactNode }) {
+  const cookieStore = await cookies();
+  const lang = (cookieStore.get("kt_lang")?.value as SupportedLanguage) || "en";
+
   return (
     <section className="closing-cta">
       <div className="closing-cta__photo">
         <WorkshopPhoto name="bench-strip" decorative sizes="(max-width: 700px) 100vw, 29vw" />
       </div>
       <div className="page-width closing-cta__inner">
-        <h2>{children}</h2>
+        <h2>{typeof children === "string" ? lookupPhrase(children, lang) : children}</h2>
         <CreateProfile highlight />
       </div>
     </section>

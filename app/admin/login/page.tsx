@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/branding/logo";
 import { toast } from "sonner";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -138,17 +139,20 @@ export default function AdminLoginPage() {
                 <User className="w-3.5 h-3.5 text-[#C56317]" />
                 Username or Admin Email
               </label>
-              <div className="relative">
+              <div className="relative flex items-center">
                 <input
                   type="text"
                   required
                   placeholder="e.g. admin or admin@kaushaltrace.org"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E8DEC8] text-xs text-[#103B24] placeholder:text-[#103B24]/40 focus:outline-none focus:ring-2 focus:ring-[#103B24]/20 focus:border-[#103B24] transition-all"
+                  className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-white border border-[#E8DEC8] text-xs text-[#103B24] placeholder:text-[#103B24]/40 focus:outline-none focus:ring-2 focus:ring-[#103B24]/20 focus:border-[#103B24] transition-all"
                   autoComplete="username"
                   autoFocus
                 />
+                <div className="absolute right-2 inset-y-0 flex items-center">
+                  <VoiceInputButton onTranscript={(txt) => setUsername(txt.replace(/\s+/g, ""))} size="sm" />
+                </div>
               </div>
             </div>
 

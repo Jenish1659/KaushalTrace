@@ -28,6 +28,7 @@ import {
 import { toast } from "sonner";
 import { AdminBanner } from "@/components/admin/admin-banner";
 import { AdminService, AdminVerificationRequest } from "@/lib/services/admin.service";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
 export default function AdminVerificationCenterPage() {
   const [requests, setRequests] = useState<AdminVerificationRequest[]>(AdminService.verificationRequests);
@@ -241,8 +242,15 @@ export default function AdminVerificationCenterPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by name, worker ID, or skill..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs text-[#112419] placeholder:text-[#4D6354]/60 focus:outline-none focus:border-[#103B24]"
+                className="w-full pl-8 pr-8 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs text-[#112419] placeholder:text-[#4D6354]/60 focus:outline-none focus:border-[#103B24]"
               />
+              <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                <VoiceInputButton
+                  onTranscript={(txt) => setSearchQuery(txt)}
+                  size="sm"
+                  ariaLabel="Voice search verification requests"
+                />
+              </div>
             </div>
           </div>
 
@@ -438,7 +446,14 @@ export default function AdminVerificationCenterPage() {
             {/* Reviewer Comments */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <h5 className="font-bold text-xs text-[#112419]">Reviewer Comments</h5>
+                <div className="flex items-center gap-2">
+                  <h5 className="font-bold text-xs text-[#112419]">Reviewer Comments</h5>
+                  <VoiceInputButton
+                    onTranscript={(txt) => setReviewerComment((prev) => prev ? `${prev} ${txt}` : txt)}
+                    size="sm"
+                    ariaLabel="Voice dictation for reviewer comments"
+                  />
+                </div>
                 <span className="text-[10px] text-[#4D6354]">{reviewerComment.length}/500</span>
               </div>
               <textarea

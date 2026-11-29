@@ -29,6 +29,7 @@ import {
 import { toast } from "sonner";
 import { AdminBanner } from "@/components/admin/admin-banner";
 import { AdminService, AdminRecord } from "@/lib/services/admin.service";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
 export default function AdminRecordsReviewPage() {
   const [records, setRecords] = useState<AdminRecord[]>(AdminService.records);
@@ -275,8 +276,15 @@ export default function AdminRecordsReviewPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search records..."
-                  className="pl-8 pr-3 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs text-[#112419] w-36 sm:w-48 focus:outline-none focus:border-[#103B24]"
+                  className="pl-8 pr-8 py-1.5 rounded-xl border border-[#E8DEC8] bg-[#FAF7F2] text-xs text-[#112419] w-36 sm:w-52 focus:outline-none focus:border-[#103B24]"
                 />
+                <div className="absolute right-1 top-1/2 -translate-y-1/2">
+                  <VoiceInputButton
+                    onTranscript={(txt) => setSearchQuery(txt)}
+                    size="sm"
+                    ariaLabel="Voice search records"
+                  />
+                </div>
               </div>
               <button
                 type="button"

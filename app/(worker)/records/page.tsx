@@ -28,9 +28,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { WorkRecord } from "@/types/database";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 export default function WorkRecordsPage() {
   const router = useRouter();
+  const { translateText } = useLanguage();
   const [records, setRecords] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -189,12 +192,10 @@ export default function WorkRecordsPage() {
             <div className="w-8 h-8 rounded-xl bg-[#EBF3D3] text-[#103B24] flex items-center justify-center shrink-0">
               <Calendar className="w-5 h-5 stroke-[2]" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24] tracking-tight">
-              My Work <span className="text-[#C56317] font-semibold">Records</span>
-            </h1>
+            <h1 className="text-2xl sm:text-3xl font-serif text-[#103B24] tracking-tight">{translateText("My Work Records")}</h1>
           </div>
           <p className="text-xs sm:text-sm text-[#103B24]/80 font-normal leading-relaxed">
-            Manage, search, and track all your work records in one place.
+            {translateText("Manage, search, and track all your work records in one place.")}
           </p>
         </div>
 
@@ -220,7 +221,7 @@ export default function WorkRecordsPage() {
           </div>
           <div className="space-y-0.5">
             <div className="text-2xl font-bold text-[#103B24] tracking-tight">{totalRecords}</div>
-            <div className="text-xs text-[#103B24]/70 font-medium">Total Records</div>
+            <div className="text-xs text-[#103B24]/70 font-medium">{translateText("Total Records")}</div>
             <div className="text-[11px] text-[#166534] font-semibold">{totalRecords > 0 ? `↑ ${totalRecords} logged` : "0 logged"}</div>
           </div>
         </div>
@@ -244,7 +245,7 @@ export default function WorkRecordsPage() {
           </div>
           <div className="space-y-0.5">
             <div className="text-2xl font-bold text-[#103B24] tracking-tight">{underReviewCount}</div>
-            <div className="text-xs text-[#103B24]/70 font-medium">Under Review</div>
+            <div className="text-xs text-[#103B24]/70 font-medium">{translateText("Under Review")}</div>
             <div className="text-[11px] text-[#166534] font-semibold">{underReviewCount > 0 ? "In review queue" : "0 in review"}</div>
           </div>
         </div>
@@ -272,8 +273,15 @@ export default function WorkRecordsPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search work records (e.g., table, installation, repair...)"
-            className="w-full pl-11 pr-4 py-2.5 rounded-full bg-white border border-[#E8DEC8] text-xs text-[#103B24] placeholder:text-[#103B24]/40 focus:outline-hidden focus:border-[#103B24] shadow-2xs"
+            className="w-full pl-11 pr-10 py-2.5 rounded-full bg-white border border-[#E8DEC8] text-xs text-[#103B24] placeholder:text-[#103B24]/40 focus:outline-hidden focus:border-[#103B24] shadow-2xs"
           />
+          <div className="absolute right-2 top-1/2 -translate-y-1/2">
+            <VoiceInputButton
+              onTranscript={(txt) => setSearchQuery(txt)}
+              size="sm"
+              ariaLabel="Voice search work records"
+            />
+          </div>
         </div>
 
         {/* Sort and Export Buttons */}
@@ -297,7 +305,7 @@ export default function WorkRecordsPage() {
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#103B24] hover:bg-[#0c2e1c] text-white text-xs font-bold transition-all shadow-sm active:scale-98 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-white" />
-            <span>Export</span>
+            <span>{translateText("Export")}</span>
           </button>
         </div>
       </section>
@@ -574,16 +582,32 @@ export default function WorkRecordsPage() {
             <div className="space-y-3.5 text-xs text-[#103B24]">
               <div>
                 <label className="font-bold block mb-1">Work Title</label>
-                <input
-                  type="text"
-                  value={editFormData.work_title}
-                  onChange={(e) => setEditFormData({ ...editFormData, work_title: e.target.value })}
-                  className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
-                />
+                <div className="relative">
+                  <input
+                    type="text"
+                    value={editFormData.work_title}
+                    onChange={(e) => setEditFormData({ ...editFormData, work_title: e.target.value })}
+                    className="w-full p-2.5 pr-9 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                  />
+                  <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                    <VoiceInputButton
+                      onTranscript={(txt) => setEditFormData((prev) => ({ ...prev, work_title: txt }))}
+                      size="sm"
+                      ariaLabel="Voice input for work title"
+                    />
+                  </div>
+                </div>
               </div>
 
               <div>
-                <label className="font-bold block mb-1">Description</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="font-bold">Description</label>
+                  <VoiceInputButton
+                    onTranscript={(txt) => setEditFormData((prev) => ({ ...prev, description: prev.description ? `${prev.description} ${txt}` : txt }))}
+                    size="sm"
+                    ariaLabel="Voice input for description"
+                  />
+                </div>
                 <textarea
                   rows={3}
                   value={editFormData.description}
@@ -595,33 +619,60 @@ export default function WorkRecordsPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold block mb-1">Customer Name</label>
-                  <input
-                    type="text"
-                    value={editFormData.customer_name}
-                    onChange={(e) => setEditFormData({ ...editFormData, customer_name: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={editFormData.customer_name}
+                      onChange={(e) => setEditFormData({ ...editFormData, customer_name: e.target.value })}
+                      className="w-full p-2.5 pr-9 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                    />
+                    <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                      <VoiceInputButton
+                        onTranscript={(txt) => setEditFormData((prev) => ({ ...prev, customer_name: txt }))}
+                        size="sm"
+                        ariaLabel="Voice input for customer name"
+                      />
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <label className="font-bold block mb-1">Location</label>
-                  <input
-                    type="text"
-                    value={editFormData.location}
-                    onChange={(e) => setEditFormData({ ...editFormData, location: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={editFormData.location}
+                      onChange={(e) => setEditFormData({ ...editFormData, location: e.target.value })}
+                      className="w-full p-2.5 pr-9 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                    />
+                    <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                      <VoiceInputButton
+                        onTranscript={(txt) => setEditFormData((prev) => ({ ...prev, location: txt }))}
+                        size="sm"
+                        ariaLabel="Voice input for location"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold block mb-1">Work Type</label>
-                  <input
-                    type="text"
-                    value={editFormData.work_type}
-                    onChange={(e) => setEditFormData({ ...editFormData, work_type: e.target.value })}
-                    className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={editFormData.work_type}
+                      onChange={(e) => setEditFormData({ ...editFormData, work_type: e.target.value })}
+                      className="w-full p-2.5 pr-9 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
+                    />
+                    <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+                      <VoiceInputButton
+                        onTranscript={(txt) => setEditFormData((prev) => ({ ...prev, work_type: txt }))}
+                        size="sm"
+                        ariaLabel="Voice input for work type"
+                      />
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <label className="font-bold block mb-1">Earnings (₹)</label>

@@ -19,21 +19,23 @@ import {
   ArrowRight 
 } from "lucide-react";
 import { Logo } from "@/components/branding/logo";
+import { useLanguage } from "@/lib/i18n/language-context";
 
 export function WorkerSidebar() {
   const pathname = usePathname();
+  const { translateText } = useLanguage();
 
   const navItems = [
-    { label: "Dashboard", href: "/dashboard", icon: Home },
-    { label: "Add Work", href: "/voice", icon: Mic },
-    { label: "My Work", href: "/records", icon: Layers },
-    { label: "My Skills", href: "/skills", icon: Hammer },
-    { label: "SkillTrace", href: "/skilltrace", icon: Network },
-    { label: "My Evidence", href: "/evidence", icon: ImageIcon },
-    { label: "My Profile", href: "/profile", icon: User },
-    { label: "Share Profile", href: "/share", icon: QrCode },
-    { label: "Settings", href: "/settings", icon: Settings },
-    { label: "Help", href: "/help", icon: HelpCircle },
+    { label: translateText("Dashboard"), href: "/dashboard", icon: Home },
+    { label: translateText("Add Work"), href: "/voice", icon: Mic },
+    { label: translateText("My Work"), href: "/records", icon: Layers },
+    { label: translateText("My Skills"), href: "/skills", icon: Hammer },
+    { label: translateText("SkillTrace"), href: "/skilltrace", icon: Network },
+    { label: translateText("My Evidence"), href: "/evidence", icon: ImageIcon },
+    { label: translateText("My Profile"), href: "/profile", icon: User },
+    { label: translateText("Share Profile"), href: "/share", icon: QrCode },
+    { label: translateText("Settings"), href: "/settings", icon: Settings },
+    { label: translateText("Help"), href: "/help", icon: HelpCircle },
   ];
 
   return (
@@ -79,17 +81,17 @@ export function WorkerSidebar() {
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#CDE447]" />
             <h4 className="font-semibold text-xs text-white">
-              Grow Your Carpenter Profile
+              {translateText("Grow Your Carpenter Profile")}
             </h4>
           </div>
           <p className="text-[11px] text-white/70 leading-relaxed">
-            Add more work records and showcase your skills to get noticed.
+            {translateText("Add more work records and showcase your skills to get noticed.")}
           </p>
           <Link
             href="/voice"
             className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#E06714] to-[#C5530E] hover:from-[#eb701b] hover:to-[#d45c15] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-md active:scale-98 cursor-pointer"
           >
-            <span>Add Work Now</span>
+            <span>{translateText("Add Work Now")}</span>
             <ArrowRight className="w-4 h-4 text-white" />
           </Link>
         </div>
@@ -100,7 +102,7 @@ export function WorkerSidebar() {
           className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs text-white/70 hover:text-white hover:bg-white/5 transition-colors"
         >
           <LogOut className="w-4 h-4" />
-          <span>Logout</span>
+          <span>{translateText("Logout")}</span>
         </Link>
       </div>
     </aside>

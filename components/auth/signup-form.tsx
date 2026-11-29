@@ -17,10 +17,15 @@ import {
   Sparkles,
   Globe2,
   ShieldCheck,
-  Award
+  Award,
+  Mic
 } from "lucide-react";
 import { toast } from "sonner";
 import { PasswordField } from "./password-field";
+import { useLanguage } from "@/lib/i18n/language-context";
+import { useVoiceFormAssistant, FormFieldStep } from "@/lib/hooks/use-voice-form-assistant";
+import { VoiceFormAssistantHUD } from "@/components/ui/voice-form-assistant-hud";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
 const MASTER_SKILLS = [
   "Table Assembly",
@@ -91,6 +96,61 @@ export function SignupForm() {
   // Step 4: Language & Bio
   const [language, setLanguage] = useState("hi");
   const [bio, setBio] = useState("");
+
+  const { t, questions, translateText } = useLanguage();
+  const assistant = useVoiceFormAssistant();
+
+  const signupVoiceSteps: FormFieldStep[] = [
+    {
+      id: "full-name",
+      label: t("lblFullName"),
+      question: questions.fullName,
+      value: fullName,
+      onValueRecorded: (val) => setFullName(val),
+    },
+    {
+      id: "phone-number",
+      label: t("lblPhone"),
+      question: questions.phone,
+      value: phone,
+      onValueRecorded: (val) => setPhone(val.replace(/\D/g, "")),
+    },
+    {
+      id: "signup-email",
+      label: t("lblEmail"),
+      question: questions.email,
+      value: email,
+      onValueRecorded: (val) => setEmail(val.toLowerCase().replace(/\s/g, "")),
+    },
+    {
+      id: "new-password",
+      label: t("lblPassword"),
+      question: questions.passwordNotice,
+      isPassword: true,
+      onValueRecorded: () => {},
+    },
+    {
+      id: "city-input",
+      label: t("lblCity"),
+      question: questions.city,
+      value: city,
+      onValueRecorded: (val) => setCity(val),
+    },
+    {
+      id: "state-input",
+      label: t("lblState"),
+      question: questions.state,
+      value: stateName,
+      onValueRecorded: (val) => setStateName(val),
+    },
+    {
+      id: "bio-input",
+      label: t("lblBio"),
+      question: questions.bio,
+      value: bio,
+      onValueRecorded: (val) => setBio(val),
+    },
+  ];
 
   const toggleSkill = (skill: string) => {
     if (selectedSkills.includes(skill)) {
@@ -217,29 +277,50 @@ export function SignupForm() {
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold tracking-wider uppercase text-[#103B24] bg-[#E8F2EC] px-2.5 py-0.5 rounded-full">
-            Artisan Registration • Step {step} of 4
+            {translateText("Artisan Registration")} • {translateText("Step")} {step} {translateText("of")} 4
           </span>
           <span className="text-xs font-semibold text-[#4D6354]">
-            {step === 1 && "Identity"}
-            {step === 2 && "Trade & City"}
-            {step === 3 && "Craft Skills"}
-            {step === 4 && "Language & Bio"}
+            {step === 1 && translateText("Identity")}
+            {step === 2 && translateText("Trade & City")}
+            {step === 3 && translateText("Craft Skills")}
+            {step === 4 && translateText("Language & Bio")}
           </span>
         </div>
 
         <h1 id="auth-title" className="text-2xl sm:text-3xl font-extrabold text-[#112419] tracking-tight">
-          {step === 1 && <>Create Your <em>Artisan Account</em></>}
-          {step === 2 && <>Your <em>Craft & Location</em></>}
-          {step === 3 && <>Tag Your <em>Craft Skills</em></>}
-          {step === 4 && <>Final <em>Craft Details</em></>}
+          {step === 1 && <>{translateText("Create Your")} <em>{translateText("Artisan Account")}</em></>}
+          {step === 2 && <>{translateText("Your")} <em>{translateText("Craft & Location")}</em></>}
+          {step === 3 && <>{translateText("Tag Your")} <em>{translateText("Craft Skills")}</em></>}
+          {step === 4 && <>{translateText("Final")} <em>{translateText("Craft Details")}</em></>}
         </h1>
 
         <p className="auth-card__intro text-xs sm:text-sm text-[#4D6354]">
-          {step === 1 && "Turn your authentic daily woodworking projects into verified skills."}
-          {step === 2 && "Where do you practice your woodworking trade?"}
-          {step === 3 && "Select skills to submit for official craftsman verification."}
-          {step === 4 && "Set your primary working language and craftsmanship bio."}
+          {step === 1 && translateText("Turn your authentic daily woodworking projects into verified skills.")}
+          {step === 2 && translateText("Where do you practice your woodworking trade?")}
+          {step === 3 && translateText("Select skills to submit for official craftsman verification.")}
+          {step === 4 && translateText("Set your primary working language and craftsmanship bio.")}
         </p>
+
+        {/* Fill with Voice Assistant Banner */}
+        <div className="p-3 rounded-2xl bg-linear-to-r from-[#103B24]/10 via-[#FAF5ED] to-[#C56317]/10 border border-[#E8DEC8] flex items-center justify-between gap-3 shadow-xs mt-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-[#103B24] text-[#CDE447] flex items-center justify-center shrink-0">
+              <Mic className="w-3.5 h-3.5" />
+            </div>
+            <div className="space-y-0.5">
+              <p className="text-xs font-bold text-[#103B24]">{t("voiceAssistantTitle")}</p>
+              <p className="text-[10px] text-[#103B24]/70">{t("voiceAssistantSubtitle")}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => assistant.startAssistant(signupVoiceSteps)}
+            className="px-3 py-1.5 rounded-xl bg-[#103B24] hover:bg-[#0c2f1c] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
+          >
+            <Sparkles className="w-3 h-3 text-[#CDE447]" />
+            <span>{t("startVoiceAssistant")}</span>
+          </button>
+        </div>
 
         {/* 4-Step Progress Bar */}
         <div className="w-full bg-[#E8DEC8]/50 h-1.5 rounded-full overflow-hidden mt-2">
@@ -254,42 +335,54 @@ export function SignupForm() {
       {step === 1 && (
         <form className="auth-form mt-4 space-y-3.5" onSubmit={handleStep1Next}>
           <div className="auth-fields space-y-2.5">
-            <div className="auth-field">
-              <label className="sr-only" htmlFor="full-name">Full Name</label>
+            <div className="auth-field relative">
+              <label className="sr-only" htmlFor="full-name">{translateText("Full Name")}</label>
               <UserRound aria-hidden="true" className="w-5 h-5 text-[#103B24]" />
               <input 
                 id="full-name" 
-                placeholder="Your Full Name (e.g. Mohan Lal, Rajesh Sharma)" 
+                placeholder={translateText("Your Full Name (e.g. Mohan Lal, Rajesh Sharma)")} 
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required 
+                className="pr-10"
               />
+              <div className="absolute right-2 inset-y-0 flex items-center">
+                <VoiceInputButton onTranscript={(txt) => setFullName(txt)} size="sm" />
+              </div>
             </div>
 
-            <div className="auth-field">
-              <label className="sr-only" htmlFor="phone-number">Mobile / WhatsApp Number</label>
+            <div className="auth-field relative">
+              <label className="sr-only" htmlFor="phone-number">{translateText("Mobile / WhatsApp Number")}</label>
               <Phone aria-hidden="true" className="w-5 h-5 text-[#103B24]" />
               <input 
                 id="phone-number" 
                 type="tel"
-                placeholder="Mobile / WhatsApp (+91 98765 43210)" 
+                placeholder={translateText("Mobile / WhatsApp (+91 98765 43210)")} 
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 required 
+                className="pr-10"
               />
+              <div className="absolute right-2 inset-y-0 flex items-center">
+                <VoiceInputButton onTranscript={(txt) => setPhone(txt.replace(/\D/g, ""))} size="sm" />
+              </div>
             </div>
 
-            <div className="auth-field">
-              <label className="sr-only" htmlFor="signup-email">Email Address</label>
+            <div className="auth-field relative">
+              <label className="sr-only" htmlFor="signup-email">{translateText("Email Address")}</label>
               <Mail aria-hidden="true" className="w-5 h-5 text-[#103B24]" />
               <input 
                 id="signup-email" 
                 type="email" 
-                placeholder="Email Address" 
+                placeholder={translateText("Email Address")} 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required 
+                className="pr-10"
               />
+              <div className="absolute right-2 inset-y-0 flex items-center">
+                <VoiceInputButton onTranscript={(txt) => setEmail(txt.toLowerCase().replace(/\s/g, ""))} size="sm" />
+              </div>
             </div>
 
             <PasswordField 
@@ -313,7 +406,7 @@ export function SignupForm() {
             type="submit" 
             className="w-full py-3.5 px-5 rounded-2xl bg-[#103B24] hover:bg-[#0c2e1c] text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md active:scale-98 cursor-pointer"
           >
-            <span>Next: Trade & Location</span>
+            <span>{translateText("Next")}: {translateText("Trade & Location")}</span>
             <ArrowRight className="w-4 h-4 text-[#CDE447]" />
           </button>
         </form>
@@ -326,7 +419,7 @@ export function SignupForm() {
             <div>
               <label className="text-xs font-bold text-[#112419] mb-1.5 flex items-center gap-1.5">
                 <Briefcase className="w-4 h-4 text-[#C56317]" />
-                <span>Primary Occupation / Trade</span>
+                <span>{translateText("Primary Occupation / Trade")}</span>
               </label>
               <select
                 value={occupation}
@@ -334,20 +427,24 @@ export function SignupForm() {
                 className="w-full px-4 py-3 rounded-2xl bg-white border border-[#E8DEC8] text-xs font-bold text-[#112419] focus:outline-hidden focus:border-[#103B24] shadow-2xs cursor-pointer"
               >
                 {OCCUPATIONS.map((occ) => (
-                  <option key={occ} value={occ}>{occ}</option>
+                  <option key={occ} value={occ}>{translateText(occ)}</option>
                 ))}
               </select>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="text-xs font-bold text-[#112419] mb-1.5 flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-[#103B24]" />
-                  <span>City</span>
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold text-[#112419] flex items-center gap-1.5" htmlFor="city-input">
+                    <MapPin className="w-4 h-4 text-[#103B24]" />
+                    <span>{translateText("City")}</span>
+                  </label>
+                  <VoiceInputButton onTranscript={(txt) => setCity(txt)} size="sm" />
+                </div>
                 <input
+                  id="city-input"
                   type="text"
-                  placeholder="e.g. Jaipur"
+                  placeholder={translateText("e.g. Jaipur")}
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#E8DEC8] text-xs font-bold text-[#112419] focus:outline-hidden focus:border-[#103B24]"
@@ -356,13 +453,17 @@ export function SignupForm() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-[#112419] mb-1.5 flex items-center gap-1.5">
-                  <Globe2 className="w-4 h-4 text-[#103B24]" />
-                  <span>State</span>
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold text-[#112419] flex items-center gap-1.5" htmlFor="state-input">
+                    <Globe2 className="w-4 h-4 text-[#103B24]" />
+                    <span>{translateText("State")}</span>
+                  </label>
+                  <VoiceInputButton onTranscript={(txt) => setStateName(txt)} size="sm" />
+                </div>
                 <input
+                  id="state-input"
                   type="text"
-                  placeholder="e.g. Rajasthan"
+                  placeholder={translateText("e.g. Rajasthan")}
                   value={stateName}
                   onChange={(e) => setStateName(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#E8DEC8] text-xs font-bold text-[#112419] focus:outline-hidden focus:border-[#103B24]"
@@ -374,7 +475,7 @@ export function SignupForm() {
             <div>
               <label className="text-xs font-bold text-[#112419] mb-1.5 flex items-center gap-1.5">
                 <Award className="w-4 h-4 text-[#7FA628]" />
-                <span>Years of Woodworking Experience</span>
+                <span>{translateText("Years of Woodworking Experience")}</span>
               </label>
               <select
                 value={experience}
@@ -382,7 +483,7 @@ export function SignupForm() {
                 className="w-full px-4 py-3 rounded-2xl bg-white border border-[#E8DEC8] text-xs font-bold text-[#112419] focus:outline-hidden focus:border-[#103B24] shadow-2xs cursor-pointer"
               >
                 {EXPERIENCE_OPTIONS.map((exp) => (
-                  <option key={exp} value={exp}>{exp}</option>
+                  <option key={exp} value={exp}>{translateText(exp)}</option>
                 ))}
               </select>
             </div>
@@ -395,13 +496,13 @@ export function SignupForm() {
               className="py-3 px-4 rounded-2xl border border-[#E8DEC8] bg-white text-[#112419] font-bold text-xs flex items-center gap-1.5 hover:bg-[#FAF7F2] cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
+              <span>{translateText("Back")}</span>
             </button>
             <button 
               type="submit" 
               className="grow py-3 px-5 rounded-2xl bg-[#103B24] hover:bg-[#0c2e1c] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-98 cursor-pointer"
             >
-              <span>Next: Select Skills ({selectedSkills.length})</span>
+              <span>{translateText("Next")}: {translateText("Select Skills")} ({selectedSkills.length})</span>
               <ArrowRight className="w-4 h-4 text-[#CDE447]" />
             </button>
           </div>
@@ -414,9 +515,9 @@ export function SignupForm() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#112419]">
-                Select Skills You Practice ({selectedSkills.length} selected):
+                {translateText("Select Skills You Practice")} ({selectedSkills.length} {translateText("selected")}):
               </span>
-              <span className="text-[11px] text-[#4D6354]">Tap to toggle</span>
+              <span className="text-[11px] text-[#4D6354]">{translateText("Tap to toggle")}</span>
             </div>
 
             {/* Interactive Skill Chips */}
@@ -439,26 +540,30 @@ export function SignupForm() {
                     ) : (
                       <Plus className="w-3.5 h-3.5 text-[#4D6354]" />
                     )}
-                    <span>{skill}</span>
+                    <span>{translateText(skill)}</span>
                   </button>
                 );
               })}
             </div>
 
             {/* Add Custom Skill */}
-            <form onSubmit={handleAddCustomSkill} className="flex items-center gap-2 pt-1">
+            <form onSubmit={handleAddCustomSkill} className="flex items-center gap-2 pt-1 relative">
               <input
+                id="custom-skill-input"
                 type="text"
-                placeholder="Add other woodworking skill..."
+                placeholder={translateText("Add other woodworking skill...")}
                 value={customSkill}
                 onChange={(e) => setCustomSkill(e.target.value)}
-                className="grow px-3.5 py-2 rounded-xl bg-white border border-[#E8DEC8] text-xs text-[#112419] placeholder:text-[#4D6354]/60 focus:outline-hidden focus:border-[#103B24]"
+                className="grow pl-3.5 pr-10 py-2 rounded-xl bg-white border border-[#E8DEC8] text-xs text-[#112419] placeholder:text-[#4D6354]/60 focus:outline-hidden focus:border-[#103B24]"
               />
+              <div className="absolute right-18 inset-y-0 flex items-center">
+                <VoiceInputButton onTranscript={(txt) => setCustomSkill(txt)} size="sm" />
+              </div>
               <button
                 type="submit"
                 className="px-3.5 py-2 rounded-xl bg-[#FAF7F2] hover:bg-[#F2ECE1] border border-[#E8DEC8] text-xs font-bold text-[#112419] cursor-pointer"
               >
-                + Add
+                + {translateText("Add")}
               </button>
             </form>
           </div>
@@ -470,14 +575,14 @@ export function SignupForm() {
               className="py-3 px-4 rounded-2xl border border-[#E8DEC8] bg-white text-[#112419] font-bold text-xs flex items-center gap-1.5 hover:bg-[#FAF7F2] cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
+              <span>{translateText("Back")}</span>
             </button>
             <button 
               type="button"
               onClick={handleStep3Next}
               className="grow py-3 px-5 rounded-2xl bg-[#103B24] hover:bg-[#0c2e1c] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-98 cursor-pointer"
             >
-              <span>Next: Language & Bio</span>
+              <span>{translateText("Next")}: {translateText("Language & Bio")}</span>
               <ArrowRight className="w-4 h-4 text-[#CDE447]" />
             </button>
           </div>
@@ -491,7 +596,7 @@ export function SignupForm() {
             <div>
               <label className="text-xs font-bold text-[#112419] mb-1.5 flex items-center gap-1.5">
                 <Globe2 className="w-4 h-4 text-[#103B24]" />
-                <span>Preferred Working Language</span>
+                <span>{translateText("Preferred Working Language")}</span>
               </label>
               <select
                 value={language}
@@ -505,13 +610,17 @@ export function SignupForm() {
             </div>
 
             <div>
-              <label className="text-xs font-bold text-[#112419] mb-1.5 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#C56317]" />
-                <span>Craft Bio / Introduction (Optional)</span>
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-bold text-[#112419] flex items-center gap-1.5" htmlFor="bio-input">
+                  <Sparkles className="w-4 h-4 text-[#C56317]" />
+                  <span>{translateText("Craft Bio / Introduction (Optional)")}</span>
+                </label>
+                <VoiceInputButton onTranscript={(txt) => setBio(bio ? `${bio} ${txt}` : txt)} size="sm" />
+              </div>
               <textarea
+                id="bio-input"
                 rows={3}
-                placeholder="Tell clients about your craft (e.g. Master carpenter with 8+ years making custom teak tables, modular wardrobes, and traditional joinery)."
+                placeholder={translateText("Tell clients about your craft (e.g. Master carpenter with 8+ years making custom teak tables, modular wardrobes, and traditional joinery).")}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 className="w-full p-3.5 rounded-2xl bg-white border border-[#E8DEC8] text-xs text-[#112419] focus:outline-hidden focus:border-[#103B24] leading-relaxed resize-none"
@@ -522,9 +631,9 @@ export function SignupForm() {
             <div className="p-3.5 rounded-2xl bg-[#EDF5F0] border border-[#103B24]/20 flex items-start gap-2.5 text-xs text-[#103B24]">
               <ShieldCheck className="w-4 h-4 text-[#103B24] shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <span className="font-bold">Real Admin Verification Pipeline:</span>
+                <span className="font-bold">{translateText("Real Admin Verification Pipeline")}:</span>
                 <p className="text-[11px] text-[#103B24]/80 leading-normal">
-                  Your registration will immediately dispatch a real verification request to the Admin Queue. Your brand-new dashboard will initialize at zero data ready for your work records.
+                  {translateText("Your registration will immediately dispatch a real verification request to the Admin Queue. Your brand-new dashboard will initialize at zero data ready for your work records.")}
                 </p>
               </div>
             </div>
@@ -537,14 +646,14 @@ export function SignupForm() {
               className="py-3 px-4 rounded-2xl border border-[#E8DEC8] bg-white text-[#112419] font-bold text-xs flex items-center gap-1.5 hover:bg-[#FAF7F2] cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
+              <span>{translateText("Back")}</span>
             </button>
             <button 
               type="submit" 
               disabled={loading}
               className="grow py-3 px-5 rounded-2xl bg-[#103B24] hover:bg-[#0c2e1c] text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-98 cursor-pointer disabled:opacity-70"
             >
-              <span>{loading ? "Registering & Dispatching Request..." : "Complete Signup & Enter Dashboard"}</span>
+              <span>{loading ? "..." : translateText("Complete Registration")}</span>
               <ArrowRight className="w-4 h-4 text-[#CDE447]" />
             </button>
           </div>
@@ -553,8 +662,11 @@ export function SignupForm() {
 
       {/* Switch to login */}
       <p className="auth-card__switch text-xs text-[#4D6354] text-center mt-4">
-        Already have an artisan account? <Link href="/login" className="text-[#103B24] font-bold hover:underline">Login</Link>
+        {translateText("Already have an account?")} <Link href="/login" className="text-[#103B24] font-bold hover:underline">{translateText("Login")}</Link>
       </p>
+
+      {/* Floating Conversational Voice Form Assistant HUD */}
+      <VoiceFormAssistantHUD {...assistant} />
     </>
   );
 }

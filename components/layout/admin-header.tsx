@@ -16,6 +16,8 @@ import {
   User
 } from "lucide-react";
 import { toast } from "sonner";
+import { LanguageSwitcher } from "@/components/shared/language-switcher";
+import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
 export function AdminHeader() {
   const router = useRouter();
@@ -54,12 +56,21 @@ export function AdminHeader() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search workers, records, skills, or IDs..."
-          className="w-full pl-10 pr-4 py-2 rounded-xl bg-white/80 backdrop-blur-md border border-white/80 text-xs text-[#103B24] placeholder:text-[#103B24]/45 focus:outline-none focus:ring-2 focus:ring-[#103B24]/20 focus:bg-white focus:border-[#103B24] transition-all shadow-2xs"
+          className="w-full pl-10 pr-9 py-2 rounded-xl bg-white/80 backdrop-blur-md border border-white/80 text-xs text-[#103B24] placeholder:text-[#103B24]/45 focus:outline-none focus:ring-2 focus:ring-[#103B24]/20 focus:bg-white focus:border-[#103B24] transition-all shadow-2xs"
         />
+        <div className="absolute right-1.5 top-1/2 -translate-y-1/2">
+          <VoiceInputButton
+            onTranscript={(txt) => setSearchQuery(txt)}
+            size="sm"
+            ariaLabel="Voice search"
+          />
+        </div>
       </div>
 
       {/* Right Controls: Notification, Date Picker, Admin Profile */}
       <div className="flex items-center gap-3.5 shrink-0">
+        <LanguageSwitcher />
+
         {/* Bell Notification */}
         <button
           type="button"
