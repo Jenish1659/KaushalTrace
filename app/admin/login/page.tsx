@@ -199,6 +199,13 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
+          {process.env.NODE_ENV === "development" && (
+            <div className="p-3.5 rounded-2xl bg-[#FAF5ED] border border-[#E8DEC8] text-xs text-[#103B24] space-y-1">
+              <p className="font-bold">Local admin credentials</p>
+              <p>Username <code>admin</code></p>
+              <p>Password <code>admin123</code></p>
+            </div>
+          )}
         </div>
 
         {/* Footer info */}
