@@ -40,7 +40,7 @@ export function PublicFooter() {
               <li><Link href={ROUTES.WORKER_DASHBOARD} className="hover:text-white transition-colors">{translateText("Carpenter Dashboard")}</Link></li>
               <li><Link href={ROUTES.WORKER_VOICE} className="hover:text-white transition-colors">{translateText("Add Work")}</Link></li>
               <li><Link href={ROUTES.WORKER_SKILLTRACE} className="hover:text-white transition-colors">{translateText("SkillTrace")}</Link></li>
-              <li><Link href={ROUTES.ADMIN_DASHBOARD} className="hover:text-white transition-colors">Admin Portal</Link></li>
+              <li><Link href="/admin/login" className="hover:text-white transition-colors">Admin Portal</Link></li>
             </ul>
           </div>
 

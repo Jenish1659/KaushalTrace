@@ -132,16 +132,9 @@ export function LoginForm() {
             <Shield className="w-3.5 h-3.5 text-[#103B24]" />
             <span>Admin Console:</span>
           </span>
-          <button
-            type="button"
-            onClick={() => {
-              setIdentifier("admin@kaushaltrace.org");
-              setPassword("admin123");
-            }}
-            className="font-bold text-[#103B24] hover:underline cursor-pointer"
-          >
-            Auto-fill Admin
-          </button>
+          <Link href="/admin/login" className="font-bold text-[#103B24] hover:underline">
+            Administrator sign-in
+          </Link>
         </div>
 
         <div className="auth-separator"><span>{translateText("Or continue with")}</span></div>

@@ -69,12 +69,6 @@ export default function AdminLoginPage() {
     setIsLoading(false);
   };
 
-  const fillQuickCredentials = () => {
-    setUsername("admin");
-    setPassword("admin123");
-    setErrorMessage(null);
-  };
-
   return (
     <div className="min-h-screen bg-[#FAF7F2] relative overflow-hidden flex flex-col justify-center items-center p-4 sm:p-6 antialiased text-[#1A2E22]">
       {/* Ambient background refraction orbs */}
@@ -205,23 +199,6 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-          {/* Quick Demo Credentials Info Card */}
-          <div className="p-3.5 rounded-2xl bg-[#FAF5ED] border border-[#E8DEC8] space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-[#103B24]">Default Administrator Credentials:</span>
-              <button
-                type="button"
-                onClick={fillQuickCredentials}
-                className="text-[10px] font-bold text-[#C56317] hover:underline cursor-pointer"
-              >
-                Auto-fill
-              </button>
-            </div>
-            <div className="text-[11px] font-mono text-[#103B24]/80 space-y-0.5">
-              <p>Username: <strong className="text-[#103B24]">admin</strong></p>
-              <p>Password: <strong className="text-[#103B24]">admin123</strong></p>
-            </div>
-          </div>
         </div>
 
         {/* Footer info */}

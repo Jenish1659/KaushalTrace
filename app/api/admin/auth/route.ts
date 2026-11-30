@@ -1,9 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { ADMIN_SESSION_COOKIE, setAdminSession, validAdminSession } from '@/lib/services/admin-session';
-import { adminPasswordMatches } from '@/lib/services/auth.service';
-
-const ADMIN_USERNAMES = ['admin', 'admin@kaushaltrace.org', 'superadmin'];
+import { adminCredentialsMatch } from '@/lib/services/auth.service';
 
 // GET: Check active admin session
 export async function GET() {
@@ -47,10 +45,7 @@ export async function POST(req: Request) {
     }
 
     const cleanUsername = String(username).trim().toLowerCase();
-    const isUsernameValid = ADMIN_USERNAMES.includes(cleanUsername);
-    const isPasswordValid = adminPasswordMatches(String(password));
-
-    if (!isUsernameValid || !isPasswordValid) {
+    if (!adminCredentialsMatch(cleanUsername, String(password))) {
       return NextResponse.json(
         { success: false, error: 'Invalid admin username or password. Access denied.' },
         { status: 401 }

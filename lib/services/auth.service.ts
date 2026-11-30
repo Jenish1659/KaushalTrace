@@ -1,8 +1,12 @@
 // Real Authentication & Sequential Artisan Identity Service
 // IDs strictly start at 0000001 (e.g., KT-ART-0000001)
 
-export function adminPasswordMatches(password: string) {
-  return password === (process.env.ADMIN_PASSWORD || 'admin123');
+export function adminCredentialsMatch(username: string, password: string) {
+  const configuredUsername = process.env.ADMIN_USERNAME?.trim().toLowerCase();
+  const validUsername = configuredUsername
+    ? username === configuredUsername
+    : ['admin', 'admin@kaushaltrace.org', 'superadmin'].includes(username);
+  return validUsername && Boolean(process.env.ADMIN_PASSWORD) && password === process.env.ADMIN_PASSWORD;
 }
 
 export interface ArtisanAccount {
@@ -106,7 +110,7 @@ class AuthDataStore {
     const idClean = identifier.trim().toLowerCase();
 
     // 1. Check for Admin login
-    if ((idClean === 'admin@kaushaltrace.org' || idClean === 'admin') && adminPasswordMatches(password)) {
+    if (adminCredentialsMatch(idClean, password)) {
       return {
         role: 'admin',
         fullName: 'KaushalTrace Administrator',
