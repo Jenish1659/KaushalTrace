@@ -20,7 +20,9 @@
 
 [Overview](#overview) · [Features](#core-features) · [SkillTrace](#skilltrace--our-core-innovation) · [Architecture](#system-architecture) · [Setup](#getting-started) · [Demo](#demo-walkthrough) · [Roadmap](#roadmap)
 
-<!-- Add the actual live website and demo video links here before submission. -->
+[🌐 Live Website](kaushaltrace.vercel.app) ·
+[🎬 Demo Video](YOUR_VIDEO_URL) ·
+[📂 GitHub Repository](YOUR_REPOSITORY_URL)
 
 </div>
 
@@ -264,13 +266,7 @@ HTTP methods, request bodies, response formats and authorization requirements ar
 
 ### 2. Clone and install
 
-Replace `YOUR_REPOSITORY_URL` with your actual GitHub repository URL.
-
-```bash
-git clone "YOUR_REPOSITORY_URL" KaushalTrace
-cd KaushalTrace
-npm ci
-```
+git clone https://github.com/Jenish1659/KaushalTrace.git
 
 ### 3. Configure environment variables
 
@@ -402,7 +398,15 @@ VoxForge builds voice-first, AI-assisted solutions focused on real-world challen
 **Domain:** Livelihood, artificial intelligence and digital inclusion  
 **Contact:** [kaushaltrace@gmail.com](mailto:kaushaltrace@gmail.com)
 
-<!-- Add team member names, roles and GitHub profiles here with their consent. -->
+### Meet Our Team
+
+| Team Member | Role | GitHub |
+| :--- | :--- | :--- |
+| Member 1 Name | Actual Role | [GitHub](https://github.com/Jenish1659) |
+| Member 2 Name | Actual Role | [GitHub](https://github.com/joshirushi4L) |
+| Member 3 Name | Actual Role | [GitHub](https://github.com/dhairyachandra679) |
+
+**Team VoxForge — Turning Voices into Innovation.**
 
 ## License
 
