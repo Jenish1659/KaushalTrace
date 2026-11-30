@@ -1,20 +1,19 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import type { NextResponse } from "next/server";
 
 export const ADMIN_SESSION_COOKIE = "kt_admin_session";
 const DAY = 24 * 60 * 60;
 
-declare global {
-  var __KT_ADMIN_SESSION_KEY__: Buffer | undefined;
-}
-
 function sign(expiry: string) {
-  const key = process.env.ADMIN_SESSION_SECRET ||
-    (globalThis.__KT_ADMIN_SESSION_KEY__ ??= randomBytes(32));
+  const key = process.env.ADMIN_SESSION_SECRET;
+  if (!key) {
+    throw new Error("ADMIN_SESSION_SECRET must be configured before administrator sign-in.");
+  }
   return createHmac("sha256", key).update(expiry).digest("base64url");
 }
 
 export function validAdminSession(token?: string) {
+  if (!process.env.ADMIN_SESSION_SECRET) return false;
   const [expiry, signature, extra] = token?.split(".") ?? [];
   if (!expiry || !signature || extra !== undefined || !/^\d+$/.test(expiry)) return false;
   if (Number(expiry) <= Math.floor(Date.now() / 1000)) return false;
