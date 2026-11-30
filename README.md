@@ -402,9 +402,9 @@ VoxForge builds voice-first, AI-assisted solutions focused on real-world challen
 
 | Team Member | Role | GitHub |
 | :--- | :--- | :--- |
-| Member 1 Name | Actual Role | [GitHub](https://github.com/Jenish1659) |
-| Member 2 Name | Actual Role | [GitHub](https://github.com/joshirushi4L) |
-| Member 3 Name | Actual Role | [GitHub](https://github.com/dhairyachandra679) |
+| Bheda Jenish S. | Full-Stack Developer | [GitHub](https://github.com/Jenish1659) |
+| Joshi Rushi V. | UI UX Design | [GitHub](https://github.com/joshirushi4L) |
+| Chandra Dhairya D.| Video Editor & Presntation creator | [GitHub](https://github.com/dhairyachandra679) |
 
 **Team VoxForge — Turning Voices into Innovation.**
 
