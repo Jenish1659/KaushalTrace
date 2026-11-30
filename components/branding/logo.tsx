@@ -52,7 +52,7 @@ export function Logo({ className, variant = 'default', showTagline = true }: Log
 
 export function Brand({ auth = false }: { auth?: boolean }) {
   return (
-    <Link href="/" aria-label="KaushalTrace home" className={`brand${auth ? " brand--auth" : ""}`}>
+    <Link href="/" prefetch={auth ? false : undefined} aria-label="KaushalTrace home" className={`brand${auth ? " brand--auth" : ""}`}>
       <svg viewBox="0 0 80 64" fill="none" aria-hidden="true" className="brand__mark">
         <path d="M4 30 40 4l36 26M13 25v31h28M58 8v12" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="m40 25 10 3 6 5c4-1 8 2 10 6l-2 3 8 8-7 7-8-8-3 1-5-5-12 13h-7l3-6 12-13-5-5-4-4z" fill="currentColor" />

@@ -1,16 +1,23 @@
+import { privateAdminJson, requireAdminApi } from '@/lib/services/admin-access';
 import { NextResponse } from 'next/server';
 import { ProfileService } from '@/lib/services/profile.service';
 
 export async function GET() {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   try {
     const workers = await ProfileService.getAllWorkers();
-    return NextResponse.json({ success: true, data: workers });
+    return privateAdminJson({ success: true, data: workers });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const registered = await ProfileService.registerWorker(body);
@@ -21,6 +28,9 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { id, is_verified } = body;

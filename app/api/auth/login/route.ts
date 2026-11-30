@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { AuthService } from '@/lib/services/auth.service';
+import { setAdminSession } from '@/lib/services/admin-session';
 
 export async function POST(req: Request) {
   try {
@@ -24,7 +25,7 @@ export async function POST(req: Request) {
 
     // Set authenticated session cookie
     if ('role' in user && user.role === 'admin') {
-      response.cookies.set('kt_admin_session', 'authenticated', cookieOptions);
+      setAdminSession(response, cookieOptions.maxAge);
     } else if ('artisanId' in user) {
       response.cookies.set('kt_artisan_session', user.artisanId, cookieOptions);
       response.cookies.set('kt_user_id', user.id, cookieOptions);

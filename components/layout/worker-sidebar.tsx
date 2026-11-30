@@ -20,17 +20,10 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/branding/logo";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { lookupPhrase } from "@/lib/i18n/phrase-dictionary";
 
 export function WorkerSidebar() {
   const pathname = usePathname();
-  const langContext = useLanguage();
-  const translateText = (text: string) => {
-    if (typeof langContext?.translateText === "function") {
-      return langContext.translateText(text);
-    }
-    return lookupPhrase(text, langContext?.language || "en");
-  };
+  const { translateText } = useLanguage();
   const translate = translateText;
 
   const navItems = [

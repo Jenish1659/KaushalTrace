@@ -30,68 +30,63 @@ import {
 import { toast } from "sonner";
 import { WorkRecord } from "@/types/database";
 
+type RecordDetails = Omit<WorkRecord, "evidence"> & { evidence: Array<{ id: string; label: string; image: string }> };
+
 export default function WorkRecordDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [record, setRecord] = useState<any>({
-    id: "WR-0017",
-    work_title: "Dining Table Assembly",
-    description: "Assembly and final setup of a 4-seater wooden dining table with chairs at customer's home.",
-    customer_name: "Mr. Suresh Khanna",
-    location: "Jaipur, Rajasthan",
-    work_date: "2025-06-27",
-    duration_text: "2 hours 30 minutes",
-    work_type: "Assembly",
-    record_status: "verified",
-    tools: ["Cordless Drill", "Screwdriver", "Hammer", "Measuring Tape", "Allen Key"],
-    materials: ["Dining Table Set (Table + 4 Chairs)", "Screws", "Allen Bolts", "Wood Glue"],
-    notes: "Assembled the 4-seater dining table set as per instructions. All fittings are secure, table and chairs are stable, and customer is satisfied with the work.",
-    linked_skills: ["Table Assembly", "Installation", "Finishing"],
-    evidence: [
-      { id: "ev-1", label: "1. Parts & Materials", image: "/images/carpenter/ev_parts_materials.png" },
-      { id: "ev-2", label: "2. Table Assembly", image: "/images/carpenter/ev_table_assembly.png" },
-      { id: "ev-3", label: "3. Chair Assembly", image: "/images/carpenter/ev_chair_assembly.png" },
-      { id: "ev-4", label: "4. Final Setup", image: "/images/carpenter/ev_final_setup.png" },
-    ]
-  });
-
+  const [loaded, setLoaded] = useState<{ id: string; record: RecordDetails | null }>();
+  const recordId = typeof params.id === "string" ? params.id : "";
+  const record = loaded?.id === recordId ? loaded.record : null;
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({ ...record });
+  const [formData, setFormData] = useState<Partial<RecordDetails>>({});
 
   useEffect(() => {
+    if (!recordId) return;
+    const controller = new AbortController();
+
     async function fetchRecord() {
-      if (!params?.id) return;
       try {
-        const res = await fetch(`/api/work-records`);
-        if (res.ok) {
-          const json = await res.json();
-          if (json.success && Array.isArray(json.data)) {
-            const found = json.data.find((r: any) => r.id === params.id);
-            if (found) {
-              setRecord((prev: any) => ({
-                ...prev,
-                ...found,
-                evidence: prev.evidence,
-              }));
-              setFormData((prev: any) => ({
-                ...prev,
-                ...found,
-              }));
-            }
-          }
+        const res = await fetch(`/api/work-records?id=${encodeURIComponent(recordId)}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          if (res.status === 401) router.replace("/login");
+          setLoaded({ id: recordId, record: null });
+          return;
         }
-      } catch (err) {
-        console.warn("Could not load dynamic record:", err);
+
+        const { data }: { data: WorkRecord } = await res.json();
+        if (controller.signal.aborted) return;
+        const images = data.evidence_images ?? [];
+        const details = {
+          ...data,
+          evidence: images.map((image, index) => ({
+            id: `${data.id}-photo-${index}`,
+            label: `Photo ${index + 1}`,
+            image,
+          })),
+        };
+        setLoaded({ id: recordId, record: details });
+        setFormData(details);
+      } catch {
+        if (!controller.signal.aborted) setLoaded({ id: recordId, record: null });
       }
     }
-    fetchRecord();
-  }, [params?.id]);
+
+    void fetchRecord();
+    return () => controller.abort();
+  }, [recordId, router]);
+
+  const setRecord = (update: (current: RecordDetails) => RecordDetails) => {
+    setLoaded((current) => current?.record ? { ...current, record: update(current.record) } : current);
+  };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (files && files[0]) {
+    if (record && files?.[0]) {
       const file = files[0];
       const newUrl = URL.createObjectURL(file);
       const newEv = {
@@ -108,13 +103,14 @@ export default function WorkRecordDetailsPage() {
   };
 
   const handleSaveEdit = async () => {
+    if (!record) return;
     try {
       const res = await fetch("/api/work-records", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          id: record.id,
           ...formData,
+          id: record.id,
         }),
       });
       if (res.ok) {
@@ -137,6 +133,16 @@ export default function WorkRecordDetailsPage() {
       toast.info(`Share link: ${window.location.href}`);
     }
   };
+
+  if (!record) {
+    const isLoading = loaded?.id !== recordId;
+    return (
+      <div role="status" className="max-w-[1520px] rounded-3xl border border-[#E8DEC8] bg-white p-6 text-[#103B24]">
+        <p>{isLoading ? "Loading work record…" : "This work record could not be found."}</p>
+        {!isLoading && <Link href="/records" className="mt-3 inline-block font-semibold underline">Back to My Work</Link>}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-[1520px] mx-auto pb-12">
@@ -199,11 +205,12 @@ export default function WorkRecordDetailsPage() {
         <div className="lg:col-span-8 p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DEC8] shadow-xs flex flex-col md:flex-row gap-5">
           <div className="w-full md:w-72 h-64 rounded-2xl overflow-hidden border border-[#E8DEC8] shrink-0 bg-[#FAF5ED] shadow-2xs relative">
             <Image
-              src="/images/carpenter/dt_hero_large.png"
-              alt="Dining Table Assembly Final Showcase"
+              src={record.thumbnail || record.evidence[0]?.image || "/images/dashboard/project-dining-table.png"}
+              alt={record.work_title}
               fill
+              sizes="(max-width: 767px) calc(100vw - 3rem), 288px"
               className="object-cover"
-              priority
+              fetchPriority="high"
             />
           </div>
 
@@ -232,7 +239,7 @@ export default function WorkRecordDetailsPage() {
               <div>
                 <span className="text-[#103B24]/60 block text-[11px] font-medium">Date</span>
                 <span className="font-bold text-[#103B24]">
-                  {new Date(record.work_date).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" })}
+                  {record.work_date ? new Date(record.work_date).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "—"}
                 </span>
               </div>
               <div>
@@ -384,7 +391,7 @@ export default function WorkRecordDetailsPage() {
               <span>Linked Skills</span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {(record.linked_skills || ["Table Assembly", "Installation", "Finishing"]).map((sk: string) => (
+              {(record.linked_skills || []).map((sk: string) => (
                 <span
                   key={sk}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EBF3D3] text-[#103B24] font-bold text-xs"
@@ -455,7 +462,7 @@ export default function WorkRecordDetailsPage() {
                 <label className="font-bold block mb-1">Work Title</label>
                 <input
                   type="text"
-                  value={formData.work_title}
+                  value={formData.work_title ?? ""}
                   onChange={(e) => setFormData({ ...formData, work_title: e.target.value })}
                   className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
                 />
@@ -465,7 +472,7 @@ export default function WorkRecordDetailsPage() {
                 <label className="font-bold block mb-1">Description</label>
                 <textarea
                   rows={3}
-                  value={formData.description}
+                  value={formData.description ?? ""}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
                 />
@@ -476,7 +483,7 @@ export default function WorkRecordDetailsPage() {
                   <label className="font-bold block mb-1">Customer Name</label>
                   <input
                     type="text"
-                    value={formData.customer_name}
+                    value={formData.customer_name ?? ""}
                     onChange={(e) => setFormData({ ...formData, customer_name: e.target.value })}
                     className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
                   />
@@ -485,7 +492,7 @@ export default function WorkRecordDetailsPage() {
                   <label className="font-bold block mb-1">Location</label>
                   <input
                     type="text"
-                    value={formData.location}
+                    value={formData.location ?? ""}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
                   />
@@ -497,7 +504,7 @@ export default function WorkRecordDetailsPage() {
                   <label className="font-bold block mb-1">Duration</label>
                   <input
                     type="text"
-                    value={formData.duration_text}
+                    value={formData.duration_text ?? ""}
                     onChange={(e) => setFormData({ ...formData, duration_text: e.target.value })}
                     className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
                   />
@@ -506,7 +513,7 @@ export default function WorkRecordDetailsPage() {
                   <label className="font-bold block mb-1">Work Date</label>
                   <input
                     type="date"
-                    value={formData.work_date}
+                    value={formData.work_date ?? ""}
                     onChange={(e) => setFormData({ ...formData, work_date: e.target.value })}
                     className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
                   />
@@ -517,7 +524,7 @@ export default function WorkRecordDetailsPage() {
                 <label className="font-bold block mb-1">Notes</label>
                 <textarea
                   rows={2}
-                  value={formData.notes}
+                  value={formData.notes ?? ""}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   className="w-full p-2.5 rounded-xl border border-[#E8DEC8] focus:border-[#103B24] outline-hidden"
                 />

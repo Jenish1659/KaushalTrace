@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Mic, MicOff, Loader2 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { toast } from "sonner";
+import { configureDictation } from "@/lib/voice-recognition";
 
 interface VoiceInputButtonProps {
   onTranscript: (text: string) => void;
@@ -29,9 +30,11 @@ export function VoiceInputButton({
   const { speechLang, currentMeta } = useLanguage();
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef<any>(null);
+  const stopRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     return () => {
+      stopRef.current?.();
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort();
@@ -47,6 +50,7 @@ export function VoiceInputButton({
     if (disabled) return;
 
     if (isListening) {
+      stopRef.current?.();
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
@@ -101,6 +105,12 @@ export function VoiceInputButton({
         setIsListening(false);
       };
 
+      stopRef.current = configureDictation(recognition, onTranscript, () => setIsListening(false));
+      const handleError = recognition.onerror;
+      recognition.onerror = (event: any) => {
+        stopRef.current?.();
+        handleError(event);
+      };
       recognitionRef.current = recognition;
       recognition.start();
     } catch (err: any) {

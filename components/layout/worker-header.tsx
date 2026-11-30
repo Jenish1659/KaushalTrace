@@ -1,15 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { 
   LayoutGrid, 
-  Globe, 
   Bell, 
   ChevronDown, 
-  Check, 
-  User, 
   ShieldCheck 
 } from "lucide-react";
 import { LanguageSwitcher } from "@/components/shared/language-switcher";
@@ -17,62 +14,26 @@ import { useLanguage } from "@/lib/i18n/language-context";
 
 interface WorkerHeaderProps {
   title?: string;
-}
-
-export function WorkerHeader({ title = "Carpenter Dashboard" }: WorkerHeaderProps) {
-  const { translateText } = useLanguage();
-  const [currentLang, setCurrentLang] = useState("English");
-  const [showLangMenu, setShowLangMenu] = useState(false);
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [artisan, setArtisan] = useState<{
+  artisan?: {
     fullName: string;
     occupation: string;
     artisanId: string;
     avatarUrl: string;
     isVerified: boolean;
-  }>({
-    fullName: "Artisan Craftsman",
-    occupation: "Carpenter",
-    artisanId: "KT-ART-0000001",
-    avatarUrl: "",
-    isVerified: false,
-  });
+  };
+}
 
-  useEffect(() => {
-    // 1. Try local session first for instantaneous load
-    if (typeof window !== "undefined") {
-      const stored = sessionStorage.getItem("kt_user_session") || localStorage.getItem("kt_user_session");
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          setArtisan((prev) => ({
-            ...prev,
-            fullName: parsed.fullName || parsed.display_name || prev.fullName,
-            occupation: parsed.occupation || prev.occupation,
-            artisanId: parsed.artisanId || prev.artisanId,
-            isVerified: !!parsed.isVerified,
-            avatarUrl: parsed.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(parsed.fullName || "Artisan")}`,
-          }));
-        } catch {}
-      }
-    }
+const guestArtisan = {
+  fullName: "Artisan Craftsman",
+  occupation: "Carpenter",
+  artisanId: "KT-ART-0000001",
+  avatarUrl: "",
+  isVerified: false,
+};
 
-    // 2. Fetch live profile from backend
-    fetch("/api/auth/me")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.user) {
-          setArtisan({
-            fullName: data.user.fullName || "Artisan Craftsman",
-            occupation: data.user.occupation || "Carpenter",
-            artisanId: data.user.artisanId || "KT-ART-0000001",
-            isVerified: !!data.user.isVerified,
-            avatarUrl: data.user.avatarUrl || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(data.user.fullName)}`,
-          });
-        }
-      })
-      .catch(() => {});
-  }, []);
+export function WorkerHeader({ title = "Carpenter Dashboard", artisan = guestArtisan }: WorkerHeaderProps) {
+  const { translateText } = useLanguage();
+  const [showNotifications, setShowNotifications] = useState(false);
 
   return (
     <header className="mx-6 mt-4 mb-2 h-14 px-5 bg-white/95 backdrop-blur-md rounded-2xl border border-[#E8DEC8] shadow-xs flex items-center justify-between sticky top-3 z-30">

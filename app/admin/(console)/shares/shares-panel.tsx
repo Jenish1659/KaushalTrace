@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { 
@@ -24,26 +24,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminBanner } from "@/components/admin/admin-banner";
-import { AdminService, AdminShareLink } from "@/lib/services/admin.service";
+import type { AdminShareLink } from "@/lib/services/admin.service";
 
-export default function AdminSharesPage() {
-  const [shareLinks, setShareLinks] = useState<AdminShareLink[]>(AdminService.shareLinks || []);
-  const [selectedShareId, setSelectedShareId] = useState<string>("sh-1");
+export default function AdminSharesPage({ initialItems }: { initialItems: AdminShareLink[] }) {
+  const [shareLinks, setShareLinks] = useState<AdminShareLink[]>(initialItems);
+  const [selectedShareId, setSelectedShareId] = useState<string>(initialItems[0]?.id ?? "");
   const [activeFilter, setActiveFilter] = useState<string>("All");
-
-  useEffect(() => {
-    fetch("/api/admin/data?resource=shares")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && Array.isArray(data.data)) {
-          setShareLinks(data.data);
-          if (data.data.length > 0) {
-            setSelectedShareId(data.data[0].id);
-          }
-        }
-      })
-      .catch((err) => console.error("Error fetching shares:", err));
-  }, []);
 
   const selectedShare = shareLinks.find((s) => s.id === selectedShareId) || shareLinks[0] || null;
 

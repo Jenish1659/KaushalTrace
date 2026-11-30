@@ -1,3 +1,4 @@
+import { privateAdminJson, requireAdminApi } from '@/lib/services/admin-access';
 import { NextResponse } from 'next/server';
 import { ProfileService } from '@/lib/services/profile.service';
 import { WorkRecordService } from '@/lib/services/work-record.service';
@@ -19,6 +20,9 @@ interface VerificationItem {
 let customQueue: VerificationItem[] = [];
 
 export async function GET() {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   const workers = await ProfileService.getAllWorkers();
   const records = await WorkRecordService.getAll();
 
@@ -64,7 +68,7 @@ export async function GET() {
   const approvedCount = customQueue.filter((q) => q.status === 'approved').length;
   const flaggedCount = customQueue.filter((q) => q.status === 'flagged').length;
 
-  return NextResponse.json({
+  return privateAdminJson({
     success: true,
     data: {
       requests: customQueue,
@@ -79,6 +83,9 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { id, action } = body; // action: 'approve' | 'flag' | 'reject'

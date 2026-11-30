@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { toast } from "sonner";
+import { configureDictation } from "@/lib/voice-recognition";
 
 export interface FormFieldStep {
   id: string;
@@ -24,6 +25,7 @@ export function useVoiceFormAssistant() {
 
   const fieldsRef = useRef<FormFieldStep[]>([]);
   const recognitionRef = useRef<any>(null);
+  const stopDictationRef = useRef<((notify?: boolean) => void) | null>(null);
   const currentStepRef = useRef(0);
   const isPausedRef = useRef(false);
   const isActiveRef = useRef(false);
@@ -38,6 +40,7 @@ export function useVoiceFormAssistant() {
   // Clean up speech synthesis and recognition on unmount
   useEffect(() => {
     return () => {
+      stopDictationRef.current?.(false);
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -103,6 +106,7 @@ export function useVoiceFormAssistant() {
       }
 
       try {
+        stopDictationRef.current?.(false);
         if (recognitionRef.current) {
           try {
             recognitionRef.current.abort();
@@ -155,6 +159,22 @@ export function useVoiceFormAssistant() {
           setIsListening(false);
         };
 
+        let dictated = "";
+        stopDictationRef.current = configureDictation(recognition, (text) => {
+          dictated = text;
+          setCurrentTranscript(text);
+          field.onValueRecorded(text);
+        }, () => {
+          setIsListening(false);
+          if (dictated && isActiveRef.current && !isPausedRef.current && currentStepRef.current === stepIdx) {
+            advanceToNextField(stepIdx + 1);
+          }
+        });
+        const onError = recognition.onerror;
+        recognition.onerror = (event: any) => {
+          stopDictationRef.current?.(false);
+          onError(event);
+        };
         recognitionRef.current = recognition;
         recognition.start();
       } catch (err) {

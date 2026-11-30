@@ -1,33 +1,37 @@
+import { privateAdminJson, requireAdminApi } from '@/lib/services/admin-access';
 import { NextResponse } from 'next/server';
 import { AdminService } from '@/lib/services/admin.service';
 import { ProfileService } from '@/lib/services/profile.service';
+import { getAdminWorkers } from '@/lib/services/admin-workers';
 
 export async function GET(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   const { searchParams } = new URL(req.url);
   const resource = searchParams.get('resource');
 
-  // Synchronize dynamic carpenter skill usage counts
-  try {
+  if (resource === 'skills' || !resource) {
     AdminService.syncSkillUsage(ProfileService.getWorkersStore());
-  } catch {}
+  }
 
   switch (resource) {
     case 'workers':
-      return NextResponse.json({ success: true, data: AdminService.workers });
+      return privateAdminJson({ success: true, data: await getAdminWorkers() });
     case 'records':
-      return NextResponse.json({ success: true, data: AdminService.records });
+      return privateAdminJson({ success: true, data: AdminService.records });
     case 'verification':
-      return NextResponse.json({ success: true, data: AdminService.verificationRequests });
+      return privateAdminJson({ success: true, data: AdminService.verificationRequests });
     case 'evidence':
-      return NextResponse.json({ success: true, data: AdminService.evidenceItems });
+      return privateAdminJson({ success: true, data: AdminService.evidenceItems });
     case 'skills':
-      return NextResponse.json({ success: true, data: AdminService.skills });
+      return privateAdminJson({ success: true, data: AdminService.skills });
     case 'shares':
-      return NextResponse.json({ success: true, data: AdminService.shareLinks });
+      return privateAdminJson({ success: true, data: AdminService.shareLinks });
     case 'settings':
-      return NextResponse.json({ success: true, data: AdminService.settings });
+      return privateAdminJson({ success: true, data: AdminService.settings });
     default:
-      return NextResponse.json({
+      return privateAdminJson({
         success: true,
         data: {
           workers: AdminService.workers,
@@ -43,6 +47,9 @@ export async function GET(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { resource, id, updates } = body;
@@ -91,6 +98,9 @@ export async function PATCH(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   try {
     const body = await req.json();
     const { resource, item } = body;
@@ -111,6 +121,9 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(req.url);
     const resource = searchParams.get('resource');

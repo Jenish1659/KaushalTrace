@@ -24,8 +24,12 @@ import { toast } from "sonner";
 import { PasswordField } from "./password-field";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useVoiceFormAssistant, FormFieldStep } from "@/lib/hooks/use-voice-form-assistant";
-import { VoiceFormAssistantHUD } from "@/components/ui/voice-form-assistant-hud";
+import dynamic from "next/dynamic";
 import { VoiceInputButton } from "@/components/ui/voice-input-button";
+
+const VoiceFormAssistantHUD = dynamic(() =>
+  import("@/components/ui/voice-form-assistant-hud").then((module) => module.VoiceFormAssistantHUD)
+);
 
 const MASTER_SKILLS = [
   "Table Assembly",
@@ -751,11 +755,11 @@ export function SignupForm() {
 
       {/* Switch to login */}
       <p className="auth-card__switch text-xs text-[#4D6354] text-center mt-4">
-        {translateText("Already have an account?")} <Link href="/login" className="text-[#103B24] font-bold hover:underline">{translateText("Login")}</Link>
+        {translateText("Already have an account?")} <Link href="/login" prefetch={false} className="text-[#103B24] font-bold hover:underline">{translateText("Login")}</Link>
       </p>
 
       {/* Floating Conversational Voice Form Assistant HUD */}
-      <VoiceFormAssistantHUD {...assistant} />
+      {assistant.isActive && <VoiceFormAssistantHUD {...assistant} />}
     </>
   );
 }

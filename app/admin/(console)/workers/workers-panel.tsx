@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { 
@@ -30,12 +30,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminBanner } from "@/components/admin/admin-banner";
-import { AdminService, AdminWorker } from "@/lib/services/admin.service";
+import type { AdminWorker } from "@/lib/services/admin.service";
 import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
-export default function AdminWorkersPage() {
-  const [workers, setWorkers] = useState<AdminWorker[]>(AdminService.workers);
-  const [selectedWorkerId, setSelectedWorkerId] = useState<string>("");
+export default function AdminWorkersPage({ initialItems }: { initialItems: AdminWorker[] }) {
+  const [workers, setWorkers] = useState<AdminWorker[]>(initialItems);
+  const [selectedWorkerId, setSelectedWorkerId] = useState<string>(initialItems[0]?.id ?? "");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedOccupation, setSelectedOccupation] = useState("All");
   const [selectedStatus, setSelectedStatus] = useState("All");
@@ -45,26 +45,6 @@ export default function AdminWorkersPage() {
   // Edit Modal State
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState<AdminWorker | null>(null);
-
-  useEffect(() => {
-    async function loadWorkers() {
-      try {
-        const res = await fetch("/api/admin/data?resource=workers");
-        if (res.ok) {
-          const json = await res.json();
-          if (json.success && Array.isArray(json.data)) {
-            setWorkers(json.data);
-            if (json.data.length > 0 && !selectedWorkerId) {
-              setSelectedWorkerId(json.data[0].id);
-            }
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to load live workers:", err);
-      }
-    }
-    loadWorkers();
-  }, []);
 
   const selectedWorker = workers.find((w) => w.id === selectedWorkerId) || workers[0];
 

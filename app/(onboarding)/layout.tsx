@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/branding/logo";
 import { Check } from "lucide-react";
@@ -26,9 +25,7 @@ export default function OnboardingLayout({
     <div className="min-h-screen bg-[#F8F1E7] flex flex-col justify-between">
       {/* Top Header */}
       <header className="p-6 md:px-12 flex items-center justify-between border-b border-[#E4D5BC]/60 bg-white/40 backdrop-blur-xs">
-        <Link href="/">
-          <Logo />
-        </Link>
+        <Logo />
         <span className="text-xs font-medium text-[#103B24]/70">
           Worker Onboarding Setup
         </span>

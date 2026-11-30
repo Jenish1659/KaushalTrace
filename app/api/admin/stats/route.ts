@@ -1,8 +1,11 @@
-import { NextResponse } from 'next/server';
+import { privateAdminJson, requireAdminApi } from '@/lib/services/admin-access';
 import { WorkRecordService } from '@/lib/services/work-record.service';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
 export async function GET() {
+  const denied = await requireAdminApi();
+  if (denied) return denied;
+
   const records = await WorkRecordService.getAll();
 
   let totalWorkers = 0; // Starts at 0
@@ -30,7 +33,7 @@ export async function GET() {
       submitted: r.created_at ? new Date(r.created_at).toLocaleDateString() : 'Recent',
     }));
 
-  return NextResponse.json({
+  return privateAdminJson({
     success: true,
     data: {
       totalWorkers,

@@ -1,6 +1,9 @@
 import React from 'react';
 import { PublicNavbar } from '@/components/layout/public-navbar';
 import { PublicFooter } from '@/components/layout/public-footer';
+import '../../styles/public.css';
+import '../../styles/responsive.css';
+import '../../styles/photo-frame.css';
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (

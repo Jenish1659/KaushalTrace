@@ -56,7 +56,7 @@ export default function AdminLoginPage() {
         });
         // Redirect to main admin dashboard
         router.push("/admin");
-        router.refresh();
+        return;
       } else {
         setErrorMessage(data.error || "Invalid administrator credentials. Access denied.");
         toast.error("Access Denied", {
@@ -65,9 +65,8 @@ export default function AdminLoginPage() {
       }
     } catch (err: any) {
       setErrorMessage("Network error occurred. Please try again.");
-    } finally {
-      setIsLoading(false);
     }
+    setIsLoading(false);
   };
 
   const fillQuickCredentials = () => {

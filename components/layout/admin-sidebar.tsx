@@ -104,8 +104,8 @@ export function AdminSidebar() {
             src="/images/admin/sidebar_artisan_clean.png"
             alt="Hand plane artisan craft art"
             fill
+            sizes="256px"
             className="object-cover object-bottom"
-            priority
           />
         </div>
       </div>

@@ -1,17 +1,15 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { ADMIN_SESSION_COOKIE, setAdminSession, validAdminSession } from '@/lib/services/admin-session';
+import { adminPasswordMatches } from '@/lib/services/auth.service';
 
-const ADMIN_CREDENTIALS = {
-  usernames: ['admin', 'admin@kaushaltrace.org', 'superadmin'],
-  password: process.env.ADMIN_PASSWORD || 'admin123',
-};
+const ADMIN_USERNAMES = ['admin', 'admin@kaushaltrace.org', 'superadmin'];
 
 // GET: Check active admin session
-export async function GET(req: Request) {
+export async function GET() {
   try {
-    const cookieHeader = req.headers.get('cookie') || '';
-    const hasAdminCookie = cookieHeader
-      .split(';')
-      .some((c) => c.trim().startsWith('kt_admin_session=authenticated'));
+    const cookieStore = await cookies();
+    const hasAdminCookie = validAdminSession(cookieStore.get(ADMIN_SESSION_COOKIE)?.value);
 
     if (hasAdminCookie) {
       return NextResponse.json({
@@ -49,10 +47,8 @@ export async function POST(req: Request) {
     }
 
     const cleanUsername = String(username).trim().toLowerCase();
-    const isUsernameValid = ADMIN_CREDENTIALS.usernames.some(
-      (u) => u.toLowerCase() === cleanUsername
-    );
-    const isPasswordValid = String(password) === ADMIN_CREDENTIALS.password;
+    const isUsernameValid = ADMIN_USERNAMES.includes(cleanUsername);
+    const isPasswordValid = adminPasswordMatches(String(password));
 
     if (!isUsernameValid || !isPasswordValid) {
       return NextResponse.json(
@@ -72,15 +68,7 @@ export async function POST(req: Request) {
       },
     });
 
-    // Set secure admin session cookie (valid for 24 hours)
-    response.cookies.set({
-      name: 'kt_admin_session',
-      value: 'authenticated',
-      path: '/',
-      httpOnly: false, // Accessible to client-side checks and middleware
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24, // 24 hours
-    });
+    setAdminSession(response, 60 * 60 * 24);
 
     return response;
   } catch (error: any) {
@@ -100,7 +88,7 @@ export async function DELETE() {
 
   // Clear cookie
   response.cookies.set({
-    name: 'kt_admin_session',
+    name: ADMIN_SESSION_COOKIE,
     value: '',
     path: '/',
     maxAge: 0,

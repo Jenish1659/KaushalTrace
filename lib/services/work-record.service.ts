@@ -93,17 +93,20 @@ export class WorkRecordService {
     return result;
   }
 
-  static async getById(id: string): Promise<WorkRecord | null> {
+  static async getById(id: string, workerId?: string): Promise<WorkRecord | null> {
     if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'public-anon-key-placeholder') {
       try {
-        const { data, error } = await supabase.from('work_records').select('*').eq('id', id).single();
+        let query = supabase.from('work_records').select('*').eq('id', id);
+        if (workerId) query = query.eq('worker_profile_id', workerId);
+        const { data, error } = await query.single();
         if (!error && data) return data as WorkRecord;
       } catch {
         // Fallback to local
       }
     }
     const store = this.getRecordsStore();
-    const rec = store.find((r) => r.id === id);
+    const rec = store.find((r) => r.id === id &&
+      (!workerId || r.worker_profile_id === workerId || (r as WorkRecord & { worker_id?: string }).worker_id === workerId));
     return rec || null;
   }
 

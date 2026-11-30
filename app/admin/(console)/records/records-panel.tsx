@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { 
@@ -28,34 +28,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminBanner } from "@/components/admin/admin-banner";
-import { AdminService, AdminRecord } from "@/lib/services/admin.service";
+import type { AdminRecord } from "@/lib/services/admin.service";
 import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
-export default function AdminRecordsReviewPage() {
-  const [records, setRecords] = useState<AdminRecord[]>(AdminService.records);
-  const [selectedRecordId, setSelectedRecordId] = useState<string>("");
+export default function AdminRecordsReviewPage({ initialItems }: { initialItems: AdminRecord[] }) {
+  const [records, setRecords] = useState<AdminRecord[]>(initialItems);
+  const [selectedRecordId, setSelectedRecordId] = useState<string>(initialItems[0]?.id ?? "");
   const [activeTab, setActiveTab] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
-
-  useEffect(() => {
-    async function loadRecords() {
-      try {
-        const res = await fetch("/api/admin/data?resource=records");
-        if (res.ok) {
-          const json = await res.json();
-          if (json.success && Array.isArray(json.data)) {
-            setRecords(json.data);
-            if (json.data.length > 0 && !selectedRecordId) {
-              setSelectedRecordId(json.data[0].id);
-            }
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to load live admin records:", err);
-      }
-    }
-    loadRecords();
-  }, []);
 
   const selectedRecord = records.find((r) => r.id === selectedRecordId) || records[0];
 

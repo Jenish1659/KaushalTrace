@@ -25,8 +25,13 @@ import {
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useVoiceFormAssistant, FormFieldStep } from "@/lib/hooks/use-voice-form-assistant";
-import { VoiceFormAssistantHUD } from "@/components/ui/voice-form-assistant-hud";
+import dynamic from "next/dynamic";
+import { configureDictation } from "@/lib/voice-recognition";
 import { VoiceInputButton } from "@/components/ui/voice-input-button";
+
+const VoiceFormAssistantHUD = dynamic(() =>
+  import("@/components/ui/voice-form-assistant-hud").then((module) => module.VoiceFormAssistantHUD)
+);
 
 export default function AddWorkVoicePage() {
   const router = useRouter();
@@ -135,6 +140,7 @@ export default function AddWorkVoicePage() {
 
   const recognitionRef = useRef<any>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const stopDictationRef = useRef<((notify?: boolean) => void) | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -186,6 +192,7 @@ export default function AddWorkVoicePage() {
     }
 
     return () => {
+      stopDictationRef.current?.(false);
       if (timerRef.current) clearInterval(timerRef.current);
       if (recognitionRef.current) {
         try {
@@ -303,6 +310,10 @@ export default function AddWorkVoicePage() {
         };
 
         recognitionRef.current = rec;
+        stopDictationRef.current = configureDictation(rec, (text) => {
+          setTranscription(text);
+          setValidationError(null);
+        }, () => stopRecording());
         setTranscription("");
         setTranslatedPreview("");
         setSeconds(0);
@@ -325,6 +336,7 @@ export default function AddWorkVoicePage() {
   };
 
   const stopRecording = () => {
+    stopDictationRef.current?.();
     setIsRecording(false);
     setIsPaused(false);
 
@@ -359,11 +371,13 @@ export default function AddWorkVoicePage() {
       }
       if (recognitionRef.current) {
         try {
+          stopDictationRef.current = configureDictation(recognitionRef.current, setTranscription, () => stopRecording(), transcription);
           recognitionRef.current.start();
         } catch {}
       }
       toast.info("Recording resumed");
     } else {
+      stopDictationRef.current?.(false);
       setIsPaused(true);
       if (mediaRecorderRef.current && mediaRecorderRef.current.state === "recording") {
         mediaRecorderRef.current.pause();
@@ -380,7 +394,7 @@ export default function AddWorkVoicePage() {
   const formatTimer = (sec: number) => {
     const mins = Math.floor(sec / 60);
     const remainingSecs = sec % 60;
-    return `${String(mins).padStart(2, "0")}:${String(remainingSecs).padStart(2, "0")} / 05:00`;
+    return `${String(mins).padStart(2, "0")}:${String(remainingSecs).padStart(2, "0")}`;
   };
 
   const removeMaterial = (item: string) => {
@@ -979,7 +993,7 @@ export default function AddWorkVoicePage() {
       </div>
 
       {/* Floating Voice Form Assistant HUD */}
-      <VoiceFormAssistantHUD {...manualAssistant} />
+      {manualAssistant.isActive && <VoiceFormAssistantHUD {...manualAssistant} />}
     </div>
   );
 }

@@ -29,8 +29,8 @@ export function AdminBanner({ titleDark, titleOrange, subtitle }: AdminBannerPro
             src="/images/admin/admin_banner_craft.png"
             alt="Artisan woodcraft workbench"
             fill
+            sizes="(max-width: 767px) 1px, (max-width: 1300px) 32vw, 440px"
             className="object-cover object-left"
-            priority
           />
         </div>
       </div>

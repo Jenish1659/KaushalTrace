@@ -47,8 +47,10 @@ export default function SkillTracePage() {
   useEffect(() => {
     async function loadData() {
       try {
-        // 1. Fetch current profile & claimed skills
-        const profRes = await fetch("/api/profile");
+        const [profRes, recRes] = await Promise.all([
+          fetch("/api/profile"),
+          fetch("/api/work-records"),
+        ]);
         const profData = await profRes.json();
         let loadedSkills: string[] = [];
         if (profData.success && profData.data) {
@@ -64,8 +66,6 @@ export default function SkillTracePage() {
         setSkillsList(loadedSkills);
         setSelectedSkillName(loadedSkills[0]);
 
-        // 2. Fetch real work records
-        const recRes = await fetch("/api/work-records");
         const recData = await recRes.json();
         if (recData.success && Array.isArray(recData.data)) {
           const mapped: WorkNode[] = recData.data.map((r: any) => ({

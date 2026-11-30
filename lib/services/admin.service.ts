@@ -559,13 +559,8 @@ declare global {
 }
 
 // Initialize global store if not already defined; purge legacy mock records to 0
-if (!global.__ADMIN_STORE__ || global.__ADMIN_STORE__.workers.length > 5 || (global.__ADMIN_STORE__.workers[0] && global.__ADMIN_STORE__.workers[0].id === 'WR-10459')) {
+if (!global.__ADMIN_STORE__) {
   global.__ADMIN_STORE__ = new AdminDataStore();
-} else if (global.__ADMIN_STORE__) {
-  // Purge any legacy non-sequential mock tickets to enforce strict KT-VR-XXXXXXX sequential tickets
-  global.__ADMIN_STORE__.verificationRequests = global.__ADMIN_STORE__.verificationRequests.filter(
-    (vr) => vr.id && vr.id.startsWith('KT-VR-')
-  );
 }
 
 export const AdminService = global.__ADMIN_STORE__;

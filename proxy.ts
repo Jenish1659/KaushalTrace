@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { ADMIN_SESSION_COOKIE, validAdminSession } from '@/lib/services/admin-session';
 
 const WORKER_PROTECTED_ROUTES = [
   '/dashboard',
@@ -13,22 +14,22 @@ const WORKER_PROTECTED_ROUTES = [
   '/skilltrace',
 ];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. Protect all /admin routes except /admin/login
-  if (pathname.startsWith('/admin')) {
-    const adminCookie = request.cookies.get('kt_admin_session');
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    const isAdmin = validAdminSession(request.cookies.get(ADMIN_SESSION_COOKIE)?.value);
     if (pathname === '/admin/login' || pathname.startsWith('/admin/login/')) {
       // If already logged in as admin and visiting /admin/login, redirect to /admin
-      if (adminCookie?.value === 'authenticated') {
+      if (isAdmin) {
         return NextResponse.redirect(new URL('/admin', request.url));
       }
       return NextResponse.next();
     }
 
     // Check for valid admin session cookie
-    if (adminCookie?.value !== 'authenticated') {
+    if (!isAdmin) {
       const loginUrl = new URL('/admin/login', request.url);
       loginUrl.searchParams.set('from', pathname);
       return NextResponse.redirect(loginUrl);
@@ -36,12 +37,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 2. Allow direct access to /login and /signup without forced redirects
-  if (pathname === '/login' || pathname === '/signup' || pathname === '/register') {
-    return NextResponse.next();
-  }
-
-  // 3. Protect all worker dashboard & artisan features
+  // Protect worker dashboard and artisan feature routes.
   const artisanCookie = request.cookies.get('kt_artisan_session');
   const hasArtisanSession = Boolean(artisanCookie?.value && artisanCookie.value.trim().length > 0);
   const isWorkerRoute = WORKER_PROTECTED_ROUTES.some(
@@ -71,7 +67,5 @@ export const config = {
     '/settings/:path*',
     '/share/:path*',
     '/skilltrace/:path*',
-    '/login',
-    '/signup',
   ],
 };

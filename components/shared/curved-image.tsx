@@ -1,12 +1,14 @@
 import React from "react";
 import Image from "next/image";
+import loginWorkshop from "@/public/images/auth/login-workshop.webp";
+import signupWorkshop from "@/public/images/auth/signup-workshop.webp";
 
 const photos = {
   marking: { alt: "Carpenter using a yellow pencil to mark a plank", path: "/images/home/hero-carpenter.webp", width: 1536, height: 1024 },
   planing: { alt: "Carpenter smoothing a plank with a hand plane", path: "/images/how-it-works/process-hero.webp", width: 1800, height: 600 },
   carpenter: { alt: "Carpenter leaning on his workbench", path: "/images/for-workers/workers-hero.webp", width: 1800, height: 600 },
-  workbench: { alt: "Chisel, tape measure, and wood shavings on a workshop bench", path: "/images/auth/login-workshop.webp", width: 1122, height: 1402 },
-  "signup-workbench": { alt: "Woodworking chisel, pencil, and tape measure on a workshop bench", path: "/images/auth/signup-workshop.webp", width: 1122, height: 1402 },
+  workbench: { alt: "Chisel, tape measure, and wood shavings on a workshop bench", source: loginWorkshop },
+  "signup-workbench": { alt: "Woodworking chisel, pencil, and tape measure on a workshop bench", source: signupWorkshop },
   "bench-strip": { alt: "Woodworking tools and shavings on a workbench", path: "/images/home/workshop-tools.webp", width: 1400, height: 467 },
 } as const;
 
@@ -15,27 +17,30 @@ export type PhotoName = keyof typeof photos;
 export function WorkshopPhoto({ 
   name, 
   decorative = false, 
-  priority = false, 
+  eager = false,
   sizes = "(max-width: 900px) 100vw, 58vw",
   className = ""
 }: {
   name: PhotoName;
   decorative?: boolean;
-  priority?: boolean;
+  eager?: boolean;
   sizes?: string;
   className?: string;
 }) {
   const photo = photos[name];
+  const localImage = "source" in photo;
 
   return (
     <Image
       className={`workshop-photo workshop-photo--${name} ${className}`}
-      src={photo.path}
+      src={localImage ? photo.source : photo.path}
       sizes={sizes}
-      width={photo.width}
-      height={photo.height}
+      width={localImage ? undefined : photo.width}
+      height={localImage ? undefined : photo.height}
       alt={decorative ? "" : photo.alt}
-      priority={priority}
+      placeholder={localImage ? "blur" : "empty"}
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
     />
   );
 }
@@ -89,7 +94,7 @@ export function PhotoFrame({
           width={1200}
           height={1400}
           className="workshop-photo"
-          priority
+          fetchPriority="high"
         />
       </div>
     );
@@ -114,7 +119,15 @@ export function PhotoFrame({
         {"rim" in paths && <path d={paths.rim} fill={`url(#${clip}-green)`} />}
       </svg>
       <div className="photo-frame__image" style={{ clipPath: `url(#${clip})` }}>
-        {photo ? <WorkshopPhoto name={photo} priority /> : null}
+        {photo && (
+          <WorkshopPhoto
+            name={photo}
+            eager={variant === "home" || variant === "compact"}
+            sizes={variant === "login" || variant === "register"
+              ? "(max-width: 570px) calc(100vw - 40px), (max-width: 760px) 530px, 58vw"
+              : undefined}
+          />
+        )}
       </div>
       {"line" in paths && (
         <svg className="photo-frame__stroke" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">

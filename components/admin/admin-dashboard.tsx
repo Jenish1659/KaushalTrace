@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { 
@@ -19,44 +19,23 @@ import {
   ChevronDown
 } from "lucide-react";
 import { AdminBanner } from "@/components/admin/admin-banner";
-import { AdminService, AdminWorker, AdminRecord, AdminVerificationRequest } from "@/lib/services/admin.service";
+import type { AdminDashboardData } from "@/lib/services/admin-dashboard";
 
-export default function AdminDashboardPage() {
+export function AdminDashboard({ data }: { data: AdminDashboardData }) {
   const [timeRange, setTimeRange] = useState("Last 6 Months");
   const [showTimeDropdown, setShowTimeDropdown] = useState(false);
 
-  const [workers, setWorkers] = useState<AdminWorker[]>(AdminService.workers);
-  const [records, setRecords] = useState<AdminRecord[]>(AdminService.records);
-  const [verifications, setVerifications] = useState<AdminVerificationRequest[]>(AdminService.verificationRequests);
-
-  useEffect(() => {
-    async function loadAdminData() {
-      try {
-        const res = await fetch("/api/admin/data");
-        if (res.ok) {
-          const json = await res.json();
-          if (json.success && json.data) {
-            if (Array.isArray(json.data.workers)) setWorkers(json.data.workers);
-            if (Array.isArray(json.data.records)) setRecords(json.data.records);
-            if (Array.isArray(json.data.verification)) setVerifications(json.data.verification);
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to load admin live data:", err);
-      }
-    }
-    loadAdminData();
-  }, []);
-
-  const totalWorkersCount = workers.length;
-  const pendingRecordReviewsCount = records.filter((r) => r.status === "Under Review").length;
-  const pendingVerificationsCount = verifications.filter((v) => v.status === "Pending Review").length;
-  const activePublicProfilesCount = workers.filter((w) => w.profileStatus === "Public").length;
-
-  const approvedRecordsCount = records.filter((r) => r.status === "Approved").length;
-  const flaggedRecordsCount = records.filter((r) => r.status === "Flagged").length;
-  const draftRecordsCount = records.filter((r) => r.status === "Rejected" || r.status === "Draft").length;
-  const totalRecordsCount = records.length;
+  const {
+    totalWorkersCount,
+    pendingRecordReviewsCount,
+    pendingVerificationsCount,
+    activePublicProfilesCount,
+    approvedRecordsCount,
+    flaggedRecordsCount,
+    draftRecordsCount,
+    totalRecordsCount,
+    recentRecords,
+  } = data;
 
   const approvedPct = totalRecordsCount > 0 ? ((approvedRecordsCount / totalRecordsCount) * 100).toFixed(1) : "0.0";
   const underReviewPct = totalRecordsCount > 0 ? ((pendingRecordReviewsCount / totalRecordsCount) * 100).toFixed(1) : "0.0";
@@ -451,11 +430,8 @@ export default function AdminDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E8DEC8]/60">
-                {records.filter((r) => r.status === "Flagged" || r.status === "Under Review").length > 0 ? (
-                  records
-                    .filter((r) => r.status === "Flagged" || r.status === "Under Review")
-                    .slice(0, 5)
-                    .map((rec) => (
+                {recentRecords.length > 0 ? (
+                  recentRecords.map((rec) => (
                       <tr key={rec.id} className="hover:bg-[#FAF7F2]/60 transition-colors">
                         <td className="py-3 px-3 font-semibold text-[#112419]">{rec.id}</td>
                         <td className="py-3 px-3">

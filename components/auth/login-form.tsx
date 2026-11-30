@@ -44,7 +44,7 @@ export function LoginForm() {
         toast.success("Welcome, Administrator!", {
           description: "Opening KaushalTrace Governance & Admin Center...",
         });
-        setTimeout(() => router.push("/admin"), 600);
+        router.push("/admin");
       } else {
         const artisanName = data.user?.fullName || "Artisan Craftsman";
         const idLabel = data.user?.artisanId ? ` (${data.user.artisanId})` : "";
@@ -52,18 +52,22 @@ export function LoginForm() {
           description: `Logged in successfully${idLabel}. Loading your dashboard...`,
         });
         if (typeof window !== "undefined") {
-          if (rememberMe) {
-            localStorage.setItem("kt_user_session", JSON.stringify(data.user));
-          } else {
-            sessionStorage.setItem("kt_user_session", JSON.stringify(data.user));
-            localStorage.removeItem("kt_user_session");
+          try {
+            if (rememberMe) {
+              localStorage.setItem("kt_user_session", JSON.stringify(data.user));
+              sessionStorage.removeItem("kt_user_session");
+            } else {
+              sessionStorage.setItem("kt_user_session", JSON.stringify(data.user));
+              localStorage.removeItem("kt_user_session");
+            }
+          } catch {
+            // Navigation can continue using the server-issued session cookie.
           }
         }
-        setTimeout(() => router.push("/dashboard"), 600);
+        router.push("/dashboard");
       }
     } catch (err: any) {
       toast.error(err.message || "Failed to log in. Please check your credentials.");
-    } finally {
       setLoading(false);
     }
   };
@@ -148,7 +152,7 @@ export function LoginForm() {
         />
       </form>
       <p className="auth-card__switch">
-        {translateText("Don't have an account?")} <Link href="/register">{translateText("Create an account")}</Link>
+        {translateText("Don't have an account?")} <Link href="/register" prefetch={false}>{translateText("Create an account")}</Link>
       </p>
     </>
   );

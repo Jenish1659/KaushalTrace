@@ -1,4 +1,4 @@
-import { SupportedLanguage } from "./translations";
+import type { SupportedLanguage } from "./translations";
 
 export const MASTER_PHRASES: Record<SupportedLanguage, Record<string, string>> = {
   // GUJARATI (ગુજરાતી)
@@ -1792,6 +1792,8 @@ for (const [lang, dict] of Object.entries(MASTER_PHRASES)) {
   }
 }
 
+const CASE_INSENSITIVE_LOOKUPS = new Map<SupportedLanguage, Map<string, string>>();
+
 /**
  * Universal phrase lookup with leading/trailing whitespace preservation,
  * normalized matching, case-insensitivity, and cross-language reverse lookup.
@@ -1832,11 +1834,16 @@ export function lookupPhrase(text: string, lang: SupportedLanguage): string {
   }
 
   // 3. Case-insensitive match in current language dictionary
-  for (const [key, val] of Object.entries(dict)) {
-    if (key.toLowerCase() === lower) {
-      return leading + val + trailing;
+  let insensitive = CASE_INSENSITIVE_LOOKUPS.get(lang);
+  if (!insensitive) {
+    insensitive = new Map<string, string>();
+    for (const [key, value] of Object.entries(dict)) {
+      if (!insensitive.has(key.toLowerCase())) insensitive.set(key.toLowerCase(), value);
     }
+    CASE_INSENSITIVE_LOOKUPS.set(lang, insensitive);
   }
+  const caseInsensitive = insensitive.get(lower);
+  if (caseInsensitive) return leading + caseInsensitive + trailing;
 
   // 4. Cross-language reverse lookup: if text is already translated in another language (e.g. from SSR)
   const sourceEnKey = REVERSE_LOOKUP[lower];

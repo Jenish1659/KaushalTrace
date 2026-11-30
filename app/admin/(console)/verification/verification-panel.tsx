@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { 
@@ -27,37 +27,15 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminBanner } from "@/components/admin/admin-banner";
-import { AdminService, AdminVerificationRequest } from "@/lib/services/admin.service";
+import type { AdminVerificationRequest } from "@/lib/services/admin.service";
 import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
-export default function AdminVerificationCenterPage() {
-  const [requests, setRequests] = useState<AdminVerificationRequest[]>(AdminService.verificationRequests);
-  const [selectedReqId, setSelectedReqId] = useState<string>("");
+export default function AdminVerificationCenterPage({ initialItems }: { initialItems: AdminVerificationRequest[] }) {
+  const [requests, setRequests] = useState<AdminVerificationRequest[]>(initialItems);
+  const [selectedReqId, setSelectedReqId] = useState<string>(initialItems.find((request) => request.status === "Pending Review")?.id ?? "");
   const [activeTab, setActiveTab] = useState<"pending" | "history">("pending");
   const [searchQuery, setSearchQuery] = useState("");
   const [reviewerComment, setReviewerComment] = useState("");
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function loadVerifications() {
-      try {
-        const res = await fetch("/api/admin/data?resource=verification");
-        if (res.ok) {
-          const json = await res.json();
-          if (json.success && Array.isArray(json.data)) {
-            setRequests(json.data);
-            const firstPending = json.data.find((d: any) => d.status === "Pending Review");
-            setSelectedReqId(firstPending ? firstPending.id : "");
-          }
-        }
-      } catch (err) {
-        console.warn("Failed to load live verification requests:", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadVerifications();
-  }, []);
 
   const pendingRequests = requests.filter((r) => r.status === "Pending Review");
   const historyRequests = requests.filter((r) => r.status === "Approved" || r.status === "Rejected");

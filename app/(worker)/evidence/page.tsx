@@ -150,27 +150,14 @@ export default function MyEvidencePage() {
 
       setEvidenceItems((prev) => [newItem, ...prev]);
 
-      // Sync with Admin evidence endpoint
-      fetch("/api/admin/data", {
+      fetch("/api/worker/evidence", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          resource: "evidence",
-          item: {
-            id: `EV-${Date.now().toString().slice(-4)}`,
-            title: file.name.replace(/\.[^/.]+$/, ""),
-            recordId: "Direct Upload",
-            type: isImg ? "image" : "pdf",
-            fileTypeLabel: `${isImg ? "Image" : "Document"} (${sizeStr})`,
-            imageSrc: fileUrl,
-            submittedDate: "Just now",
-            status: "Under Review",
-            uploadedBy: "Artisan Craftsman",
-            workerId: "KT-ART-0000001",
-            description: "Direct proof file uploaded from Artisan Evidence Vault.",
-            source: "Worker Vault Upload",
-            visibility: "Verified Users",
-          },
+          title: file.name.replace(/\.[^/.]+$/, ""),
+          type: isImg ? "image" : "pdf",
+          fileTypeLabel: `${isImg ? "Image" : "Document"} (${sizeStr})`,
+          imageSrc: fileUrl,
         }),
       }).catch(() => {});
 
