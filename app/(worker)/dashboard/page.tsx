@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { WorkerDashboard } from "@/components/layout/worker-dashboard";
+import { WorkerDashboard } from "@/components/worker/worker-dashboard";
 import { getWorkerStats } from "@/lib/services/worker-dashboard";
 import { getWorkerSession } from "@/lib/services/worker-session";
 

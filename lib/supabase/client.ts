@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
+import { placeholderAnonKey, supabaseUrl } from './config';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://pufokhylcmvnfkmsywcl.supabase.co';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'public-anon-key-placeholder';
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || placeholderAnonKey;
 
 // Browser-safe Supabase client
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {

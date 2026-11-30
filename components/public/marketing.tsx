@@ -11,7 +11,7 @@ import {
   Sparkles, 
   type LucideIcon 
 } from "lucide-react";
-import { PhotoFrame, WorkshopPhoto, type PhotoName } from "../shared/curved-image";
+import { PhotoFrame, WorkshopPhoto, type PhotoName } from "../shared/photo-frame";
 
 export function MarketingPage({ 
   active, 

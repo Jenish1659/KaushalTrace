@@ -19,7 +19,7 @@ import {
   TileGrid, 
   type TileContent 
 } from "@/components/public/marketing";
-import { WorkshopPhoto } from "@/components/shared/curved-image";
+import { WorkshopPhoto } from "@/components/shared/photo-frame";
 
 export const metadata: Metadata = { 
   title: "For Workers | KaushalTrace",

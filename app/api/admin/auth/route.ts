@@ -1,7 +1,14 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { ADMIN_SESSION_COOKIE, setAdminSession, validAdminSession } from '@/lib/services/admin-session';
+import { ADMIN_SESSION_COOKIE, clearAdminSession, setAdminSession, validAdminSession } from '@/lib/services/admin-session';
 import { adminCredentialsMatch } from '@/lib/services/auth.service';
+
+const adminUser = {
+  role: 'admin',
+  username: 'admin',
+  fullName: 'KaushalTrace Administrator',
+  email: 'admin@kaushaltrace.org',
+};
 
 // GET: Check active admin session
 export async function GET() {
@@ -13,12 +20,7 @@ export async function GET() {
       return NextResponse.json({
         success: true,
         authenticated: true,
-        user: {
-          role: 'admin',
-          username: 'admin',
-          fullName: 'KaushalTrace Administrator',
-          email: 'admin@kaushaltrace.org',
-        },
+        user: adminUser,
       });
     }
 
@@ -55,12 +57,7 @@ export async function POST(req: Request) {
     const response = NextResponse.json({
       success: true,
       message: 'Admin authentication successful.',
-      user: {
-        role: 'admin',
-        username: 'admin',
-        fullName: 'KaushalTrace Administrator',
-        email: 'admin@kaushaltrace.org',
-      },
+      user: adminUser,
     });
 
     setAdminSession(response, 60 * 60 * 24);
@@ -81,13 +78,7 @@ export async function DELETE() {
     message: 'Admin session terminated successfully.',
   });
 
-  // Clear cookie
-  response.cookies.set({
-    name: ADMIN_SESSION_COOKIE,
-    value: '',
-    path: '/',
-    maxAge: 0,
-  });
+  clearAdminSession(response);
 
   return response;
 }

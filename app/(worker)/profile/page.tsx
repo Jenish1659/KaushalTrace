@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { WorkerBannerImage } from "@/components/worker/worker-banner-image";
 import { 
   User, 
   Camera, 
@@ -389,16 +390,7 @@ export default function WorkerProfilePage() {
         </div>
 
         {/* Right Curved Carpenter Photo with Green Swoop cleanly framed on the right */}
-        <div className="absolute right-0 top-0 bottom-0 pointer-events-none hidden lg:flex items-center justify-end overflow-hidden w-[40%] max-w-[390px]">
-          <Image
-            src="/images/dashboard/carpenter-banner-transparent.png"
-            alt="Master Carpenter at Work Bench"
-            width={715}
-            height={199}
-            className="h-full w-auto object-contain object-right"
-            priority
-          />
-        </div>
+        <WorkerBannerImage className="lg:flex w-[40%] max-w-[390px]" />
       </section>
 
       {/* 3. Main 3-Column Layout matching carpernter UI 9.png */}

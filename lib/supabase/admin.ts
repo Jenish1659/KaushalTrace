@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
+import { supabaseUrl } from './config';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://pufokhylcmvnfkmsywcl.supabase.co';
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'service-role-key-placeholder';
 
 // Restricted server-only privileged admin client

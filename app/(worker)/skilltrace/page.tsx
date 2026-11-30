@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { WorkerBannerImage } from "@/components/worker/worker-banner-image";
 import { 
   Network, 
   BarChart3, 
@@ -151,16 +152,7 @@ export default function SkillTracePage() {
         </div>
 
         {/* Right Curved Carpenter Graphic */}
-        <div className="absolute right-0 top-0 bottom-0 pointer-events-none hidden md:flex items-center justify-end overflow-hidden">
-          <Image
-            src="/images/dashboard/carpenter-banner-transparent.png"
-            alt="Master Carpenter at Work Bench"
-            width={715}
-            height={199}
-            className="h-full w-auto object-contain object-right"
-            priority
-          />
-        </div>
+        <WorkerBannerImage />
       </section>
 
       {/* 2. Main Work–Skill Network & Selected Detail Card */}

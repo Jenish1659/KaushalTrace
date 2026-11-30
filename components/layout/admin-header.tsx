@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { 
   Search, 
   Bell, 
@@ -15,12 +14,12 @@ import {
   Settings,
   User
 } from "lucide-react";
-import { toast } from "sonner";
+import { useAdminLogout } from "@/lib/hooks/use-admin-logout";
 import { LanguageSwitcher } from "@/components/shared/language-switcher";
 import { VoiceInputButton } from "@/components/ui/voice-input-button";
 
 export function AdminHeader() {
-  const router = useRouter();
+  const handleLogout = useAdminLogout();
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [selectedRange, setSelectedRange] = useState("Jan 1, 2025 – Jan 31, 2025");
@@ -32,17 +31,6 @@ export function AdminHeader() {
     "Last 90 Days",
     "Year to Date (2025)",
   ];
-
-  const handleLogout = async () => {
-    try {
-      await fetch("/api/admin/auth", { method: "DELETE" });
-      toast.success("Signed out of Admin Console.");
-      router.push("/admin/login");
-      router.refresh();
-    } catch (e) {
-      router.push("/admin/login");
-    }
-  };
 
   return (
     <header className="h-16 px-6 bg-white/70 backdrop-blur-2xl backdrop-saturate-150 border-b border-white/60 shadow-[0_4px_24px_0_rgba(16,59,36,0.03)] flex items-center justify-between sticky top-0 z-30 transition-all">

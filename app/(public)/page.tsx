@@ -14,7 +14,7 @@ import {
   Armchair,
   CheckCircle2 
 } from "lucide-react";
-import { PhotoFrame } from "@/components/shared/curved-image";
+import { PhotoFrame } from "@/components/shared/photo-frame";
 import { LanguageSelectionModal } from "@/components/shared/language-selection-modal";
 
 export default function HomePage() {

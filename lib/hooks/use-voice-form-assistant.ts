@@ -114,8 +114,6 @@ export function useVoiceFormAssistant() {
         }
 
         const recognition = new SpeechRecognition();
-        recognition.continuous = false;
-        recognition.interimResults = true;
         recognition.lang = speechLang;
 
         recognition.onstart = () => {
@@ -123,40 +121,14 @@ export function useVoiceFormAssistant() {
           setCurrentTranscript("");
         };
 
-        recognition.onresult = (event: any) => {
-          let interim = "";
-          for (let i = 0; i < event.results.length; i++) {
-            interim += event.results[i][0].transcript + " ";
-          }
-          setCurrentTranscript(interim.trim());
-
-          if (event.results?.[0]?.isFinal) {
-            const finalTranscript = event.results[0][0].transcript.trim();
-            if (finalTranscript) {
-              // Write value to field
-              field.onValueRecorded(finalTranscript);
-              toast.success(`Recorded: "${finalTranscript}"`, { duration: 2500 });
-              // Automatically move to next question after short delay
-              setTimeout(() => {
-                if (isActiveRef.current && !isPausedRef.current) {
-                  advanceToNextField(stepIdx + 1);
-                }
-              }, 800);
-            }
-          }
-        };
-
         recognition.onerror = (event: any) => {
+          stopDictationRef.current?.(false);
           console.warn("Recognition error in assistant:", event.error);
           setIsListening(false);
           if (event.error === "no-speech") {
             // If no speech detected, prompt user gently
             toast.info("No speech detected. You can speak again, click Repeat, or Skip.", { duration: 3000 });
           }
-        };
-
-        recognition.onend = () => {
-          setIsListening(false);
         };
 
         let dictated = "";
@@ -170,11 +142,6 @@ export function useVoiceFormAssistant() {
             advanceToNextField(stepIdx + 1);
           }
         });
-        const onError = recognition.onerror;
-        recognition.onerror = (event: any) => {
-          stopDictationRef.current?.(false);
-          onError(event);
-        };
         recognitionRef.current = recognition;
         recognition.start();
       } catch (err) {

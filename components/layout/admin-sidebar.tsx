@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { 
   LayoutDashboard, 
   Users, 
@@ -17,11 +17,11 @@ import {
   LogOut,
 } from "lucide-react";
 import { Logo } from "@/components/branding/logo";
-import { toast } from "sonner";
+import { useAdminLogout } from "@/lib/hooks/use-admin-logout";
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
+  const handleLogout = useAdminLogout();
 
   const navItems = [
     { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -33,17 +33,6 @@ export function AdminSidebar() {
     { label: "Analytics", href: "/admin/analytics", icon: BarChart2 },
     { label: "Settings", href: "/admin/settings", icon: Settings },
   ];
-
-  const handleLogout = async () => {
-    try {
-      await fetch("/api/admin/auth", { method: "DELETE" });
-      toast.success("Signed out of Admin Console.");
-      router.push("/admin/login");
-      router.refresh();
-    } catch {
-      router.push("/admin/login");
-    }
-  };
 
   return (
     <aside 

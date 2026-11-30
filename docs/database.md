@@ -1,6 +1,6 @@
 # KaushalTrace — Database Documentation
 
-**File:** `DATABASE.md`  
+**File:** `database.md`  
 **Project:** KaushalTrace  
 **Initial Occupation:** Carpenter  
 **Database:** Supabase PostgreSQL  

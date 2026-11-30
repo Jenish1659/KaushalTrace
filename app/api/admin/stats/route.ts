@@ -1,6 +1,7 @@
 import { privateAdminJson, requireAdminApi } from '@/lib/services/admin-access';
 import { WorkRecordService } from '@/lib/services/work-record.service';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { hasSupabaseAnonKey } from '@/lib/supabase/config';
 
 export async function GET() {
   const denied = await requireAdminApi();
@@ -9,7 +10,7 @@ export async function GET() {
   const records = await WorkRecordService.getAll();
 
   let totalWorkers = 0; // Starts at 0
-  if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'public-anon-key-placeholder') {
+  if (hasSupabaseAnonKey()) {
     try {
       const { count } = await supabaseAdmin.from('worker_profiles').select('*', { count: 'exact', head: true });
       totalWorkers = count || 0;

@@ -1,7 +1,7 @@
 # KaushalTrace
 # System Architecture & Application Flow
 
-**Document Name:** Architecture.md  
+**Document Name:** `architecture.md`  
 **Project:** KaushalTrace  
 **Version:** 1.0  
 **Platform:** Responsive Web Application  
@@ -2040,11 +2040,12 @@ KaushalTrace/
 │   └── fonts/
 │
 ├── docs/
-│   ├── PRD.md
-│   ├── Architecture.md
+│   ├── product-requirements.md
+│   ├── architecture.md
 │   ├── UI-UX.md
-│   ├── Backend.md
-│   ├── Database.md
+│   ├── backend.md
+│   ├── database.md
+│   ├── tech-stack.md
 │   ├── AI-System.md
 │   ├── Security.md
 │   ├── Rules.md

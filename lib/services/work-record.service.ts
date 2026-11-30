@@ -1,5 +1,13 @@
 import { WorkRecord, RecordStatus } from '@/types/database';
 import { supabase } from '@/lib/supabase/client';
+import { hasSupabaseAnonKey } from '@/lib/supabase/config';
+
+const statusByFilter = new Map<string, RecordStatus>([
+  ['verified', 'verified'],
+  ['under review', 'needs_review'],
+  ['draft', 'draft'],
+  ['rejected', 'rejected'],
+]);
 
 export interface WorkRecordStats {
   total: number;
@@ -34,19 +42,17 @@ export class WorkRecordService {
   }
 
   static async getAll(statusFilter?: string, searchQuery?: string, workerId?: string): Promise<WorkRecord[]> {
+    const status = statusFilter ? statusByFilter.get(statusFilter.toLowerCase()) : undefined;
+
     // If Supabase is connected with real credentials, fetch real records from database
-    if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'public-anon-key-placeholder') {
+    if (hasSupabaseAnonKey()) {
       try {
         let query = supabase.from('work_records').select('*').order('created_at', { ascending: false });
         if (workerId) {
           query = query.eq('worker_profile_id', workerId);
         }
-        if (statusFilter && statusFilter !== 'All') {
-          const s = statusFilter.toLowerCase();
-          if (s === 'verified') query = query.eq('record_status', 'verified');
-          else if (s === 'under review') query = query.eq('record_status', 'needs_review');
-          else if (s === 'draft') query = query.eq('record_status', 'draft');
-          else if (s === 'rejected') query = query.eq('record_status', 'rejected');
+        if (status) {
+          query = query.eq('record_status', status);
         }
         if (searchQuery) {
           query = query.ilike('work_title', `%${searchQuery}%`);
@@ -69,15 +75,8 @@ export class WorkRecordService {
       );
     }
 
-    if (statusFilter && statusFilter !== 'All') {
-      const s = statusFilter.toLowerCase();
-      result = result.filter((r) => {
-        if (s === 'verified') return r.record_status === 'verified';
-        if (s === 'under review') return r.record_status === 'needs_review';
-        if (s === 'draft') return r.record_status === 'draft';
-        if (s === 'rejected') return r.record_status === 'rejected';
-        return true;
-      });
+    if (status) {
+      result = result.filter((record) => record.record_status === status);
     }
 
     if (searchQuery) {
@@ -94,7 +93,7 @@ export class WorkRecordService {
   }
 
   static async getById(id: string, workerId?: string): Promise<WorkRecord | null> {
-    if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'public-anon-key-placeholder') {
+    if (hasSupabaseAnonKey()) {
       try {
         let query = supabase.from('work_records').select('*').eq('id', id);
         if (workerId) query = query.eq('worker_profile_id', workerId);
@@ -142,7 +141,7 @@ export class WorkRecordService {
       audio_url: data.audio_url || undefined,
     };
 
-    if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'public-anon-key-placeholder') {
+    if (hasSupabaseAnonKey()) {
       try {
         await supabase.from('work_records').insert([newRecord]);
       } catch {
@@ -197,7 +196,7 @@ export class WorkRecordService {
         ...updates,
         updated_at: new Date().toISOString(),
       };
-      if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'public-anon-key-placeholder') {
+      if (hasSupabaseAnonKey()) {
         try {
           await supabase.from('work_records').update(updates).eq('id', id);
         } catch {}
@@ -230,7 +229,7 @@ export class WorkRecordService {
     const idx = store.findIndex((r) => r.id === id);
     if (idx !== -1) {
       store.splice(idx, 1);
-      if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'public-anon-key-placeholder') {
+      if (hasSupabaseAnonKey()) {
         try {
           await supabase.from('work_records').delete().eq('id', id);
         } catch {}
@@ -257,7 +256,7 @@ export class WorkRecordService {
         rec.confirmed_at = new Date().toISOString();
       }
     }
-    if (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'public-anon-key-placeholder') {
+    if (hasSupabaseAnonKey()) {
       try {
         await supabase.from('work_records').update({ record_status: status }).eq('id', id);
       } catch {}

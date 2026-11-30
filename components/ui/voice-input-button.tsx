@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Mic, MicOff, Loader2 } from "lucide-react";
+import { Mic, MicOff } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { toast } from "sonner";
 import { configureDictation } from "@/lib/voice-recognition";
@@ -72,8 +72,6 @@ export function VoiceInputButton({
 
     try {
       const recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
       recognition.lang = speechLang;
 
       recognition.onstart = () => {
@@ -83,15 +81,8 @@ export function VoiceInputButton({
         });
       };
 
-      recognition.onresult = (event: any) => {
-        const transcript = event.results?.[0]?.[0]?.transcript;
-        if (transcript && transcript.trim()) {
-          onTranscript(transcript.trim());
-          toast.success("Voice transcribed successfully!", { duration: 2000 });
-        }
-      };
-
       recognition.onerror = (event: any) => {
+        stopRef.current?.();
         console.warn("Speech recognition error:", event.error);
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
           toast.error("Microphone access denied. Please allow microphone permissions in your browser.");
@@ -101,16 +92,7 @@ export function VoiceInputButton({
         setIsListening(false);
       };
 
-      recognition.onend = () => {
-        setIsListening(false);
-      };
-
       stopRef.current = configureDictation(recognition, onTranscript, () => setIsListening(false));
-      const handleError = recognition.onerror;
-      recognition.onerror = (event: any) => {
-        stopRef.current?.();
-        handleError(event);
-      };
       recognitionRef.current = recognition;
       recognition.start();
     } catch (err: any) {

@@ -1,6 +1,6 @@
 # KaushalTrace — Backend Documentation
 
-**File:** `BACKEND.md`  
+**File:** `backend.md`  
 **Project:** KaushalTrace  
 **Platform:** Responsive Web Application  
 **Initial Occupation:** Carpenter  
@@ -437,10 +437,12 @@ KaushalTrace/
 ├── next.config.ts
 ├── middleware.ts
 ├── README.md
-├── PRD.md
-├── ARCHITECTURE.md
-├── DATABASE.md
-└── BACKEND.md
+└── docs/
+    ├── product-requirements.md
+    ├── architecture.md
+    ├── database.md
+    ├── backend.md
+    └── tech-stack.md
 ```
 
 ## 4.1 File Responsibilities

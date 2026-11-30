@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Brand } from "@/components/branding/logo";
-import { PhotoFrame } from "@/components/shared/curved-image";
+import { PhotoFrame } from "@/components/shared/photo-frame";
 import { AuthVisualPanel } from "./auth-visual-panel";
 
 export function AuthLayout({ variant, children }: { variant: "login" | "register"; children: ReactNode }) {

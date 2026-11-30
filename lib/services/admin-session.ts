@@ -34,3 +34,7 @@ export function setAdminSession(response: NextResponse, maxAge?: number) {
   });
 }
 
+export function clearAdminSession(response: NextResponse) {
+  response.cookies.set(ADMIN_SESSION_COOKIE, "", { path: "/", maxAge: 0 });
+}
+

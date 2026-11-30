@@ -1,6 +1,6 @@
 # KaushalTrace — Technology Stack Documentation
 
-**File Name:** TECH_STACK.md  
+**File Name:** `tech-stack.md`  
 **Project Name:** KaushalTrace  
 **Tagline:** Your work speaks. Your skills become visible.  
 **Product Type:** Voice-First AI Skill Documentation Platform  
@@ -1240,7 +1240,7 @@ A separate MongoDB or Firebase database is not required.
 
 ## 10.3 Database Tables
 
-Core tables defined in DATABASE.md:
+Core tables defined in [database.md](database.md):
 
 - worker_profiles
 - work_records
@@ -2305,11 +2305,12 @@ KaushalTrace/
 ├── .env.local
 ├── .gitignore
 │
-├── PRD.md
-├── ARCHITECTURE.md
-├── DATABASE.md
-├── BACKEND.md
-├── TECH_STACK.md
+├── docs/
+│   ├── product-requirements.md
+│   ├── architecture.md
+│   ├── database.md
+│   ├── backend.md
+│   └── tech-stack.md
 ├── UI_UX.md
 ├── RULES.md
 └── README.md

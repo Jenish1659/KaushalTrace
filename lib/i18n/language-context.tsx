@@ -29,14 +29,19 @@ const translatedNodes = new WeakMap<Node, TranslatedText>();
 const translatedPlaceholders = new WeakMap<Element, TranslatedText>();
 
 function translateLegacyContent(root: Node, translate: (text: string) => string) {
+  function translateTrackedText<T extends Node>(target: T, text: string, history: WeakMap<T, TranslatedText>) {
+    const previous = history.get(target);
+    const original = text === previous?.applied ? previous.original : text;
+    const applied = translate(original);
+    if (applied !== original || previous) history.set(target, { original, applied });
+    return applied;
+  }
+
   function translateNode(node: Node) {
     const text = node.nodeValue;
     if (!text?.trim() || node.parentElement?.closest(excluded)) return;
 
-    const previous = translatedNodes.get(node);
-    const original = text === previous?.applied ? previous.original : text;
-    const applied = translate(original);
-    if (applied !== original || previous) translatedNodes.set(node, { original, applied });
+    const applied = translateTrackedText(node, text, translatedNodes);
     if (text !== applied) node.nodeValue = applied;
   }
 
@@ -44,10 +49,7 @@ function translateLegacyContent(root: Node, translate: (text: string) => string)
     const current = element.getAttribute("placeholder");
     if (current === null || element.closest(excluded)) return;
 
-    const previous = translatedPlaceholders.get(element);
-    const original = current === previous?.applied ? previous.original : current;
-    const applied = translate(original);
-    if (applied !== original || previous) translatedPlaceholders.set(element, { original, applied });
+    const applied = translateTrackedText(element, current, translatedPlaceholders);
     if (current !== applied) element.setAttribute("placeholder", applied);
   }
 
