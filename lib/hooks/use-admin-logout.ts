@@ -9,11 +9,11 @@ export function useAdminLogout() {
   return async () => {
     try {
       await fetch("/api/admin/auth", { method: "DELETE" });
-      toast.success("Signed out of Admin Console.");
-      router.push("/admin/login");
+      toast.success("Exited Admin Console.");
+      router.push("/");
       router.refresh();
     } catch {
-      router.push("/admin/login");
+      router.push("/");
     }
   };
 }

@@ -132,8 +132,8 @@ export function LoginForm() {
             <Shield className="w-3.5 h-3.5 text-[#103B24]" />
             <span>Admin Console:</span>
           </span>
-          <Link href="/admin/login" className="font-bold text-[#103B24] hover:underline">
-            Administrator sign-in
+          <Link href="/admin" className="font-bold text-[#103B24] hover:underline">
+            Open Admin Console
           </Link>
         </div>
 
